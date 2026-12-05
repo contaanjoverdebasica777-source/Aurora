@@ -1,0 +1,7 @@
+{
+  "name": "aurora",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs"
+  }
+}
