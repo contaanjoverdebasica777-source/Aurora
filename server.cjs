@@ -8,12 +8,12 @@ setInterval(()=>{if(!dirty||writing)return;dirty=0;writing=1;let d;try{d=JSON.st
     fs.rename(DB+'.tmp',DB,e2=>{if(e2){console.log('Erro ao salvar:',e2.message);dirty=1}writing=0})})},6000);
 const SD=path.join(DIR,'saves');try{fs.mkdirSync(SD,{recursive:true})}catch(e){}
 const SV={},SVd=new Set(),sf=id=>path.join(SD,id+'.json');
-const getSave=id=>{if(!(id in SV)){try{SV[id]=fs.readFileSync(sf(id),'utf8')}catch(e){SV[id]=''}}return SV[id]};
+const getSave=id=>{if(!(id in SV)){try{SV[id]=fs.readFileSync(sf(id),'utf8')}catch(e){if(e.code!=='ENOENT')return'';SV[id]=''}}return SV[id]};
 const BK=path.join(SD,'bak');try{fs.mkdirSync(BK,{recursive:true})}catch(e){}
 /* protecao: se um save forte for trocado por um bem mais fraco (ex.: nivel 1), guarda o antigo em saves/bak/ antes de sobrescrever */
 const setSave=(id,d)=>{try{const o=JSON.parse(getSave(id)||'{}'),n=JSON.parse(d);
   if(o&&(o.lv|0)>=5&&n&&(n.lv|0)<=Math.floor((o.lv|0)/2)){const f=path.join(BK,id+'-regressao-'+Date.now()+'.json');fs.writeFileSync(f,getSave(id));console.log('ATENCAO: save de',id,'caiu de nv',o.lv,'para',n.lv,'- antigo guardado em',f)}}catch(e){}
-  SV[id]=d;SVd.add(id)};
+  SV[id]=d;SVd.add(id);try{const n=JSON.parse(d),u=db.users[id];if(u&&n&&n.lv>0){u.rk={lv:Math.min(100,n.lv|0),xp:n.xp|0,k:(n.v&&n.v.k)|0};persist()}}catch(e){}};
 /* copia de seguranca de todos os saves a cada hora (mantem as ultimas 48 horas) */
 const snap=()=>{try{const t=path.join(BK,new Date().toISOString().slice(0,13).replace('T','-'));fs.mkdirSync(t,{recursive:true});
   for(const id in db.users){const s=getSave(id);if(s)fs.writeFileSync(path.join(t,id+'.json'),s)}
@@ -25,6 +25,8 @@ const flush=()=>{try{for(const id of SVd)fs.writeFileSync(sf(id),SV[id]);fs.writ
 process.on('uncaughtException',e=>console.log('Erro:',e&&e.stack||e));process.on('unhandledRejection',e=>console.log('Erro:',e));process.on('SIGINT',flush);process.on('SIGTERM',flush);
 const hash=(p,s)=>new Promise((ok,no)=>crypto.scrypt(p,s,32,(e,k)=>e?no(e):ok(k.toString('hex'))));
 db.chat=Array.isArray(db.chat)?db.chat.slice(-60):[];db.market=db.market||[];db.mid=db.mid||1;db.bt=db.bt||{};
+/* migracao unica: esconde do ranking as contas abandonadas (reaparecem sozinhas se alguem entrar nelas) */
+if(!db.hid1){for(const id of ['infelizmente','demon','goblinslayer','lucas'])if(db.users[id])db.users[id].hide=1;db.hid1=1;dirty=1}
 const BRESP=k=>k===9?600000:300000; /* tempo de respawn dos chefes (ms): 5 min, Ceifador 10 min */
 const btMsg=()=>{const n=Date.now(),l={};for(const k in db.bt){const r=db.bt[k]-n;if(r>0)l[k]=r;else delete db.bt[k]}return JSON.stringify({t:'bt',l})};
 const btAll=()=>{const d=btMsg();for(const c of clients)if(c.user)send(c,d)};
@@ -58,8 +60,9 @@ const okLook=l=>Array.isArray(l)&&l.length===11&&l.every((n,i)=>Number.isInteger
 /* ranking: top 10 por nível, depois XP, depois abates (cache de 20 s) */
 let topC={t:0,l:[]};
 const topList=()=>{const n=Date.now();if(n-topC.t<20000)return topC.l;const a=[];
-  for(const id in db.users){const u=db.users[id];let s;try{s=JSON.parse(getSave(id)||'{}')}catch(e){continue}
-    if(!s||!(s.lv>0))continue;a.push({n:u.nick,lv:Math.min(100,s.lv|0),xp:s.xp|0,k:(s.v&&s.v.k)|0,lk:okLook(u.look)?u.look:null})}
+  for(const id in db.users){const u=db.users[id];if(u.hide)continue;let r=u.rk;
+    if(!r){let s;try{s=JSON.parse(getSave(id)||'{}')}catch(e){continue}if(!s||!(s.lv>0))continue;r=u.rk={lv:Math.min(100,s.lv|0),xp:s.xp|0,k:(s.v&&s.v.k)|0};persist()}
+    a.push({n:u.nick,lv:r.lv,xp:r.xp,k:r.k,lk:okLook(u.look)?u.look:null})}
   a.sort((x,y)=>y.lv-x.lv||y.xp-x.xp||y.k-x.k);topC={t:n,l:a.slice(0,10)};return topC.l};
 function api(q,r,u){
   const out=(o,c)=>{r.writeHead(c||200,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(o))};
@@ -111,7 +114,7 @@ function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m
   if(op===1)try{const str=p.toString();onMsg(c,JSON.parse(str),str)}catch(e){}}}
 function enter(c,id,k){const bm=ADMIN.banMsg(id);if(bm){J(c,{t:'err',m:bm,tok:1});return}
   for(const o of clients)if(o!==c&&o.user===id){J(o,{t:'err',m:'Sua conta entrou em outro lugar'});o.user=null;o.sock.end()}
-  k=k||crypto.randomBytes(16).toString('hex');db.tokens[k]=id;const u=db.users[id];u.seen=Date.now();persist();c.user=id;c.adm=ADMIN.isAdmin(id);c.nick=u.nick;c.seen=0;
+  k=k||crypto.randomBytes(16).toString('hex');db.tokens[k]=id;const u=db.users[id];u.seen=Date.now();delete u.hide;persist();c.user=id;c.adm=ADMIN.isAdmin(id);c.nick=u.nick;c.seen=0;
   c.look=u.look||null;c.lkv=(c.lkv|0)+1;c.sl={};c.last='';c.lv=1;try{const sv=JSON.parse(getSave(id)||'{}');if(sv&&sv.lv>0)c.lv=Math.min(999,sv.lv|0)}catch(e){}rosterDirty=1;J(c,{t:'ok',n:u.nick,k,save:getSave(id),look:c.look,adm:c.adm?1:0});ADMIN.sendGifts(c);J(c,{t:'chath',l:db.chat});send(c,btMsg());renderPanel()}
 function onMsg(c,m,raw){
   if(m.t==='reg'||m.t==='login'){const n=String(m.n||'').trim(),p=String(m.p||''),id=n.toLowerCase();
