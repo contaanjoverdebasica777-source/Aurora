@@ -418,8 +418,8 @@ function bakeChunk(a,cx,cy){const cv=document.createElement('canvas');cv.width=c
 for(let y=cy*CHS;y<Math.min(a.h,cy*CHS+CHS);y++)for(let x=cx*CHS;x<Math.min(a.w,cx*CHS+CHS);x++){const bi=a.b[y][x],v=(x*7+y*13)&3,mv_=a.m[y][x],f=a.f[y][x],px=x*T-ox,py=y*T-oy;
 if(f==2){q.drawImage(ATL,0,28*T,T,T,px,py,T,T);continue}
 if(mv_==2){w.push(x,y,bi>6?7:bi);continue}
-if(f==1){q.drawImage(ATL,v*T,27*T,T,T,px,py,T,T);continue}
 if(bi==9){drawCem(x,y,v,mv_==1,q,ox,oy);continue}
+if(f==1){q.drawImage(ATL,v*T,27*T,T,T,px,py,T,T);continue}
 q.drawImage(ATL,v*T,bi*T,T,T,px,py,T,T);if(mv_==1&&bi<7)q.drawImage(ATL,v*T,(9+bi)*T,T,T,px,py,T,T)}
 return{cv,w}}
 function drawW(){const a=A(),w=a.w,h=a.h,x0=Math.max(0,cam.x/T|0),y0=Math.max(0,cam.y/T|0),x1=Math.min(w-1,((cam.x+W)/T|0)+1),y1=Math.min(h-1,((cam.y+H)/T|0)+1),t=tm/28|0;
@@ -430,9 +430,9 @@ X.drawImage(c.cv,cx*CHS*T,cy*CHS*T);
 for(let i=0;i<c.w.length;i+=3){const x=c.w[i],y=c.w[i+1];if(x<x0||x>x1||y<y0||y>y1)continue;X.drawImage(ATL,(((x*7+y*13)&3)+t&3)*T,(18+c.w[i+2])*T,T,T,x*T,y*T,T,T)}}
 a.hs.forEach(drawHouse);
 a.cf.forEach(([cx,cy])=>{const px=cx*T,py=cy*T;if(Math.abs(px-pl.x)>340||Math.abs(py-pl.y)>200)return;X.fillStyle='#4a3020';X.fillRect(px+3,py+11,10,3);X.fillStyle=tm%8<4?'#ff9a3c':'#ffd84a';X.fillRect(px+5,py+5+(tm%8<4?0:1),6,7);X.fillStyle='#fff2a0';X.fillRect(px+7,py+8,2,4);X.globalAlpha=.25;X.drawImage(GL,px-16,py-16,48,48);X.globalAlpha=1});drawVila();(a.bl||[]).forEach(drawBld);(a.hs||[]).forEach(chim)}
-function wsp(){const a=A();if(tm%40)return;en.forEach(e=>{if(hyp(e.x-pl.x,e.y-pl.y)>520)e.dead=1});if(en.filter(e=>!e.dead).length>=12)return;
+function wsp(){const a=A();if(tm%40)return;en.forEach(e=>{if(!e.cem&&hyp(e.x-pl.x,e.y-pl.y)>520)e.dead=1});if(en.filter(e=>!e.dead&&!e.cem).length>=12)return;
 for(let k=0;k<8;k++){const an=rnd()*6.283,d=170+rnd()*130,x=pl.x+Math.cos(an)*d,y=pl.y+Math.sin(an)*d;if(x<32||y<32||x>(a.w-2)*T||y>(a.h-2)*T||box(x,y))continue;
-const bi=a.b[y/T|0][x/T|0],L=BM[bi];if(!L||!L.length||a.sf.some(z=>hyp(x-z[0]*T,y-z[1]*T)<z[2]*T))continue;en.push(mkE(L[rnd()*L.length|0],x,y,BSC[bi]));return}}
+const bi=a.b[y/T|0][x/T|0],L=BM[bi];if(bi==9||!L||!L.length||a.sf.some(z=>hyp(x-z[0]*T,y-z[1]*T)<z[2]*T))continue;en.push(mkE(L[rnd()*L.length|0],x,y,BSC[bi]));return}}
 function usePortal(p,ok){if(p[7]=='mkt'){openMkt();bp(700,.1,'sine');return}if(p[7]=='shop'){mode='loja';lm='';bp(700,.1,'sine');return}if(cur==0&&!G.op){say('Portal selado');bp(150);return}
 if(p[7]=='tomb'&&!ok){if(!crys()){say('Lápide selada');bp(150);return}return dlg([['Narrador','A grande lápide treme. Lá embaixo, o Ceifador espera.'],['Narrador','Ele tem muita vida e mata em 2 golpes. Para fugir, use o portal da cripta.']],()=>usePortal(p,1))}if(p[7]=='lib')say('');if(p[7]=='stall')say('');go(p[2]);pl.x=p[3]*T;pl.y=p[4]*T;spark(pl.x+8,pl.y+8,'#9cf',24);bp(900,.3,'sine');save()}
 function mini(){const a=A(),mw=112,mh=82,x=W-mw-8,y=62;box2(x-3,y-3,mw+6,mh+6);X.imageSmoothingEnabled=true;X.drawImage(a.mini,x,y,mw,mh);X.imageSmoothingEnabled=false;const px=x+(pl.x+8)/(a.w*T)*mw,py=y+(pl.y+8)/(a.h*T)*mh;a.ptl.forEach(p=>{X.fillStyle='rgb('+(p[5]||'122,208,255')+')';X.fillRect(x+p[0]/a.w*mw-1,y+p[1]/a.h*mh-1,3,3)});if(cur==VOL.DI&&VOL.r>.5){X.fillStyle='#ff5a1a';X.fillRect(x+VOL.cx/(a.w*T)*mw-2,y+VOL.by/(a.h*T)*mh-2,5,5)}X.fillStyle=(tm>>3)&1?'#fff':'#ffd84a';X.fillRect(px-2,py-2,4,4);tx(BN[pb],x+mw/2,y+mh+14,'#ffe9a0',11,'center')}
@@ -442,17 +442,34 @@ const addA=a=>{const i=AR.length;AR.push(a);a.m=gen(a,i);a.bg=bake(a,i);a.nps=(a
 addA({n:'Vila Afogada',mid:1,d:.1,s:1.35,g:['#3f6b3a','#375f33'],dt:'#6a8a4a',tc:['#2a4a2a','#4a7a3a'],th:1,tn:'rgba(30,90,80,.18)',cs:'150,230,200',pd:[[5,3,6,4],[13,17,7,4],[17,3,5,4],[3,17,4,3]],hs:[[10,7,4,3],[17,15,4,3]],np:[['mara',6,12,'Mara']],ch:[[8,8,'c'],[22,21,'c']],en:[['frog',7],['slime',4],['mud',3]],bs:10});
 addA({n:'Desfiladeiro das Cinzas',mid:1,d:.16,s:1.9,g:['#5a4440','#523d3a'],dt:'#8a6a5a',th:2,tn:'rgba(255,90,40,.12)',cs:'255,150,90',np:[['dario',6,12,'Dario']],ch:[[8,4,'c'],[20,20,'c']],en:[['imp',6],['golem',2],['wolf',4],['salam',3]],bs:11});
 /* cemiterio no extremo leste */
-const CX0=146,CX1=169,CY0=52,CY1=76,TBX=162,TBY=63;
-{const w=AR[5],m=w.m;for(let y=63;y<=65;y++)for(let x=137;x<CX0;x++){m[y][x]=0;w.f[y][x]=Math.max(1,w.f[y][x])}
-const near=(x,y)=>w.ch.concat(w.dgp).some(c=>Math.abs(c[0]-x)<2&&Math.abs(c[1]-y)<2);
-for(let y=CY0;y<=CY1;y++)for(let x=CX0;x<=CX1;x++){w.b[y][x]=9;w.f[y][x]=0;m[y][x]=0;const edge=x==CX0||x==CX1||y==CY0||y==CY1,path=y>=63&&y<=65&&x<=TBX+2;
-if(path){w.f[y][x]=1;continue}if(near(x,y))continue;if(edge)m[y][x]=1;else if((x-CX0)%3==2&&(y-CY0)%3==2&&!(Math.abs(x-TBX)<5&&Math.abs(y-TBY)<6))m[y][x]=1}
+const CX0=144,CX1=186,CY0=43,CY1=76,TBX=178,TBY=58,CD=new Map(),CDK=(x,y)=>y*512+x;
+const CEM={free:[],x0:CX0,x1:CX1,y0:CY0,y1:CY1};window.CEM=CEM;
+{const w=AR[5],m=w.m,R_=rng(31337),VX=[CX0+13,CX0+27];
+for(let y=63;y<=65;y++)for(let x=137;x<CX0;x++){m[y][x]=0;w.f[y][x]=Math.max(1,w.f[y][x])}
+const near=(x,y,d=2)=>w.ch.concat(w.dgp).some(c=>Math.abs(c[0]-x)<d&&Math.abs(c[1]-y)<d);
+const road=(x,y)=>(y>=63&&y<=65&&x<=TBX+2)||(x>=TBX-1&&x<=TBX+1&&y>=TBY&&y<=65)||VX.some(v=>(x==v||x==v+1)&&y>CY0&&y<CY1)||(Math.abs(x-TBX)<=4&&y>=TBY-1&&y<=TBY+5);
+const MS=[[147,46],[161,46],[175,46],[147,69],[161,69],[175,69]].filter(([x,y])=>!near(x+2,y+1,5));
+const inMs=(x,y)=>MS.some(([a_,b_])=>x>=a_-1&&x<=a_+5&&y>=b_-1&&y<=b_+4);
+const set=(x,y,c,so=1)=>{CD.set(CDK(x,y),c);if(so)m[y][x]=1};
+for(let y=CY0;y<=CY1;y++)for(let x=CX0;x<=CX1;x++){w.b[y][x]=9;w.f[y][x]=0;m[y][x]=0;
+const edge=x==CX0||x==CX1||y==CY0||y==CY1,rd=road(x,y);if(rd)w.f[y][x]=1;
+if(edge){if(y>=63&&y<=65&&x==CX0){w.f[y][x]=1;continue}set(x,y,'F')}}
+MS.forEach(([a_,b_])=>{for(let j=0;j<4;j++)for(let i=0;i<5;i++)set(a_+i,b_+j,'M'+i+j)});
+[[-4,0],[4,0],[-4,4],[4,4]].forEach(([i,j])=>set(TBX+i,TBY+j,'S'));
+[[-4,2],[4,2]].forEach(([i,j])=>set(TBX+i,TBY+j,'L'));
+for(let x=CX0+5;x<TBX-6;x+=6){if(!road(x,62))set(x,62,'L');if(!road(x+3,66))set(x+3,66,'L')}
+set(CX0,62,'P');set(CX0,66,'P');
 for(let y=TBY-3;y<TBY;y++)for(let x=TBX-1;x<=TBX+1;x++)m[y][x]=4;
-const q=w.mini.getContext('2d');for(let y=CY0;y<=CY1;y++)for(let x=CX0;x<=CX1;x++){q.fillStyle=m[y][x]?'#8a8a9a':w.f[y][x]?'#b99a62':'#3a3448';q.fillRect(x,y,1,1)}q.fillStyle='#ff2a4a';q.fillRect(TBX-1,TBY-3,3,3);
-q.fillStyle='#b99a62';q.fillRect(137,63,CX0-137,3);
+for(let y=CY0+1;y<CY1;y++)for(let x=CX0+1;x<CX1;x++){const k=CDK(x,y);if(CD.has(k)||m[y][x]||road(x,y)||inMs(x,y))continue;
+const r=R_(),lat=(x-CX0)%3==2&&(y-CY0)%3==2;
+if(near(x,y)||(x<CX0+4&&y>=60&&y<=68)){if(r<.05)CD.set(k,'B');continue}
+if(lat&&r<.88)set(x,y,'T');else if(r<.03)set(x,y,'D');else if(r<.07)CD.set(k,'B');else if(r<.095)CD.set(k,'C');else if(r<.16)CD.set(k,'G')}
+for(let y=CY0+1;y<CY1;y++)for(let x=CX0+2;x<CX1;x++)if(!m[y][x]&&Math.hypot(x-CX0,y-64)>10&&!(x>=TBX-2&&x<=TBX+2&&y>=TBY-3&&y<=TBY+1))CEM.free.push([x,y]);
+const q=w.mini.getContext('2d');for(let y=CY0;y<=CY1;y++)for(let x=CX0;x<=CX1;x++){const c=CD.get(CDK(x,y));q.fillStyle=c&&c[0]=='M'?'#a8a0c0':m[y][x]?'#8a8a9a':w.f[y][x]?'#7a7490':'#3a3448';q.fillRect(x,y,1,1)}
+q.fillStyle='#ff2a4a';q.fillRect(TBX-1,TBY-3,3,3);q.fillStyle='#b99a62';q.fillRect(137,63,CX0-137,3);
 w.ptl.push([TBX,TBY,14,6,12,'255,60,90','Lápide do Ceifador','tomb']);
-w.nps.push({id:'cova',x:144*T,y:62*T,n:'Coveiro Bento',tx:['Este é o Cemitério da Névoa, no fim do mapa.','A grande lápide ao fundo leva ao Ceifador. Ele tem muita vida e mata em dois golpes.','Quem vencê-lo ganha a foice dele. Ninguém voltou para contar.'],hl:1});
-w.sf.push([144,64,5])}
+w.nps.push({id:'cova',x:(CX0-1)*T,y:62*T,n:'Coveiro Bento',tx:['Este é o Cemitério da Névoa, no fim do mapa.','A grande lápide ao fundo leva ao Ceifador. Ele tem muita vida e mata em dois golpes.','Quem vencê-lo ganha a foice dele. Ninguém voltou para contar.'],hl:1});
+w.sf.push([CX0,64,5])}
 BN[9]='Cemitério';BM[9]=['skel','mumy','bat','mumy','ghost'];BSC[9]=2.8;BTN[9]='rgba(40,20,70,.28)';BCS[9]='190,170,255';
 addA({n:'Cripta do Ceifador',dg:1,th:5,d:0,s:1,g:['#24202e','#201c29'],dt:'#4a4060',wc:['#121018','#2e2840'],tn:'rgba(90,0,40,.15)',cs:'200,120,255',np:[],ch:[],en:[],bs:9,ptl:[[3,12,5,TBX,TBY+1,'120,210,255','Sair']]});
 AR[5].ptl[AR[5].ptl.length-1][2]=AR.length-1;
@@ -503,11 +520,26 @@ const _volRe=render;render=function(){_volRe();if(mode!='play'&&mode!='dlg')retu
 if(cur==VOL.DI||(cur==VOL.CI&&!bo)){const YT=cur==VOL.DI?34:64,XT=cur==VOL.DI?((W-184)/2|0):W-196,t=s.on?'Vulcão ativo: '+mmss(s.left):'Vulcão emerge em '+mmss(s.next);X.fillStyle='rgba(20,8,4,.75)';X.fillRect(XT,YT,184,22);X.strokeStyle=s.on?'#ff7a2a':'#6a4a3a';X.lineWidth=2;X.strokeRect(XT,YT,184,22);tx(t,XT+92,YT+16,s.on?'#ffb070':'#c8a890',13,'center')}
 if(VOL.ban>0){const a=Math.min(1,VOL.ban/40,(300-VOL.ban)/20);X.globalAlpha=a;X.fillStyle='rgba(30,6,0,.85)';X.fillRect(0,H/2-70,W,46);X.fillStyle='#ff6a1a';X.fillRect(0,H/2-70,W,2);X.fillRect(0,H/2-26,W,2);tx(VOL.bt,W/2,H/2-41,'#ffd27a',16,'center');X.globalAlpha=1}};
 
-function drawCem(x,y,v,solid,Z=X,ox=0,oy=0){const px=x*T-ox,py=y*T-oy,Q=(k,a,b,c,d)=>{Z.fillStyle=k;Z.fillRect(px+a,py+b,c,d)};
-Q(v&1?'#3a3448':'#353043',0,0,T,T);if(v==2)Q('#55506a',4,9,3,1);if(v==3){Q('#4a5a3a',10,4,1,3);Q('#4a5a3a',12,5,1,2)}
-if(!solid)return;if(x==CX0||x==CX1||y==CY0||y==CY1){for(let k=1;k<T;k+=5){Q('#14121c',k,2,2,13);Q('#8a8aa0',k,1,2,2)}Q('#14121c',0,6,T,2)}
-else if((x+y)%4==0){Q('#1c140e',7,3,3,12);Q('#1c140e',3,5,5,2);Q('#1c140e',9,2,5,2);Q('#1c140e',12,0,2,3)}
-else{Q('rgba(0,0,0,.35)',2,13,13,3);Q('#8d8da0',4,4,9,11);Q('#8d8da0',6,2,5,2);Q('#5a5a6c',4,13,9,2);Q('#3a3a4a',8,5,1,6);Q('#3a3a4a',6,7,5,1)}}
+function drawCem(x,y,v,solid,Z=X,ox=0,oy=0){const px=x*T-ox,py=y*T-oy,Q=(k,a,b,c,d)=>{Z.fillStyle=k;Z.fillRect(px+a,py+b,c,d)},W5=AR[5],d=CD.get(y*512+x),h=(x*7+y*13+x*y)&7;
+if(W5.f[y][x]==1){Q('#56526c',0,0,T,T);Q('#46425a',0,0,T,1);Q('#46425a',0,5,T,1);Q('#46425a',0,10,T,1);const o=(x+y)&1?3:8;Q('#46425a',o,0,1,5);Q('#46425a',(o+6)%T,5,1,5);Q('#46425a',o,10,1,6);Q('#6a6686',2+h%5,2,3,1);if(h==3)Q('#3a4a34',9,12,3,2)}
+else{Q(v&1?'#3a3448':'#353043',0,0,T,T);if(v==2)Q('#55506a',4,9,3,1);if(v==3){Q('#4a5a3a',10,4,1,3);Q('#4a5a3a',12,5,1,2)}if(h==5)Q('#2e2a3c',3,3,2,2)}
+if(!d)return;const c=d[0],sh=()=>Q('rgba(0,0,0,.35)',2,13,13,3);
+if(c=='F'){for(let k=1;k<T;k+=5){Q('#14121c',k,2,2,13);Q('#8a8aa0',k,1,2,2);Q('#b0b0c8',k,0,2,1)}Q('#14121c',0,6,T,2)}
+else if(c=='T'){const n=(x*3+y*5)%3;sh();if(n==0){Q('#8d8da0',4,4,9,11);Q('#8d8da0',6,2,5,2);Q('#5a5a6c',4,13,9,2);Q('#3a3a4a',8,5,1,6);Q('#3a3a4a',6,7,5,1)}
+else if(n==1){Q('#7a7a90',7,1,3,14);Q('#7a7a90',3,4,11,3);Q('#a0a0b6',7,1,1,14);Q('#5a5a6c',4,13,9,2)}
+else{Q('#9a98b0',5,5,6,10);Q('#9a98b0',6,2,4,3);Q('#b8b6cc',7,0,2,2);Q('#5a5a6c',4,13,9,2);Q('#3a3a4a',8,7,1,4)}if(h<2)Q('#4a6a44',4,12,3,2)}
+else if(c=='D'){Q('rgba(0,0,0,.3)',3,13,11,3);Q('#2a1c14',7,5,3,10);Q('#2a1c14',3,6,5,2);Q('#2a1c14',3,3,2,4);Q('#2a1c14',9,3,5,2);Q('#2a1c14',12,1,2,3);Q('#3a2a1e',8,5,1,9);Q('#2a1c14',5,9,2,2)}
+else if(c=='P'){sh();Q('#2a2638',4,4,8,11);Q('#4a4660',4,4,3,11);Q('#2a2638',3,2,10,3);Q('#6a6686',3,2,10,1);Q('rgba(190,140,255,.3)',5,5,6,6);Q('#c8a0ff',6,6,4,4);Q('#fff',7,7,2,2)}
+else if(c=='S'){sh();Q('#5a5a6c',3,11,10,4);Q('#7a7a90',3,11,10,1);Q('#b4b2c8',6,5,4,7);Q('#c8c6dc',6,2,4,4);Q('#9896b0',3,4,3,6);Q('#9896b0',10,4,3,6);Q('#9896b0',2,3,2,3);Q('#9896b0',12,3,2,3);Q('#e8d890',6,0,4,1)}
+else if(c=='L'){Q('rgba(255,180,70,.14)',0,0,T,T);sh();Q('#2a2638',7,6,2,9);Q('#2a2638',5,14,6,1);Q('#2a2638',5,2,6,6);Q('#ffc860',6,3,4,4);Q('#fff0b0',7,4,2,2)}
+else if(c=='M'){const i=+d[1],j=+d[2];
+if(j==0){const t=[10,6,2,6,10][i];Q('#3e3a54',0,t,T,T-t);Q('#5a5678',0,t,T,1);Q('#2a2640',0,T-3,T,3);if(i==2)Q('#8a86a8',7,t+3,2,2)}
+else if(j==1){Q('#6e6a86',0,0,T,T);Q('#8a86a4',0,0,T,2);Q('#4a4662',0,T-3,T,3);if(i==2){Q('#d8d4e8',5,3,6,6);Q('#14101c',6,5,1,2);Q('#14101c',9,5,1,2);Q('#14101c',7,9,2,1)}else Q('#5a5674',3,4,10,1)}
+else if(j==2){Q('#625e7a',0,0,T,T);Q('#524e6a',0,5,T,1);Q('#524e6a',0,11,T,1);Q(i&1?'#524e6a':'#726e8c',3,0,1,T);if(i==0||i==4){Q('#8a86a4',i?11:2,0,3,T);Q('#46425a',i?13:2,0,1,T)}}
+else{Q('#5a5672',0,0,T,T);if(i==2){Q('#0c0814',2,0,12,13);Q('rgba(170,90,255,.45)',4,3,8,10);Q('#2a2638',7,0,2,13);Q('#2a2638',4,0,1,13);Q('#2a2638',11,0,1,13)}else{Q('#524e6a',0,6,T,1);if(i==1||i==3)Q('#2a2638',6,2,4,6)}Q('#8a86a0',0,13,T,3);Q('#a8a4c0',0,13,T,1)}}
+else if(c=='B'){Q('#d8d4c4',3,9,7,1);Q('#d8d4c4',5,7,1,5);Q('#d8d4c4',9,6,1,2);Q('#e8e4d4',9,9,4,3);Q('#14101c',10,10,1,1);Q('#14101c',12,10,1,1)}
+else if(c=='C'){Q('rgba(255,200,90,.2)',4,5,8,8);Q('#e8e0c8',7,9,2,4);Q('#ffd060',7,7,2,2);Q('#a89870',6,13,4,1)}
+else if(c=='G'){Q('#3f5a3a',2,10,5,3);Q('#4a6a44',3,9,3,1);Q('#3f5a3a',9,4,4,3);Q('#557a4c',10,4,2,1)}}
 function drawTomb(x,y){const cx=x+8,g=.35+.2*Math.sin(tm/12);X.fillStyle='rgba(0,0,0,.35)';X.fillRect(cx-26,y-3,52,6);X.fillStyle='#6a6a7e';X.fillRect(cx-22,y-44,44,44);X.fillRect(cx-16,y-52,32,8);X.fillStyle='#9a9ab0';X.fillRect(cx-19,y-42,38,40);X.fillRect(cx-13,y-49,26,7);
 X.fillStyle='#14101c';X.fillRect(cx-8,y-20,16,20);X.fillStyle='rgba(255,40,80,'+g+')';X.fillRect(cx-6,y-18,12,18);X.strokeStyle='#2a2438';X.lineWidth=2;X.beginPath();X.moveTo(cx+6,y-23);X.lineTo(cx-4,y-44);X.stroke();X.beginPath();X.arc(cx+3,y-37,10,3.4,5.2);X.stroke()}
 function drawBossR(b){const t=tm,x=b.x,y=b.y+Math.sin(t/10)*3,ph=b.ph,atk=b.cs=='rw'||b.cs=='dt'||b.cs=='slash',ec=ph?'#ff5a1a':'#ff1a3a',eg=ph?'255,110,30':'255,30,60';
@@ -2378,10 +2410,10 @@ const ur=upR;upR=function(){if(asCli())return;withT(bo.x,bo.y,ur)};
 const stt=statusTick;statusTick=function(){if(asCli())return;stt()};
 const sp0=sp;sp=function(t,x,y){if(asCli())return;return sp0(t,x,y)};
 const wsp0=wsp;wsp=function(){if(asCli())return;if(!asHost())return wsp0();if(tm%40)return;
-const a=A(),P=[{x:pl.x,y:pl.y}].concat(remotes());en.forEach(e=>{if(!P.some(p=>hyp(e.x-p.x,e.y-p.y)<=520))e.dead=1});
-const L=en.filter(e=>!e.dead);if(L.length>=Math.min(12*P.length,40))return;const pa=P[rnd()*P.length|0];if(L.filter(e=>hyp(e.x-pa.x,e.y-pa.y)<520).length>=12)return;
+const a=A(),P=[{x:pl.x,y:pl.y}].concat(remotes());en.forEach(e=>{if(!e.cem&&!P.some(p=>hyp(e.x-p.x,e.y-p.y)<=520))e.dead=1});
+const L=en.filter(e=>!e.dead&&!e.cem);if(L.length>=Math.min(12*P.length,40))return;const pa=P[rnd()*P.length|0];if(L.filter(e=>hyp(e.x-pa.x,e.y-pa.y)<520).length>=12)return;
 for(let k=0;k<8;k++){const an=rnd()*6.283,d=170+rnd()*130,x=pa.x+Math.cos(an)*d,y=pa.y+Math.sin(an)*d;if(x<32||y<32||x>(a.w-2)*T||y>(a.h-2)*T||box(x,y))continue;
-const bi=a.b[y/T|0][x/T|0],Lm=BM[bi];if(!Lm||!Lm.length||a.sf.some(z=>hyp(x-z[0]*T,y-z[1]*T)<z[2]*T))continue;en.push(mkE(Lm[rnd()*Lm.length|0],x,y,BSC[bi]));return}};
+const bi=a.b[y/T|0][x/T|0],Lm=BM[bi];if(bi==9||!Lm||!Lm.length||a.sf.some(z=>hyp(x-z[0]*T,y-z[1]*T)<z[2]*T))continue;en.push(mkE(Lm[rnd()*Lm.length|0],x,y,BSC[bi]));return}};
 /* dano: quem nao e host manda o golpe para o host */
 const hE0=hitE;hitE=function(e,d,an,k,c){
 if(asCli()&&e.id!=null){const h0=e.hp;SHR.nk=1;try{hE0(e,d,an,k,c)}finally{SHR.nk=0}const dm=h0-e.hp;if(dm>0)SHR.hq.push({e,dm,an,kb:k,cr:c});return}
@@ -4177,6 +4209,22 @@ tx('Seu ouro: '+G.gold,168,306,'#ffe9a0',11);tx(shopMsg,168,320,'#9f9',10);tx(TO
 const fg1=forge;forge=function(){if(window.FGT!=null&&tm-window.FGT>3)window.FGPG=0;window.FGT=tm;if(window.FGPG==1)return fgP2();fg1();tx('R: Machado do Denji >',478,52,'#ffc83a',9,'right')};
 NOTAS.unshift(['05/12/2026 (Machado Rhitta)',['O Denji agora pode dropar 3 peças do machado: Lâmina do Machado, Cabo do Machado e Ampulheta Solar (30% de chance cada, a cada vez que ele morre).','Para criar o Machado Rhitta, vá à Forja de Chefes na ferraria e aperte R (ou toque no canto) para abrir a página do machado. Precisa das 3 peças e de 5.000 de ouro.','Machado Rhitta: ataque 55, golpe por cima da cabeça e onda solar. É a segunda arma mais forte do jogo.']]);
 }catch(e){console.error('MachadoRhitta:',e)}})();
+
+/* ===== CEMITERIO: muitos mobs, respawn de 4s depois de morrer ===== */
+try{(()=>{const C=window.CEM;if(!C)return;
+const N=32,RESP=240,TY=['skel','skel','skel','skel','skel','skel','mumy','mumy','ghost','bat'],S=[];for(let i=0;i<N;i++)S.push({e:null,t:0});let T0=0;
+const inZ=m_=>{const tx=(pl.x+8)/T,ty=(pl.y+8)/T;return tx>=C.x0-m_&&tx<=C.x1+m_&&ty>=C.y0-m_&&ty<=C.y1+m_};
+const clr=()=>{en.forEach(e=>{if(e.cem)e.dead=1});S.forEach(s=>{s.e=null;s.t=0})};
+const tick=()=>{if(window.aurCli&&window.aurCli())return;
+if(cur!==5||mode!='play'||!pl||!inZ(8)){if(S.some(s=>s.e))clr();return}
+T0++;let n=0;
+for(const s of S){if(s.e&&(s.e.dead||!en.includes(s.e))){s.e=null;s.t=T0+RESP}
+if(s.e||T0<s.t||n>=3)continue;
+for(let k=0;k<12;k++){const f=C.free[rnd()*C.free.length|0],x=f[0]*T,y=f[1]*T;if(hyp(x-pl.x,y-pl.y)<130||box(x,y))continue;
+const e=mkE(TY[rnd()*TY.length|0],x,y,BSC[9]);e.cem=1;en.push(e);s.e=e;n++;break}
+if(!s.e)s.t=T0+30}};
+const w0=wsp;wsp=function(){try{tick()}catch(x){}return w0.apply(this,arguments)}})()}catch(x){}
+try{NOTAS.unshift(['05/12/2026 (Cemitério maior)',['Cemitério bem maior e completo: muro com portão, avenidas de pedra, mausoléus, estátuas, lampiões, ossos e árvores secas.','Cerca de 32 mobs (esqueletos, múmias, fantasmas e morcegos) vivem lá dentro.','Quando um mob morre, outro nasce no lugar depois de 4 segundos.']])}catch(x){}
 </script>
 
 
