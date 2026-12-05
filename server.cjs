@@ -67,7 +67,7 @@ const topList=()=>{const n=Date.now();if(n-topC.t<20000)return topC.l;const a=[]
 function api(q,r,u){
   const out=(o,c)=>{r.writeHead(c||200,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(o))};
   const k=q.headers['x-tok'],id=k&&db.tokens[k]&&db.users[db.tokens[k]]?db.tokens[k]:'',p=u.slice(5);
-  if(q.method==='GET'&&p==='ver'){fs.stat(path.join(DIR,'index.html'),(e,st)=>out({v:e?'':st.size+'-'+(st.mtimeMs|0),r:0}));return}
+  if(q.method==='GET'&&p==='ver'){fs.stat(path.join(DIR,'index.html'),(e,st)=>out({v:e?'':st.size+'-'+(st.mtimeMs|0),r:0,t:Date.now()}));return}
   if(q.method==='GET'&&p==='list')return out({l:db.market.map(o=>{const s=db.users[o.sid];return{...o,sn:s?s.nick:'?',lk:s&&okLook(s.look)?s.look:null}}),me:id,g:id?(db.users[id].pend|0):0});
   if(q.method==='GET'&&p==='top')return out({l:topList(),t:Date.now()});
   if(q.method==='GET'&&p==='admjs'){if(!id||!ADMIN.isAdmin(id)){r.writeHead(403);return r.end('')}
@@ -127,7 +127,7 @@ function onMsg(c,m,raw){
     }catch(e){J(c,{t:'err',m:'Erro no servidor, tente de novo'})}finally{c.busy=0}})();return}
   if(m.t==='tok'){const id=db.tokens[m.k];if(!id||!db.users[id])return J(c,{t:'err',m:'Sessão expirada, entre de novo',tok:1});return enter(c,id,m.k)}
   if(!c.user)return;
-  if(m.t==='pos'){const a2=+m.a||0;if(a2!==c.a||!c.seen||m.ne){c.rl=null;c.host=false;c.asince=Date.now()}c.nb=m.nb?1:0;c.mo=m.mo?1:0;c.fx=m.fx<0?-1:1;if(Array.isArray(m.q)&&m.q.length===4&&m.q.every(v=>typeof v==='string'&&/^[a-z0-9]{0,4}$/.test(v))){const j=m.q.join(',');if(j!==c.qj){c.qj=j;c.q=m.q;c.lkv=(c.lkv|0)+1}}c.pt=Date.now();const lv=Math.max(1,Math.min(999,+m.lv||1));if(lv!==c.lv)rosterDirty=1;c.x=+m.x||0;c.y=+m.y||0;c.a=a2;c.lv=lv;c.seen=1}
+  if(m.t==='pos'){const a2=+m.a||0;if(a2!==c.a||!c.seen||m.ne){c.rl=null;c.host=false;c.asince=Date.now()}c.nb=m.nb?1:0;c.mo=m.mo?1:0;c.fx=m.fx<0?-1:1;c.w=Math.max(0,Math.min(999,m.w|0));if(Array.isArray(m.q)&&m.q.length===4&&m.q.every(v=>typeof v==='string'&&/^[a-z0-9]{0,4}$/.test(v))){const j=m.q.join(',');if(j!==c.qj){c.qj=j;c.q=m.q;c.lkv=(c.lkv|0)+1}}c.pt=Date.now();const lv=Math.max(1,Math.min(999,+m.lv||1));if(lv!==c.lv)rosterDirty=1;c.x=+m.x||0;c.y=+m.y||0;c.a=a2;c.lv=lv;c.seen=1}
   else if(m.t==='atk'){const now=Date.now();if(now-c.at>1000){c.at=now;c.an=0}if(++c.an>14||!c.seen)return;const k=String(m.k||'');if(!/^[a-z][a-z0-9]$/.test(k))return;
     const num=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d,
     s=JSON.stringify({t:'atk',n:c.nick,k,w:num(m.w,0,0,99)|0,f:num(m.f,0,-7,7),sd:m.sd<0?-1:1,cb:num(m.cb,0,0,2)|0,cl:/^[a-z]{2}$/.test(m.cl)?m.cl:'',sk:/^[a-z]{3}$/.test(m.sk)?m.sk:'',d:num(m.d,0,0,420)|0,x:num(m.x,c.x,-99999,99999)|0,y:num(m.y,c.y,-99999,99999)|0});
@@ -147,6 +147,9 @@ function onMsg(c,m,raw){
     const mu=ADMIN.muted(c.user);if(mu)return J(c,{t:'chat',n:null,m:'Você está silenciado por mais '+Math.ceil(mu/60000)+' min.'});
     const tt=t.trim().slice(0,120);if(!tt)return;if(++c.cn>6)return J(c,{t:'chat',n:null,m:'Calma! Você está mandando mensagens rápido demais.'});
     const e={n:c.nick,m:tt};db.chat.push(e);if(db.chat.length>60)db.chat.splice(0,db.chat.length-60);persist();const d=JSON.stringify({t:'chat',...e});for(const x of clients)if(x.user)send(x,d)}
+  else if(m.t==='sum'){const now=Date.now();if(now-(c.sut|0)<3000||!c.seen)return;c.sut=now;const b=String(m.b||'');if(!/^[a-z0-9_]{1,16}$/.test(b))return;
+    const h=hostOf(c.a);if(!h||h===c)return J(c,{t:'sr',ok:0,b,m:'Ninguém controla esta área agora. Tente de novo.'});send(h,JSON.stringify({t:'sum',n:c.nick,b}))}
+  else if(m.t==='sr'){if(!c.host||typeof m.to!=='string')return;for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&o.nick===m.to){send(o,JSON.stringify({t:'sr',ok:m.ok?1:0,b:String(m.b||'').slice(0,16),m:String(m.m||'').slice(0,140)}));break}}
   else if(m.t==='adm'){ADMIN.handle(c,m)}
   else if(m.t==='gack'){ADMIN.ack(c.user,m.l)}
   else if(m.t==='look'){if(okLook(m.l)){db.users[c.user].look=m.l;c.look=m.l;c.lkv++;persist()}}
@@ -170,7 +173,7 @@ setInterval(()=>{const t0=Date.now();if(t0-lastEl>=200){lastEl=t0;elect(t0)}
   if(t0-lastPing>20000){lastPing=t0;for(const c of clients){if(t0-c.alive>60000){c.sock.destroy();continue}send(c,'',9)}}
   const by=new Map();
   for(const c of clients)if(c.user&&c.seen){let g=by.get(c.a);if(!g)by.set(c.a,g={l:[],s:[]});
-    g.l.push(c);g.s.push(JSON.stringify({n:c.nick,x:c.x|0,y:c.y|0,a:c.a,lv:c.lv,mo:c.mo|0,fx:c.fx<0?-1:1,q:c.q||undefined,dv:c.adm?1:undefined}))}
+    g.l.push(c);g.s.push(JSON.stringify({n:c.nick,x:c.x|0,y:c.y|0,a:c.a,lv:c.lv,mo:c.mo|0,fx:c.fx<0?-1:1,w:c.w|0,q:c.q||undefined,dv:c.adm?1:undefined}))}
   for(const c of clients){if(!c.user||c.sock.writableLength>65536)continue;const g=by.get(c.a),l=[],here={};
     if(g)for(let i=0;i<g.l.length;i++){const o=g.l[i];if(o===c)continue;here[o.nick]=1;let e=g.s[i];
       if(c.sl[o.nick]!==o.lkv){c.sl[o.nick]=o.lkv;e=e.slice(0,-1)+',"lk":'+JSON.stringify(o.look||null)+'}'}l.push(e)}
