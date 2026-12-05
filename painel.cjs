@@ -15,7 +15,7 @@ console.log(C.y+'─────────────────────
 console.log(C.g+'  [1] 👑 Dar ADM');
 console.log(C.r+'  [2] ❌ Tirar ADM');
 console.log(C.c+'  [3] 📋 Listar ADMs');
-console.log(C.m+'  [4] 🚀 Atualizar pro Render (atualizar)');
+console.log(C.m+'  [4] 🚀 Atualizar pro Render (bash atualizar.sh)');
 console.log(C.w+'  [0] 🚪 Sair'+C.reset);
 console.log(C.y+'────────────────────────────────────────'+C.reset);
 }
@@ -28,7 +28,7 @@ let op=await ask(C.bold+C.c+'  Escolhe uma opção > '+C.reset);
 if(op==='1'){ nick=(await ask('  Nick pra virar ADM > ')).toLowerCase().trim(); arr=load(); if(!arr.includes(nick)) arr.push(nick); save(arr); console.log(C.g+'  ✅ '+nick+' agora é ADM!'+C.reset); }
 else if(op==='2'){ nick=(await ask('  Nick pra tirar ADM > ')).toLowerCase().trim(); arr=load().filter(x=>x!==nick); save(arr); console.log(C.r+'  ✅ '+nick+' não é mais ADM.'+C.reset); }
 else if(op==='3'){ console.log(C.c+'  📋 ADMs: '+load().join(', ')+C.reset); }
-else if(op==='4'){ console.log(C.y+'  🚀 Rodando atualizar...'+C.reset); require('child_process').execSync('atualizar',{stdio:'inherit'}); }
+else if(op==='4'){ console.log(C.y+'  🚀 Rodando bash atualizar.sh...'+C.reset); require('child_process').execSync('bash atualizar.sh',{stdio:'inherit'}); }
 else if(op==='0'){ console.log(C.m+'  👋 Flw! Até mais!'+C.reset); break; }
 else { console.log(C.r+'  Opção inválida!'+C.reset); }
 await ask(C.w+'  Aperta ENTER pra voltar...'+C.reset);
