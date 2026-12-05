@@ -2297,14 +2297,29 @@ const conn=()=>{if(location.protocol=='file:'){msg('Abra pelo link do servidor p
   try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){msg('Servidor indisponível');return}
   ws.onopen=()=>{const k=localStorage.getItem(TK);if(pend){snd(pend);pend=0}else if(k){msg('Entrando...','#cfc6ff');snd({t:'tok',k})}else msg('')};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.t=='ok'){kicked=0;apply(m);window.aurOk&&aurOk(m)}else if(m.t=='err'){if(/outro lugar/.test(String(m.m)))kicked=1;if(m.tok)localStorage.removeItem(TK);if(logged&&!m.tok){logged=0;ov.style.display='flex'}msg(m.m)}
+    if(m.t=='ok'){kicked=0;sbf=0;apply(m);window.aurOk&&aurOk(m)}else if(m.t=='err'){if(sbf=='login'&&!m.tok&&!/outro lugar/.test(String(m.m))){sbf='reg';snd({t:'reg',n:sbN,p:sbP});return}if(sbf=='reg'&&!m.tok){sbf=0;msg('Conta online ok, mas o servidor recusou: '+m.m);return}if(/outro lugar/.test(String(m.m)))kicked=1;if(m.tok)localStorage.removeItem(TK);if(logged&&!m.tok){logged=0;ov.style.display='flex'}msg(m.m)}
     else if(m.t=='pl'){const s=new Set();m.l.forEach(p=>{s.add(p.n);let o=M.get(p.n);if(!o){o={n:p.n,rx:p.x,ry:p.y,id:IDS[[...p.n].reduce((q,c)=>q+c.charCodeAt(0),0)%4]};M.set(p.n,o)}o.x=p.x;o.y=p.y;o.a=p.a;o.lv=p.lv;o.dv=p.dv|0;o.mo=p.mo|0;o.fx=p.fx<0?-1:1;if(p.lk)o.lk=p.lk;if(p.q&&p.q.length==4)o.q=p.q});[...M.keys()].forEach(k=>s.has(k)||M.delete(k))}else if(m.t=='on'){RO=m.l||[];window.aurRO=RO}else if(m.t=='gift'){(window.aurGQ=window.aurGQ||[]).push(...(m.l||[]))}else if(m.t=='sync'&&typeof m.d=='string'){const t0=+sessionStorage.getItem('aur_sync')||0;if(Date.now()-t0>15000){sessionStorage.setItem('aur_sync',Date.now());window.aurNoPush=1;try{localStorage.setItem(SKK,m.d)}catch(x){}location.reload()}}else if(m.t=='note'){try{say(String(m.m||'').slice(0,120))}catch(x){}}else if(m.t=='bt'){const n=Date.now(),l=m.l||{};for(const k in l)BT[k]=n+(+l[k]||0)}else if(m.t=='atk'){gAtk(m)}else if(m.t=='chat'||m.t=='chath'){window.aurChat&&aurChat(m)}else if(m.t=='adm'){window.aurAdm&&aurAdm(m)}else if(m.t=='tp'){window.aurTp&&aurTp(m)}else if(m.t=='spn'){if(asHost())window.aurSpn&&aurSpn(m)}else if(m.t=='role'||m.t=='es'||m.t=='hit'||m.t=='ek'||m.t=='bk'||m.t=='hurt'){onShared(m)}};
   ws.onclose=()=>{M.clear();SHR.role=null;SHR.peers=0;if(kicked){msg('Sua conta entrou em outro lugar. Entre de novo para jogar aqui.');return}if(logged)setTimeout(conn,3000);else if(localStorage.getItem(TK)){msg('Reconectando...','#cfc6ff');setTimeout(conn,3000)}else msg('Sem conexão com o servidor')}};
-const go=t=>{kicked=0;const n=$('lgn').value.trim(),p=$('lgp').value,o={t,n,p};if(ws&&ws.readyState==1){msg('Aguarde...','#cfc6ff');snd(o)}else{pend=o;msg('Conectando...','#cfc6ff');conn()}};
+let sbf=0,sbN='',sbP='';
+const go0=t=>{kicked=0;const n=$('lgn').value.trim(),p=$('lgp').value,o={t,n,p};if(ws&&ws.readyState==1){msg('Aguarde...','#cfc6ff');snd(o)}else{pend=o;msg('Conectando...','#cfc6ff');conn()}};
+const go=async t=>{const n=$('lgn').value.trim(),p=$('lgp').value;
+  if(!window.logarOnline){go0(t);return}
+  if(n.length<2||p.length<3){msg('Digite apelido (2+) e senha (3+).');return}
+  msg('Verificando conta online...','#cfc6ff');
+  try{let j;
+    if(t=='reg'){const r=await registrarOnline(n,p);if(r==='existe'){msg('Esse apelido já existe.');return}j=r}
+    else{j=await logarOnline(n,p);if(!j){msg('Apelido ou senha errados.');return}}
+    sbN=n;sbP=p;sbf='login';
+    if(ws&&ws.readyState==1||location.protocol!='file:'){
+      window.sbSaveData=j.data&&j.data.save;window.sbUser=j.username;
+      go0('login');
+      setTimeout(()=>{if(!logged&&sbf){/* servidor fora do ar: entra só com a conta online */sbf=0;apply({n:j.username,k:'',save:(j.data&&j.data.save)||''});localStorage.removeItem(TK);window.aurOk&&aurOk({n:j.username,save:(j.data&&j.data.save)||'',look:null,adm:0})}},6000);
+    }else{apply({n:j.username,k:'',save:(j.data&&j.data.save)||''});localStorage.removeItem(TK);window.aurOk&&aurOk({n:j.username,save:(j.data&&j.data.save)||'',look:null,adm:0})}
+  }catch(e){msg('Sem conexão com o banco online. Tente de novo.')}};
 $('lge').onclick=()=>go('login');$('lgr').onclick=()=>go('reg');$('lgo').onclick=()=>{ov.style.display='none'};
 conn();
 const sv0=save;save=function(){sv0();clearTimeout(saveT);saveT=setTimeout(push,2500)};
-const push=()=>{if(!logged||window.aurNoPush)return;let d=localStorage.getItem(SKK);if(!d)return;try{const o=JSON.parse(d);o.ss=SS;d=JSON.stringify(o)}catch(e){}snd({t:'save',d})};
+const push=()=>{if(!logged||window.aurNoPush)return;let d=localStorage.getItem(SKK);if(!d)return;try{const o=JSON.parse(d);o.ss=SS;d=JSON.stringify(o)}catch(e){}snd({t:'save',d});window.salvarOnline&&salvarOnline(d)};
 addEventListener('pagehide',push);document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 let _lp='',_lt=0;const up=update;update=function(){up();if(logged&&mode=='play'&&tm%3==0){const m={t:'pos',x:pl.x|0,y:pl.y|0,a:cur,lv:G.lv,nb:NB(),q:[SS.eq.cl||'',SS.eq.au||'',SS.eq.mt||'',SS.eq.sk||''],mo:pl.mo&&MT[SS.eq.mt]?1:0,fx:pl.fx<0?-1:1},k=m.x+','+m.y+','+m.a+','+m.lv+','+m.nb+','+m.q.join('.')+','+m.mo+','+m.fx;if(k!==_lp||tm-_lt>=30){_lp=k;_lt=tm;snd(m)}}};
 const uw=useWeapon;useWeapon=function(){const s0=pl.sid;uw();if(logged&&pl.sid!=s0){const ty=WP[G.wp][2];snd({t:'atk',k:ty=='sc'?'sc':ty=='gn'?'gn':'sw',w:G.wp,f:+pl.face.toFixed(2),sd:pl.sd,cb:pl.cb,x:pl.x|0,y:pl.y|0,sk:SS.eq.sk||''})}};
@@ -3540,5 +3555,37 @@ drFloor=function(){df0.apply(this,arguments);const z=ARN[cur];if(!z||!X)return;
  X.restore()};
 NOTAS.unshift(['05/12/2026 (6)',['Arenas de chefe refeitas: Cripta do Ceifador e as 6 dungeons ganharam círculo rúnico brilhante sob o chefe, moldura e braseiros na arena, pilares, estandartes, correntes, tochas animadas, partículas e detalhes de chão por tema.','Cripta: tapete vermelho até a arena, sarcófagos, ossos, sangue e névoa. Pilares e sarcófagos são sólidos, mas ficam fora da rota do chefe.']]);
 })();
+// ===== Supabase: login online =====
+const SUPABASE_URL = "https://kysxfiaykzqzfwwznmxj.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5c3hmaWF5a3pxemZ3d3pubXhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjkyNTMsImV4cCI6MjExMjA0NTI1M30.K_TaThA_SAisunkAkYbEx3MPY8MZi_mOQXshnlj_jAk";
+const SB_H = {apikey:SUPABASE_KEY, Authorization:"Bearer "+SUPABASE_KEY, "Content-Type":"application/json"};
+async function hashSenha(usuario, senha){
+  try{const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode("aurora:"+usuario.toLowerCase()+":"+senha));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+  catch(e){return senha;}
+}
+async function registrarOnline(username, password){
+  const u = encodeURIComponent(username);
+  const ex = await fetch(SUPABASE_URL+"/rest/v1/players?username=eq."+u+"&select=username", {headers:SB_H});
+  if(ex.ok && (await ex.json()).length) return "existe";
+  const h = await hashSenha(username, password);
+  const r = await fetch(SUPABASE_URL+"/rest/v1/players", {method:"POST", headers:Object.assign({Prefer:"return=representation"},SB_H), body:JSON.stringify({username, password:h, data:{}})});
+  if(!r.ok){ if(r.status==409) return "existe"; throw new Error("registro "+r.status); }
+  return (await r.json())[0];
+}
+async function logarOnline(username, password){
+  const h = await hashSenha(username, password);
+  const r = await fetch(SUPABASE_URL+"/rest/v1/players?username=eq."+encodeURIComponent(username)+"&password=eq."+encodeURIComponent(h)+"&select=*", {headers:SB_H});
+  if(!r.ok) throw new Error("login "+r.status);
+  const d = await r.json();
+  return d.length ? d[0] : null;
+}
+let _sbT=0;
+function salvarOnline(save){
+  if(!window.sbUser) return;
+  clearTimeout(_sbT);
+  _sbT=setTimeout(()=>{fetch(SUPABASE_URL+"/rest/v1/players?username=eq."+encodeURIComponent(window.sbUser), {method:"PATCH", headers:SB_H, body:JSON.stringify({data:{save}})}).catch(()=>{});},4000);
+}
+window.registrarOnline=registrarOnline;window.logarOnline=logarOnline;window.salvarOnline=salvarOnline;
 </script>
 </body></html>

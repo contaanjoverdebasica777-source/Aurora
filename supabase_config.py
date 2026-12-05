@@ -1,0 +1,2 @@
+URL = "https://kysxfiaykzqzfwwznmxj.supabase.co"
+KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5c3hmaWF5a3pxemZ3d3pubXhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjkyNTMsImV4cCI6MjExMjA0NTI1M30.K_TaThA_SAisunkAkYbEx3MPY8MZi_mOQXshnlj_jAk"
