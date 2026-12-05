@@ -32,6 +32,26 @@ const st=$('style',{id:'admcss'},`
 #admP .lb{display:block;margin:9px 0 4px;font-size:11px;color:#cdbf94;letter-spacing:1px}
 #admP .ch{display:flex;flex-wrap:wrap;gap:5px}
 #admP select,#admP input{width:100%;box-sizing:border-box;padding:9px;border-radius:7px;border:1px solid #6a5522;background:#07070d;color:#f3e6c4;font:bold 13px "Courier New",monospace}
+#admP .fsel{position:relative;margin-bottom:0}
+#admP .fsel-btn{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:4px;border:2px solid #000;box-shadow:0 0 0 2px #6a5522;background:linear-gradient(#1c1a10,#07070d);color:#f3e6c4;font:bold 13px "Courier New",monospace;text-align:left}
+#admP .fsel-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#admP .fsel-btn i{flex-shrink:0;width:9px;height:4px;background:
+  linear-gradient(#ffd84a,#ffd84a) 0 0/7px 1px no-repeat,
+  linear-gradient(#ffd84a,#ffd84a) 1px 1px/5px 1px no-repeat,
+  linear-gradient(#ffd84a,#ffd84a) 2px 2px/3px 1px no-repeat,
+  linear-gradient(#ffd84a,#ffd84a) 3px 3px/1px 1px no-repeat;
+  image-rendering:pixelated;transition:transform .1s}
+#admP .fsel.open .fsel-btn i{transform:rotate(180deg)}
+#admP .fsel-btn:active{box-shadow:0 0 0 2px #ffe08a}
+#admP .fsel-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:1900;max-height:44vh;overflow-y:auto;background:#07070d;border:2px solid #000;box-shadow:0 0 0 2px #e6c25a,0 8px 18px rgba(0,0,0,.75)}
+#admP .fsel.open .fsel-list{display:block}
+#admP .fsel-opt{padding:9px 10px;font:bold 12px "Courier New",monospace;color:#cdbf94;border-bottom:1px solid #1c1808}
+#admP .fsel-opt:last-child{border-bottom:none}
+#admP .fsel-opt:active,#admP .fsel-opt.on{background:linear-gradient(#ffe08a,#b98f3c);color:#1a1208}
+#admP .fsel-grp{padding:7px 10px 3px;font:bold 10px "Courier New",monospace;letter-spacing:1px;color:#8a7f5e;background:#0b0b13}
+#admP .fsel-list::-webkit-scrollbar{width:8px}
+#admP .fsel-list::-webkit-scrollbar-track{background:#000}
+#admP .fsel-list::-webkit-scrollbar-thumb{background:#6a5522}
 #admP .em{padding:18px 8px;text-align:center;color:#9a8f6e;font-size:12px}
 #admP .ts{margin:0 10px 8px;padding:8px;border-radius:7px;font-size:12px;text-align:center;display:none}
 #admP .ts.ok{display:block;background:#12301c;border:1px solid #3c8a55;color:#aef0c0}
@@ -55,6 +75,27 @@ const toast=(m,k)=>{ts.className='ts '+(k||'ok');ts.textContent=m;clearTimeout(t
 const me=()=>(window.aurNick&&aurNick()||'').toLowerCase();
 const area=i=>{try{return AR[i]&&AR[i].n||'Área '+i}catch(e){return 'Área '+i}};
 const ask=()=>send({a:'users'});
+
+/* ---------- seletor pixelado (substitui o <select> cinza do navegador) ---------- */
+const refreshLabel=sel=>{if(!sel)return;const btn=sel.parentNode&&sel.parentNode.querySelector&&sel.parentNode.querySelector('.fsel-btn span');
+  if(!btn)return;const o=sel.options[sel.selectedIndex];btn.textContent=o?o.textContent:'—'};
+const closeAllFsel=except=>document.querySelectorAll('#admP .fsel.open').forEach(w=>{if(w!==except)w.classList.remove('open')});
+const wireSelect=sel=>{if(!sel)return;
+  if(sel.dataset.fw){refreshLabel(sel);return}
+  sel.dataset.fw='1';sel.style.display='none';
+  const wrap=$('div',{className:'fsel'});
+  sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);
+  const btn=$('button',{type:'button',className:'fsel-btn'},'<span></span><i></i>');
+  const list=$('div',{className:'fsel-list'});
+  wrap.appendChild(btn);wrap.appendChild(list);
+  const addOpt=o=>{const it=$('div',{className:'fsel-opt'+(o.value===sel.value?' on':'')},esc(o.textContent));
+    it.addEventListener('click',ev=>{ev.stopPropagation();sel.value=o.value;refreshLabel(sel);wrap.classList.remove('open');sel.dispatchEvent(new Event('change',{bubbles:true}))});
+    list.appendChild(it)};
+  btn.addEventListener('click',ev=>{ev.stopPropagation();const willOpen=!wrap.classList.contains('open');closeAllFsel();
+    if(willOpen){list.innerHTML='';[...sel.children].forEach(ch=>{if(ch.tagName==='OPTGROUP'){list.appendChild($('div',{className:'fsel-grp'},esc(ch.label)));[...ch.children].forEach(addOpt)}else addOpt(ch)})}
+    wrap.classList.toggle('open',willOpen)});
+  refreshLabel(sel)};
+document.addEventListener('click',()=>closeAllFsel());
 
 /* ---------- aba PUXAR ---------- */
 const vPull=()=>{const sc=bd.scrollTop,L=U.filter(u=>u.on&&u.id!==me());
@@ -87,18 +128,19 @@ const optsShield=()=>{let h='';try{SH.forEach((w,i)=>{h+='<option value="'+i+'">
 const optsOwn=()=>{let h='';try{CAT.forEach(([g,T])=>{h+='<optgroup label="'+esc(g)+'">';Object.keys(T).forEach(k=>{h+='<option value="'+k+'">'+esc(T[k].n||k)+'</option>'});h+='</optgroup>'})}catch(e){}return h};
 const fillTo=()=>{const s=bd.querySelector('#gTo');if(!s)return;const cur=s.value||G0.to;
   let h='<option value="*">👥 TODOS OS JOGADORES</option>';U.slice().sort((a,b)=>b.on-a.on||(a.n<b.n?-1:1)).forEach(u=>{h+='<option value="'+esc(u.n)+'">'+(u.on?'● ':'○ ')+esc(u.n)+' (Nv '+u.lv+')</option>'});
-  s.innerHTML=h;if([...s.options].some(o=>o.value===cur))s.value=cur};
+  s.innerHTML=h;if([...s.options].some(o=>o.value===cur))s.value=cur;wireSelect(s)};
 const vGift=()=>{let h='<span class="lb">PARA QUEM</span><select id="gTo"></select><span class="lb">O QUE DAR</span><select id="gK">';
   GKS.forEach(([k,n])=>{h+='<option value="'+k+'"'+(k===G0.k?' selected':'')+'>'+n+'</option>'});
   h+='</select><div id="gVw"></div><span class="lb">MENSAGEM (opcional, aparece na tela dele)</span><input id="gM" maxlength="100" placeholder="Ex.: Presente do admin!" value="'+esc(G0.m)+'">'+
     '<button class="bt big" data-a="gift">ENVIAR PRESENTE</button><div class="em" style="padding:10px 0 0">Quem estiver offline recebe ao entrar.</div>';
-  bd.innerHTML=h;fillTo();bd.querySelector('#gTo').value=G0.to||'*';gv()};
+  bd.innerHTML=h;fillTo();bd.querySelector('#gTo').value=G0.to||'*';refreshLabel(bd.querySelector('#gTo'));wireSelect(bd.querySelector('#gK'));gv()};
 const gv=()=>{const k=bd.querySelector('#gK').value,t=(GKS.find(x=>x[0]===k)||[])[2],w=bd.querySelector('#gVw');G0.k=k;
   if(t==='n')w.innerHTML='<span class="lb">QUANTIDADE</span><input id="gV" type="number" inputmode="numeric" min="1" max="1000000000" value="'+esc(/^\d+$/.test(G0.v)?G0.v:'100')+'">';
   else if(t==='w')w.innerHTML='<span class="lb">ARMA</span><select id="gV">'+optsWeapon()+'</select>';
   else if(t==='s')w.innerHTML='<span class="lb">ESCUDO</span><select id="gV">'+optsShield()+'</select>';
   else if(t==='o')w.innerHTML='<span class="lb">ITEM</span><select id="gV">'+optsOwn()+'</select>';
-  else w.innerHTML='<div class="em">O jogador só vai ver a mensagem.</div>'};
+  else w.innerHTML='<div class="em">O jogador só vai ver a mensagem.</div>';
+  wireSelect(w.querySelector('#gV'))};
 const doGift=()=>{const to=bd.querySelector('#gTo').value,k=bd.querySelector('#gK').value,vv=bd.querySelector('#gV'),v=vv?vv.value:'0',m=bd.querySelector('#gM').value;
   G0.to=to;G0.m=m;G0.v=v;const t=(GKS.find(x=>x[0]===k)||[])[2];
   if(t==='msg'&&!m.trim())return toast('Escreva a mensagem','er');
@@ -114,7 +156,7 @@ const vExp=()=>{const L=U.filter(u=>u.on&&u.id!==me()&&!u.adm);
    '<button class="bt big" data-a="edom" style="margin:4px 0 8px">EXPANDIR DOMÍNIO</button>'+
    '<button class="bt big" data-a="eback">DESFAZER (todos voltam)</button>'+
    '<div class="em" style="margin-top:8px">No domínio há um altar com a espada Excalibur.</div>';
-  bd.innerHTML=h;const s=bd.querySelector('#eT');if([...s.options].some(o=>o.value===eTo))s.value=eTo};
+  bd.innerHTML=h;const s=bd.querySelector('#eT');if([...s.options].some(o=>o.value===eTo))s.value=eTo;wireSelect(s)};
 const doDom=()=>{const to=bd.querySelector('#eT').value;eTo=to;eEn=bd.querySelector('#eE').checked?1:0;
   let note='';
   if(eEn){const r=window.aurDomEnemy?aurDomEnemy():{err:'Atualize o jogo'};if(r.err)note=' ('+r.err+')'}
@@ -136,7 +178,7 @@ bd.addEventListener('change',e=>{if(e.target.id==='eT')eTo=e.target.value;if(e.t
 const open=()=>{P.style.display='flex';show(tab);clearInterval(openT);openT=setInterval(ask,4000)};
 const close=()=>{P.style.display='none';clearInterval(openT)};
 B.addEventListener('click',open);P.querySelector('#admX').addEventListener('click',close);
-P.addEventListener('click',e=>{if(e.target===P)close()});
+P.addEventListener('click',e=>{if(e.target===P)close();if(!e.target.closest('.fsel'))closeAllFsel()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&P.style.display==='flex')close()});
 
 window.aurAdmUI=m=>{
