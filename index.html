@@ -4784,10 +4784,17 @@ update=function(){up0();if(LB.fl>0)LB.fl--;if(!G||!pl||mode!='play'||A()!==a||de
   if(hit)hurt(rg?18:14)}
  else{LB.st=0;LB.t=rg?100:160}};
 const sw0=swing;
-swing=function(){sw0();if(!G||!pl||A()!==a||dead()||WP[G.wp][2]=='gn'||LB.hb==pl.sid||LB.sub>.3)return;
- const sc=WP[G.wp][2]=='sc',R=(sc?30:18)*WF[G.wp].rc,hx=pl.x+8+(sc?0:Math.cos(pl.face)*13),hy=pl.y+10+(sc?0:Math.sin(pl.face)*13);
- if(pts(face()).some(([x,y,r])=>Math.hypot(x-hx,y-hy)<R+r)){LB.hb=pl.sid;const[d,cr]=roll(atk()+(rnd()*4|0));LB.hp-=d;LB.fl=8;ft(hx,hy-10,d,cr?'#ffd84a':'#fff',cr);spark(hx,hy,'#8fd8ff',8);bp(200,.06);if(rnd()<.15)sndGrunt();
-  if(LB.hp<=0){LB.hp=0;V().lev=1;spark(BX,BY-50,'#8fd8ff',60);shake=Math.max(shake,16);bp(60,.8,'sawtooth');gain(G.lv*20+300);G.gold+=300;sndDeath();say('O Leviatã afundou nas profundezas!');save()}}};
+/* LEV_DANO_V2: um unico ponto de dano (golpe, projetil, poder de classe) */
+const levHit=(d,cr,hx,hy)=>{if(dead())return;LB.hp-=d;LB.fl=8;ft(hx,hy-10,d,cr?'#ffd84a':'#fff',cr);spark(hx,hy,'#8fd8ff',8);bp(200,.06);if(rnd()<.15)sndGrunt();
+  if(LB.hp<=0){LB.hp=0;V().lev=1;spark(BX,BY-50,'#8fd8ff',60);shake=Math.max(shake,16);bp(60,.8,'sawtooth');gain(G.lv*20+300);G.gold+=300;sndDeath();say('O Leviatã afundou nas profundezas!');save()}};
+swing=function(){sw0();if(!G||!pl||A()!==a||dead()||WP[G.wp][2]=='gn'||LB.hb==pl.sid||LB.sub>.5)return;
+ const sc=WP[G.wp][2]=='sc',R=(sc?30:18)*WF[G.wp].rc+10,hx=pl.x+8+(sc?0:Math.cos(pl.face)*13),hy=pl.y+10+(sc?0:Math.sin(pl.face)*13);
+ if(pts(face()).some(([x,y,r])=>Math.hypot(x-hx,y-hy)<R+r)){LB.hb=pl.sid;const[d,cr]=roll(atk()+(rnd()*4|0));levHit(d,cr,hx,hy)}};
+const upl0=upPP;
+upPP=function(){upl0.apply(this,arguments);if(!G||!pl||A()!==a||dead()||LB.sub>.5)return;
+ const P=pts(face());
+ pp.forEach(p=>{if(!p.h)p.h=[];if(p.h.includes(LB))return;
+  if(P.some(([x,y,r])=>Math.hypot(x-p.x,y-p.y)<r+(p.rad||6))){p.h.push(LB);let d=p.d,cr=p.cr;if(!(d>0)){[d,cr]=roll(atk()+(rnd()*4|0))}levHit(d,cr,p.x,p.y)}})};
 const dl=(rg,t)=>{const q=X,P=s=>new Path2D(s),st=(d,c,w,dash)=>{q.strokeStyle=c;q.lineWidth=w;q.setLineDash(dash||[]);q.lineCap='round';q.stroke(P(d))},fl=(d,c)=>{q.fillStyle=c;q.fill(P(d))};
  const body=rg?'#2f6f86':'#2f7f86',dk=rg?'#1d4560':'#1d5560',sp=rg?'#7a2a1a':'#1d5560',lt=rg?'#ff7a3a':'#8fd0c0';t*=(rg?1.6:1)*(1+LB.sv*.9);
  const H='M262 190 C262 135 318 135 318 190',HS='M270 142 L276 124 L283 139 Z M284 135 L290 116 L297 133 Z M298 139 L304 124 L311 142 Z';
@@ -4824,7 +4831,7 @@ drawVila=function(){dv();if(!G||!pl||A()!==a||dead())return;
   if(o.k=='r'){X.strokeStyle='rgba(143,216,255,.85)';X.lineWidth=14;X.beginPath();X.arc(BX,BY,o.r,0,6.3);X.stroke();X.strokeStyle='#e8f8ff';X.lineWidth=4;X.stroke()}
   else if(o.k=='b'){if(o.dn)return;if(o.t>0){X.strokeStyle='rgba(255,60,60,'+(.4+.3*Math.sin(tm/3))+')';X.lineWidth=3;X.beginPath();X.arc(o.x,o.y,o.r,0,6.3);X.stroke();X.fillStyle='rgba(143,216,255,'+(.15+.25*(1-o.t/50))+')';X.beginPath();X.arc(o.x,o.y,o.r*(1-o.t/50),0,6.3);X.fill()}else{X.fillStyle='rgba(232,248,255,'+(.6*(1+o.t/12))+')';X.beginPath();X.arc(o.x,o.y,o.r*(1+(12+o.t)/24),0,6.3);X.fill()}}
   else if(o.k=='v'){for(let k=0;k<4;k++){X.strokeStyle='rgba(143,216,255,'+(.6-k*.1)+')';X.lineWidth=5;X.beginPath();const a0=tm/6+k*1.57;X.arc(o.x,o.y,18+k*22,a0,a0+3.4);X.stroke()}X.fillStyle='rgba(10,40,80,.6)';X.beginPath();X.arc(o.x,o.y,16,0,6.3);X.fill()}})
- if(Math.hypot(pl.x-BX,pl.y-BY)<1000&&LB.sub<.6){const w=300,x=BX-w/2,y=BY-370*1+b;X.fillStyle='#000a';X.fillRect(x-1,y-1,w+2,13);X.fillStyle='#3a1020';X.fillRect(x,y,w,11);X.fillStyle=rg?'#ff5a3a':'#3ac8d8';X.fillRect(x,y,w*LB.hp/LB.mh,11);pill('Leviatã  '+Math.ceil(LB.hp).toLocaleString('pt-BR')+' / 1.000.000',BX,y-6,'#d8f6ff')}};
+ if(Math.hypot(pl.x-BX,pl.y-BY)<1000&&LB.sub<.6){const w=300,x=BX-w/2,y=Math.max(BY-370*1+b,cam.y+22);X.fillStyle='#000a';X.fillRect(x-1,y-1,w+2,13);X.fillStyle='#3a1020';X.fillRect(x,y,w,11);X.fillStyle=rg?'#ff5a3a':'#3ac8d8';X.fillRect(x,y,w*LB.hp/LB.mh,11);pill('Leviatã  '+Math.ceil(LB.hp).toLocaleString('pt-BR')+' / 1.000.000',BX,y-6,'#d8f6ff')}};
 NOTAS.unshift(['05/12/2026 (Leviatã)',['Etapa 3: o Leviatã gigante (1.000.000 de vida) vive nas águas ao lado da Ilha dos Perdidos, no Triângulo das Marés.','Ele dispara um jato d\'água em linha reta: a linha vermelha avisa antes. Desvie com o barco!','Ataque a cabeça, o pescoço ou o corpo dele de perto. Abaixo de 50% de vida ele fica furioso e ataca mais rápido.','Sons: ele ruge, canta como baleia, grunhe ao apanhar e faz barulho de água ao mergulhar e atacar; quanto mais perto, mais alto.','Novas habilidades: Onda de choque (anéis de água que se expandem do corpo dele; desvie quando o anel passar), Chuva de bolhas (círculos vermelhos no chão explodem: saia de dentro) e Redemoinho (puxa seu barco; afaste-se do centro). Abaixo de 50% de vida ele solta jato triplo e usa tudo mais rápido.','Ao vencer: bom XP e 300 de ouro.']]);
 })()}catch(e){console.error('MAR6',e)}
 </script>
