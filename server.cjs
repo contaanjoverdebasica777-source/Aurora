@@ -8,10 +8,15 @@ setInterval(()=>{if(!dirty||writing)return;dirty=0;writing=1;let d;try{d=JSON.st
     fs.rename(DB+'.tmp',DB,e2=>{if(e2){console.log('Erro ao salvar:',e2.message);dirty=1}writing=0})})},6000);
 const SD=path.join(DIR,'saves');try{fs.mkdirSync(SD,{recursive:true})}catch(e){}
 const SV={},SVd=new Set(),sf=id=>path.join(SD,id+'.json');
-const getSave=id=>{if(!(id in SV)){try{SV[id]=fs.readFileSync(sf(id),'utf8')}catch(e){if(e.code!=='ENOENT')return'';SV[id]=''}}return SV[id]};
+/* repara numeros invalidos (null/NaN viram 0; nivel minimo 1) para o jogador nao ver "null" no XP e no ouro */
+const fixSave=d=>{try{if(typeof d!=='string'||d.length<2)return d;const o=JSON.parse(d);if(!o||typeof o!=='object')return d;let ch=0;
+  for(const k of ['gold','xp','pot','sp'])if(k in o&&(typeof o[k]!=='number'||!isFinite(o[k]))){o[k]=0;ch=1}
+  if('lv' in o&&(typeof o.lv!=='number'||!isFinite(o.lv)||o.lv<1)){o.lv=1;ch=1}
+  return ch?JSON.stringify(o):d}catch(e){return d}};
+const getSave=id=>{if(!(id in SV)){let r='';try{r=fs.readFileSync(sf(id),'utf8')}catch(e){if(e.code!=='ENOENT')return'';r=''}const f=fixSave(r);SV[id]=f;if(f!==r)SVd.add(id)}return SV[id]};
 const BK=path.join(SD,'bak');try{fs.mkdirSync(BK,{recursive:true})}catch(e){}
 /* protecao: se um save forte for trocado por um bem mais fraco (ex.: nivel 1), guarda o antigo em saves/bak/ antes de sobrescrever */
-const setSave=(id,d)=>{try{const o=JSON.parse(getSave(id)||'{}'),n=JSON.parse(d);
+const setSave=(id,d)=>{d=fixSave(d);try{const o=JSON.parse(getSave(id)||'{}'),n=JSON.parse(d);
   if(o&&(o.lv|0)>=5&&n&&(n.lv|0)<=Math.floor((o.lv|0)/2)){const f=path.join(BK,id+'-regressao-'+Date.now()+'.json');fs.writeFileSync(f,getSave(id));console.log('ATENCAO: save de',id,'caiu de nv',o.lv,'para',n.lv,'- antigo guardado em',f)}}catch(e){}
   SV[id]=d;SVd.add(id);try{const n=JSON.parse(d),u=db.users[id];if(u&&n&&n.lv>0){u.rk={lv:Math.min(100,n.lv|0),xp:n.xp|0,k:(n.v&&n.v.k)|0};persist()}}catch(e){}};
 /* copia de seguranca de todos os saves a cada hora (mantem as ultimas 48 horas) */

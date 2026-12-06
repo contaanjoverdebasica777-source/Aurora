@@ -648,7 +648,7 @@ act('buy',{id:o.id},d=>{if(G.gold<o.price)return'Ouro insuficiente.';G.gold-=o.p
 return R}
 const A=()=>AR[cur],rk=id=>(G.sk&&G.sk[id])|0,mmp=()=>30+(G.lv-1)*4+rk('m2')*15+cls().mp,mh=()=>Math.round((60+(G.lv-1)*5+rk('g1')*15+rk('h2')*25+rk('u3')*20+cls().hp+dgb('hp'))*(1+.1*rk('h3'))),atk=()=>Math.round((WP[G.wp][1]+G.lv*2+rk('f1')*3+rk('a2')*4+cls().at+dgb('at'))*(1+.05*rk('a1')+.1*rk('a3')+(G.hp<mh()*.3?.15*rk('a4'):0))),df=()=>(G.sh>=0?SH[G.sh][1]:0)+cls().df+dgb('df')+rk('d1')*2+rk('d3')*4+rk('u3'),lk=()=>cur==1?!G.bd[0]:cur==12?!(G.sb.b10||G.bd[1]):cur==2?!G.bd[1]:cur==13?!(G.sb.b11||G.bd[2]):false,qav=i=>QS[i].req?QS[i].req():i==0||G.qs[i-1]==3;
 const say=t=>msg={t,l:160},ft=(x,y,t,c,z)=>fx.push({x,y,t:''+t,c,l:50,z});
-function save(){try{if(!isFinite(G.gold))G.gold=0;if(!isFinite(G.xp))G.xp=0;if(!isFinite(G.pot))G.pot=0;if(G.lv>100){G.lv=100;G.xp=0}G.x=pl.x;G.y=pl.y;localStorage.setItem(SK,JSON.stringify(G));hs=true;sv=90}catch(e){}}
+function save(){try{for(const k of['gold','xp','pot','sp'])if(typeof G[k]!=='number'||!isFinite(G[k]))G[k]=0;if(G.lv>100){G.lv=100;G.xp=0}G.x=pl.x;G.y=pl.y;localStorage.setItem(SK,JSON.stringify(G));hs=true;sv=90}catch(e){}}
 function sol(px,py){const tx=px/T|0,ty=py/T|0;if(px<0||py<0||tx>=(A().w||MW)||ty>=(A().h||MH))return 1;const v=A().m[ty][tx];if(v==1||v==2||v==4)return 1;return tx==MW-1&&ty>9&&ty<14&&lk()?1:0}
 const box=(x,y)=>sol(x+3,y+7)||sol(x+12,y+7)||sol(x+3,y+14)||sol(x+12,y+14);
 function mv(e,dx,dy){if(!box(e.x+dx,e.y))e.x+=dx;if(!box(e.x,e.y+dy))e.y+=dy}
@@ -1304,7 +1304,7 @@ for(let y=0;y<18;y++)for(let x=0;x<18;x++){const i=x-1,j=y-1,v=at(i,j);if(v){let
 q.putImageData(im,0,0);HDC.set(c,o);return o},dr=(c,x,y,s=16)=>{const k=s/16;X.drawImage(hd(c),Math.round(x-k),Math.round(y-k),18*k,18*k)},shd=(x,y)=>{X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x+8,y+14.5,7.5,3,0,0,6.3);X.fill();X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+8,y+14.5,5,2,0,0,6.3);X.fill()},
 pill=(t,x,y,c='#fff')=>{X.font='bold 6px "Courier New",monospace';const w=X.measureText(t).width+7;X.fillStyle='rgba(10,10,30,.72)';X.fillRect(x-w/2,y-6,w,9);X.strokeStyle='rgba(201,178,107,.85)';X.lineWidth=.5;X.strokeRect(x-w/2+.25,y-5.75,w-.5,8.5);tx(t,x,y,c,6,'center')};
 function wrap(s,w){X.font='bold 15px "Courier New",monospace';const o=[];let l='';for(const wd of s.split(' ')){const t=l?l+' '+wd:wd;if(X.measureText(t).width>w&&l){o.push(l);l=wd}else l=t}o.push(l);return o}
-const NOTAS=[['06/12/2026 (Economia)',['Ouro dos inimigos pela metade, XP dos inimigos -30%, e chefes dando 60% menos ouro e 50% menos XP.','Subir de nível ficou bem mais demorado: a cada nível o XP necessário cresce mais rápido.','Corrigido o NaN no ouro e no XP: valores inválidos agora viram 0 e o jogo se recupera sozinho.']],['05/12/2026 (Troca segura)',['Troca refeita: o servidor controla ofertas e confirmações, então itens não duplicam mais.','Agora você vê quando o outro jogador confirma (selo verde ✔ CONFIRMADO).','Os itens ficam reservados na hora de concluir; se algo falhar, voltam para você.']],['04/12/2026 (2)',['Clique em outro jogador para abrir o painel: troca, amizade e equipe.','Trocas seguras: ouro, poções e armas/escudos, com confirmação dos dois lados.','Amigos com status online e equipe de até 5, com XP compartilhado.']],['04/12/2026',['Modo história pode ser jogado de novo: todos os chefes voltam, e a Torre tem saída depois do chefe.','Chefes com corpo de verdade: braços, pernas, rostos e armas únicos.','Entradas de dungeon viraram cavernas, portões gigantes e escadarias.']],['03/12/2026 (5)',['Glow up: personagens, monstros e chefes com contorno e sombreado.','Iluminação em lugares escuros e clima por área: chuva, neve, folhas, brasas e névoa.','Nova tela inicial, painéis, retratos nos diálogos, barras de vida e transições de área.']],['03/12/2026 (4)',['Modo história maior: Vila Afogada e Desfiladeiro das Cinzas, 2 chefes, 6 missões e cenas por capítulo.','Cemitério no extremo leste do mapa, com a grande lápide.','O Ceifador: muita vida e mata em 2 golpes. Vença para ganhar a foice dele.']],['03/12/2026 (3)',['A Ilha de Alvorada virou a Vila Amanhecer, no mundo aberto: o jogo começa lá.','Portal da Aventura leva à história; Portal do Mercado ao Mercado de Aurora.','Sem os 3 cristais, a Névoa Cinzenta e uma criatura caçam quem sai da vila.']],['03/12/2026 (2)',['Forja de Chefes na Brenna: troque materiais de dungeon por 6 armas únicas.','Cada espada e foice agora tem cor, alcance, velocidade e efeito próprios.','Efeitos: lentidão, veneno, queimadura, congelamento, vampirismo e ondas.']],['03/12/2026',['Corrigido o erro que impedia o jogo de abrir (nome "mk" repetido).','Agora dá para tirar o escudo na Mochila (necessário para vender ou trocar).','Nova tela de Notas de Atualização no menu inicial.']]];
+const NOTAS=[['06/12/2026 (Economia)',['Ouro dos inimigos pela metade, XP dos inimigos -30%, e chefes dando 60% menos ouro e 50% menos XP.','Subir de nível ficou bem mais demorado: a cada nível o XP necessário cresce mais rápido.','Corrigido o NaN no ouro e no XP: valores inválidos agora viram 0 e o jogo se recupera sozinho.','Corrigido XP e ouro aparecendo como "null": contas afetadas são reparadas automaticamente.']],['05/12/2026 (Troca segura)',['Troca refeita: o servidor controla ofertas e confirmações, então itens não duplicam mais.','Agora você vê quando o outro jogador confirma (selo verde ✔ CONFIRMADO).','Os itens ficam reservados na hora de concluir; se algo falhar, voltam para você.']],['04/12/2026 (2)',['Clique em outro jogador para abrir o painel: troca, amizade e equipe.','Trocas seguras: ouro, poções e armas/escudos, com confirmação dos dois lados.','Amigos com status online e equipe de até 5, com XP compartilhado.']],['04/12/2026',['Modo história pode ser jogado de novo: todos os chefes voltam, e a Torre tem saída depois do chefe.','Chefes com corpo de verdade: braços, pernas, rostos e armas únicos.','Entradas de dungeon viraram cavernas, portões gigantes e escadarias.']],['03/12/2026 (5)',['Glow up: personagens, monstros e chefes com contorno e sombreado.','Iluminação em lugares escuros e clima por área: chuva, neve, folhas, brasas e névoa.','Nova tela inicial, painéis, retratos nos diálogos, barras de vida e transições de área.']],['03/12/2026 (4)',['Modo história maior: Vila Afogada e Desfiladeiro das Cinzas, 2 chefes, 6 missões e cenas por capítulo.','Cemitério no extremo leste do mapa, com a grande lápide.','O Ceifador: muita vida e mata em 2 golpes. Vença para ganhar a foice dele.']],['03/12/2026 (3)',['A Ilha de Alvorada virou a Vila Amanhecer, no mundo aberto: o jogo começa lá.','Portal da Aventura leva à história; Portal do Mercado ao Mercado de Aurora.','Sem os 3 cristais, a Névoa Cinzenta e uma criatura caçam quem sai da vila.']],['03/12/2026 (2)',['Forja de Chefes na Brenna: troque materiais de dungeon por 6 armas únicas.','Cada espada e foice agora tem cor, alcance, velocidade e efeito próprios.','Efeitos: lentidão, veneno, queimadura, congelamento, vampirismo e ondas.']],['03/12/2026',['Corrigido o erro que impedia o jogo de abrir (nome "mk" repetido).','Agora dá para tirar o escudo na Mochila (necessário para vender ou trocar).','Nova tela de Notas de Atualização no menu inicial.']]];
 let npg=0;function notas(){X.fillStyle='#1a1040';X.fillRect(0,0,W,H);box2(30,16,580,328);tx('Notas de Atualização',50,46,'#ffd84a',18);let y=82;
 const[d,l]=NOTAS[npg];tx(d,50,y,'#9cf',14);y+=26;l.forEach(t=>{wrap(t,500).forEach((r,i)=>{if(!i){X.fillStyle='#ffd84a';X.fillRect(52,y-8,6,6)}tx(r,68,y,'#fff',13);y+=18});y+=10});
 btn(50,300,120,28,'< NOVAS',npg>0);btn(182,300,120,28,'ANTIGAS >',npg<NOTAS.length-1);btn(470,300,120,28,'VOLTAR');tx((npg+1)+'/'+NOTAS.length,386,319,'#aaa',12,'center')}
@@ -4688,7 +4688,7 @@ try{(function(){
 const M=window.AUR_MAR;if(!M||!M.tri)return;
 const a=M.a,{TA,TB,TC}=M.tri,V=()=>G.v||(G.v={});
 const bw=(u,v)=>{const w=1-u-v;return[TA[0]*u+TB[0]*v+TC[0]*w,TA[1]*u+TB[1]*v+TC[1]*w]};
-const[LX,LY]=bw(.5,.3),S=.7,K=3,JL=750,HX0=LX*T,HY0=LY*T;let BX=HX0,BY=HY0;
+const[LX,LY]=bw(.5,.3),S=.7,K=3,JL=750;let HX0=LX*T,HY0=LY*T,BX=HX0,BY=HY0;
 const LB={hp:1000000,mh:1000000,st:0,t:150,tx:0,ty:0,fl:0,hb:-1,sub:0,ds:0,dt:420,sv:0,ang:0,fx:[],at:0,fan:[0],la:0,sn:300,rr:0};M.lev=LB;
 
 const pts=f=>[[-87,-70,30],[-14,-63,26],[39,-28,30],[78,-28,28],[117,-28,26],[156,-28,22]].map(([x,y,r])=>[BX+x*f*K,BY+y*K,r*K]);
@@ -4731,8 +4731,21 @@ const abil=rg=>{const t=++LB.at,px=pl.x+8,py=pl.y+8,fx=LB.fx,end=()=>{LB.st=0;LB
   const o=fx[0];if(o&&t>40){const dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy)||1;if(d<420){const nx=pl.x+dx/d*(rg?1.2:.8),ny=pl.y+dy/d*(rg?1.2:.8);if(M.wat((nx+8)/T|0,(ny+8)/T|0)){pl.x=nx;pl.y=ny}}if(d<34&&t%30==0)hurt(rg?9:7)}
   if(t>230)end()}
  else end()};
+/* APARECE_NO_BARCO_V1: navegando em qualquer mar, ~1 chance a cada 5 min (checada a cada 1 s), recarga de 3 min.
+   Surge a ~400 px do barco, na agua. Depois de derrotado (V().lev) nunca mais volta para esse jogador. */
+const SP={nx:0,last:0,cd:180000,ch:300,dist:400};
+const spw=()=>{const now=Date.now();if(now-SP.last<1000)return;SP.last=now;
+ if(now<SP.nx||!M.sail||!M.sail()||V().lev||LB.hp<=0)return;
+ if(Math.hypot(pl.x-BX,pl.y-BY)<=1000)return;
+ const px=pl.x+8,py=pl.y+8;if(!M.wat(px/T|0,py/T|0))return;
+ if(rnd()>=1/SP.ch)return;
+ for(let i=0;i<16;i++){const an=rnd()*6.283,nx=px+Math.cos(an)*SP.dist,ny=py+Math.sin(an)*SP.dist,fc=px>nx?-1:1;
+  if(![0,-108*fc*K,-50*fc*K,156*fc*K].every(o=>M.wat((nx+o)/T|0,ny/T|0)))continue;
+  BX=nx;BY=ny;HX0=nx;HY0=ny;LB.x=nx;LB.y=ny;LB.st=0;LB.fx=[];LB.at=0;LB.t=90;LB.ds=3;LB.sub=1;LB.dt=450;LB.hb=-1;SP.nx=now+SP.cd;
+  sndSplash();sndRumble();sndRoar(1);spark(BX,BY-40,'#8fd8ff',40);shake=Math.max(shake,8);bp(70,.4,'sine');say('Algo gigante emerge das águas!');return}};
 const up0=update;
 update=function(){up0();if(LB.fl>0)LB.fl--;if(!G||!pl||mode!='play'||A()!==a||dead())return;
+ spw();
  if(Math.hypot(pl.x-BX,pl.y-BY)>1000){LB.st=0;LB.fx=[];LB.t=Math.max(LB.t,90);return}
  {if(--LB.sn<=0){LB.sn=480+(rnd()*500|0);if(rnd()<.55)sndCall();else sndRoar(0)}if(LB.hp<LB.mh/2&&!LB.rr){LB.rr=1;sndRoar(1);shake=Math.max(shake,8)}}
  {const rg0=LB.hp<LB.mh/2,fc=face(),ok=(nx,ny,lim)=>Math.hypot(nx-HX0,ny-HY0)<lim&&[0,-108*fc*K,-50*fc*K,156*fc*K].every(o=>M.wat((nx+o)/T|0,ny/T|0));let mvd=0;
@@ -5413,4 +5426,13 @@ console.log('%cAurora áudio · parte 4 ok','color:#8cf');
 }catch(e){console.warn('Aurora áudio parte 4 falhou',e)}})();
 </script>
 
+<script>
+/* GUARDA_NUMEROS_V1: se XP, ouro, poções ou pontos virarem null/NaN (ex.: save antigo), voltam para 0 na hora */
+(()=>{const K=['gold','xp','pot','sp'];
+const up=update;update=function(){up();try{if(typeof G!=='undefined'&&G){for(const k of K)if(typeof G[k]!=='number'||!isFinite(G[k]))G[k]=0;if(typeof G.lv!=='number'||!isFinite(G.lv)||G.lv<1)G.lv=1}}catch(e){}};
+window.GUARDA_NUMEROS_V1=1})();
+</script>
+<script>
+try{NOTAS.unshift(['06/12/2026 (Leviatã nos mares)',['Enquanto você navega, o Leviatã pode surgir perto do barco em qualquer mar: cerca de 1 vez a cada 5 minutos, com recarga de 3 minutos.','Depois de derrotado, ele não volta mais para você.']])}catch(e){}
+</script>
 </body></html>
