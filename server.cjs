@@ -62,12 +62,32 @@ const renderPanel=()=>{
 };
 setInterval(renderPanel,3000);
 const okLook=l=>Array.isArray(l)&&l.length===11&&l.every((n,i)=>Number.isInteger(n)&&n>=0&&n<MAXL[i]);
+/* ranking permanente: le os jogadores do Supabase (o disco do Render zera a cada deploy), assim quem sai do jogo continua no placar e nos pilares */
+const SBU=process.env.SUPABASE_URL||'https://kysxfiaykzqzfwwznmxj.supabase.co',SBK=process.env.SUPABASE_KEY||'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5c3hmaWF5a3pxemZ3d3pubXhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjkyNTMsImV4cCI6MjExMjA0NTI1M30.K_TaThA_SAisunkAkYbEx3MPY8MZi_mOQXshnlj_jAk';
+const SBH={apikey:SBK,Authorization:'Bearer '+SBK};
+const RKF=path.join(DIR,'rank_cache.json');let sbTop=[];try{sbTop=JSON.parse(fs.readFileSync(RKF,'utf8'))}catch(e){}
+const rkOf=s=>{try{const o=typeof s==='string'?JSON.parse(s):s;if(o&&o.lv>0)return{lv:Math.min(100,o.lv|0),xp:o.xp|0,k:(o.v&&o.v.k)|0}}catch(e){}return null};
+const sbGet=async p=>{const r=await fetch(SBU+'/rest/v1/'+p,{headers:SBH});if(!r.ok)throw new Error('supabase '+r.status);return r.json()};
+let sbBusy=0;const sbRefresh=async()=>{if(sbBusy||typeof fetch!=='function')return;sbBusy=1;
+  try{const rows=await sbGet('players?select=username,rk:data->rk&limit=1000'),out=[],miss=[];
+    for(const r of rows){const x=r.rk;if(x&&x.lv>0)out.push({n:r.username,lv:Math.min(100,x.lv|0),xp:x.xp|0,k:x.k|0,lk:okLook(x.lk)?x.lk:null});else miss.push(r.username)}
+    for(let i=0;i<miss.length;i+=20){const q=miss.slice(i,i+20).map(n=>'"'+String(n).replace(/["\\]/g,'')+'"').join(',');
+      const rs=await sbGet('players?username=in.('+encodeURIComponent(q)+')&select=username,sv:data->>save');
+      for(const r of rs){const k=rkOf(r.sv);if(k)out.push({n:r.username,lv:k.lv,xp:k.xp,k:k.k,lk:null})}}
+    sbTop=out;fs.writeFile(RKF,JSON.stringify(out),()=>{});topC.t=0}
+  catch(e){console.log('Ranking Supabase:',e&&e.message)}sbBusy=0};
+setTimeout(sbRefresh,1500);setInterval(sbRefresh,60000);
 /* ranking: top 10 por nível, depois XP, depois abates (cache de 20 s) */
 let topC={t:0,l:[]};
 const topList=()=>{const n=Date.now();if(n-topC.t<20000)return topC.l;const a=[];
   for(const id in db.users){const u=db.users[id];if(u.hide)continue;let r=u.rk;
     if(!r){let s;try{s=JSON.parse(getSave(id)||'{}')}catch(e){continue}if(!s||!(s.lv>0))continue;r=u.rk={lv:Math.min(100,s.lv|0),xp:s.xp|0,k:(s.v&&s.v.k)|0};persist()}
     a.push({n:u.nick,lv:r.lv,xp:r.xp,k:r.k,lk:okLook(u.look)?u.look:null})}
+  /* junta quem esta so no Supabase (offline / servidor reiniciado): ninguem some do ranking ao sair */
+  const mp=new Map();a.forEach(e=>mp.set(String(e.n).toLowerCase(),e));
+  for(const e of sbTop){const key=String(e.n).toLowerCase(),lu=db.users[key];if(lu&&lu.hide)continue;const o=mp.get(key);
+    if(!o){const q={n:e.n,lv:e.lv,xp:e.xp,k:e.k,lk:e.lk||null};a.push(q);mp.set(key,q)}
+    else if(e.lv>o.lv||(e.lv===o.lv&&(e.xp>o.xp||(e.xp===o.xp&&e.k>o.k)))){o.lv=e.lv;o.xp=e.xp;o.k=e.k;if(!o.lk&&e.lk)o.lk=e.lk}}
   a.sort((x,y)=>y.lv-x.lv||y.xp-x.xp||y.k-x.k);topC={t:n,l:a.slice(0,10)};return topC.l};
 function api(q,r,u){
   const out=(o,c)=>{r.writeHead(c||200,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(o))};
@@ -164,7 +184,7 @@ function onMsg(c,m,raw){
     }catch(e){J(c,{t:'err',m:'Erro no servidor, tente de novo'})}finally{c.busy=0}})();return}
   if(m.t==='tok'){const id=db.tokens[m.k];if(!id||!db.users[id])return J(c,{t:'err',m:'Sessão expirada, entre de novo',tok:1});return enter(c,id,m.k)}
   if(!c.user)return;
-  if(m.t==='pos'){const a2=+m.a||0;if(a2!==c.a||!c.seen||m.ne){c.rl=null;c.host=false;c.asince=Date.now()}c.nb=m.nb?1:0;c.mo=m.mo?1:0;c.fx=m.fx<0?-1:1;c.w=Math.max(0,Math.min(999,m.w|0));if(Array.isArray(m.q)&&m.q.length===4&&m.q.every(v=>typeof v==='string'&&/^[a-z0-9]{0,4}$/.test(v))){const j=m.q.join(',');if(j!==c.qj){c.qj=j;c.q=m.q;c.lkv=(c.lkv|0)+1}}c.pt=Date.now();const lv=Math.max(1,Math.min(999,+m.lv||1));if(lv!==c.lv)rosterDirty=1;c.x=+m.x||0;c.y=+m.y||0;c.a=a2;c.lv=lv;c.seen=1}
+  if(m.t==='pos'){const a2=+m.a||0;if(a2!==c.a||!c.seen||m.ne){c.rl=null;c.host=false;c.asince=Date.now()}c.nb=m.nb?1:0;c.mo=m.mo?1:0;c.sb=m.sb?1:0;c.bty=Math.max(0,Math.min(2,m.bt|0));c.fx=m.fx<0?-1:1;c.w=Math.max(0,Math.min(999,m.w|0));if(Array.isArray(m.q)&&m.q.length===4&&m.q.every(v=>typeof v==='string'&&/^[a-z0-9]{0,4}$/.test(v))){const j=m.q.join(',');if(j!==c.qj){c.qj=j;c.q=m.q;c.lkv=(c.lkv|0)+1}}c.pt=Date.now();const lv=Math.max(1,Math.min(999,+m.lv||1));if(lv!==c.lv)rosterDirty=1;c.x=+m.x||0;c.y=+m.y||0;c.a=a2;c.lv=lv;c.seen=1}
   else if(m.t==='atk'){const now=Date.now();if(now-c.at>1000){c.at=now;c.an=0}if(++c.an>14||!c.seen)return;const k=String(m.k||'');if(!/^[a-z][a-z0-9]$/.test(k))return;
     const num=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d,
     s=JSON.stringify({t:'atk',n:c.nick,k,w:num(m.w,0,0,99)|0,f:num(m.f,0,-7,7),sd:m.sd<0?-1:1,cb:num(m.cb,0,0,2)|0,cl:/^[a-z]{2}$/.test(m.cl)?m.cl:'',sk:/^[a-z]{3}$/.test(m.sk)?m.sk:'',d:num(m.d,0,0,420)|0,x:num(m.x,c.x,-99999,99999)|0,y:num(m.y,c.y,-99999,99999)|0});
@@ -177,6 +197,7 @@ function onMsg(c,m,raw){
     const e=m.e||{},s2=JSON.stringify(m.t==='ek'?{t:'ek',e:{t:String(e.t||'').slice(0,12),x:num(e.x,-99999,99999),y:num(e.y,-99999,99999),xp:num(e.xp,0,99999),g:num(e.g,0,99999)}}:{t:'bk',k:num(m.k,0,99)});
     for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&m.to.includes(o.nick))send(o,s2)}
   else if(m.t==='hurt'){if(!c.host||typeof m.to!=='string')return;for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&o.nick===m.to){send(o,JSON.stringify({t:'hurt',d:Math.max(0,Math.min(9999,+m.d|0)),r:m.r?1:0}));break}}
+  else if(m.t==='lvs'||m.t==='lvu'||m.t==='lvh'){try{lvMsg(c,m,raw)}catch(e){}}
   else if(m.t==='bdie'){const k=m.k|0;if(!c.seen||k<0||k>30||(db.bt[k]>Date.now()))return;db.bt[k]=Date.now()+BRESP(k);persist();btAll()}
   else if(m.t==='chat'){const SXP='\u2063SX',t=String(m.m||'').replace(/[\u0000-\u001f]/g,' ');const now=Date.now();if(now-(c.ct|0)>5000){c.ct=now;c.cn=0}
     if(t.startsWith(SXP)){if(t.length>8000||++c.cn>40)return;let o;try{o=JSON.parse(t.slice(SXP.length))}catch(e){return}if(!o||typeof o.to!=='string')return;
@@ -211,7 +232,7 @@ setInterval(()=>{const t0=Date.now();if(t0-lastEl>=200){lastEl=t0;elect(t0)}
   if(t0-lastPing>20000){lastPing=t0;for(const c of clients){if(t0-c.alive>60000){c.sock.destroy();continue}send(c,'',9)}}
   const by=new Map();
   for(const c of clients)if(c.user&&c.seen){let g=by.get(c.a);if(!g)by.set(c.a,g={l:[],s:[]});
-    g.l.push(c);g.s.push(JSON.stringify({n:c.nick,x:c.x|0,y:c.y|0,a:c.a,lv:c.lv,mo:c.mo|0,fx:c.fx<0?-1:1,w:c.w|0,q:c.q||undefined,dv:c.adm?1:undefined}))}
+    g.l.push(c);g.s.push(JSON.stringify({n:c.nick,x:c.x|0,y:c.y|0,a:c.a,lv:c.lv,mo:c.mo|0,sb:c.sb?1:undefined,bt:c.sb?(c.bty|0):undefined,fx:c.fx<0?-1:1,w:c.w|0,q:c.q||undefined,dv:c.adm?1:undefined}))}
   for(const c of clients){if(!c.user||c.sock.writableLength>65536)continue;const g=by.get(c.a),l=[],here={};
     if(g)for(let i=0;i<g.l.length;i++){const o=g.l[i];if(o===c)continue;here[o.nick]=1;let e=g.s[i];
       if(c.sl[o.nick]!==o.lkv){c.sl[o.nick]=o.lkv;e=e.slice(0,-1)+',"lk":'+JSON.stringify(o.look||null)+'}'}l.push(e)}
@@ -219,4 +240,35 @@ setInterval(()=>{const t0=Date.now();if(t0-lastEl>=200){lastEl=t0;elect(t0)}
     const d='{"t":"pl","l":['+l.join(',')+']}';if(d===c.last)continue;c.last=d;send(c,d)}
   const now=Date.now();if(now-lastBt>8000){lastBt=now;btAll()}
   if(rosterDirty||now-lastRo>2500){rosterDirty=0;lastRo=now;const R=[];for(const c of clients)if(c.user)R.push([c.nick,c.lv|0]);const d=JSON.stringify({t:'on',l:R});for(const c of clients)if(c.user)send(c,d)}},50);
+/* ===== LEVIATA compartilhado: o servidor guarda vida, nascimento e respawn; o host da area simula a IA e manda o estado ===== */
+const LVMH=1000000,LV_RESP=600000,LV_CD=180000,LV_IDLE=300000,LV_EMPTY=120000;
+const LV={on:0,id:0,hp:LVMH,x:0,y:0,a:5,s:null,by:{},cd:0,act:0,eS:0};
+db.lvr=+db.lvr||0;
+const lvInfo=c=>{const here=LV.on&&c.a===LV.a;return JSON.stringify({t:'lvi',on:here?1:0,id:here?LV.id:0,hp:LV.hp,mh:LVMH,x:LV.x,y:LV.y,s:here?LV.s:null,rs:Math.max(0,db.lvr-Date.now())})};
+const lvGone=()=>{LV.on=0;LV.s=null;LV.by={};LV.eS=0;LV.cd=Date.now()+LV_CD;for(const o of clients)o.lvk=-1};
+const lvDie=killer=>{LV.on=0;LV.s=null;LV.eS=0;db.lvr=Date.now()+LV_RESP;persist();
+  const by=Object.keys(LV.by).filter(n=>LV.by[n]>=LVMH*.01),d=JSON.stringify({t:'lvx',k:killer,by,rs:LV_RESP});LV.by={};
+  for(const o of clients)if(o.user&&o.seen){if(o.a===LV.a)send(o,d);o.lvk=-1}};
+const lvMsg=(c,m,raw)=>{if(!c.user||!c.seen)return;const now=Date.now(),num=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;
+  if(m.t==='lvs'){if(LV.on||now<db.lvr)return;if(!m.home&&now<LV.cd)return;if(now-(c.lst||0)<2000)return;c.lst=now;
+    const x=num(m.x,NaN,0,99999),y=num(m.y,NaN,0,99999);if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    LV.on=1;LV.id++;LV.hp=LVMH;LV.x=x|0;LV.y=y|0;LV.a=c.a;LV.s=null;LV.by={};LV.act=now;LV.eS=0;LV.cd=now+LV_CD;
+    for(const o of clients)o.lvk=-1;return}
+  if(!LV.on||c.a!==LV.a)return;
+  if(m.t==='lvu'){if(!c.host||!m.s||typeof m.s!=='object'||!raw||raw.length>20000)return;if(now-(c.lut||0)<30)return;c.lut=now;
+    LV.s=m.s;if(m.s.nr>0)LV.act=now;const d=JSON.stringify({t:'lvu',s:m.s});
+    for(const o of clients)if(o!==c&&o.user&&o.seen&&o.a===LV.a&&!o.host)send(o,d);return}
+  if(m.t==='lvh'){if(!c.lht||now-c.lht>1000){c.lht=now;c.lhn=0}if(++c.lhn>40)return;const d=num(m.d,0,0,99999)|0;if(d<1)return;
+    LV.act=now;LV.hp=Math.max(0,LV.hp-d);LV.by[c.nick]=(LV.by[c.nick]||0)+d;
+    const s=JSON.stringify({t:'lvd',n:c.nick,d,cr:m.cr?1:0,x:num(m.x,LV.x,-99999,99999)|0,y:num(m.y,LV.y,-99999,99999)|0,hp:LV.hp});
+    for(const o of clients)if(o.user&&o.seen&&o.a===LV.a)send(o,s);
+    if(LV.hp<=0)lvDie(c.nick)}};
+let lvHb=0;
+setInterval(()=>{try{const now=Date.now();
+  if(LV.on){let n=0;for(const o of clients)if(o.user&&o.seen&&o.a===LV.a)n++;
+    if(!n){if(!LV.eS)LV.eS=now;else if(now-LV.eS>LV_EMPTY)lvGone()}else LV.eS=0;
+    if(LV.on&&now-LV.act>LV_IDLE)lvGone()}
+  for(const c of clients){if(!c.user||!c.seen)continue;const want=LV.on&&c.a===LV.a?LV.id:0;if(c.lvk!==want){c.lvk=want;send(c,lvInfo(c))}}
+  if(now-lvHb>8000){lvHb=now;for(const c of clients)if(c.user&&c.seen)send(c,lvInfo(c))}}catch(e){console.log('Erro leviata:',e&&e.message)}},100);
+
 srv.listen(PORT,'0.0.0.0',renderPanel);
