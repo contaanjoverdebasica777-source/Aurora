@@ -1884,6 +1884,7 @@ const PO=[
 ['altar',AL[0],AL[1],'Altar antigo',o=>{if(window.aurAltar&&aurAltar())return;const m=cd('al',432e5);if(m)return wait(m);give(100+G.lv*10,2,G.lv*20);V().bl=Math.max(V().bl||0,now()+3e5);say('Bênção de 5 min');spark(pl.x+8,pl.y+8,'#7ad0ff',24)},1]
 ].map(o=>({k:o[0],x:o[1]*T,y:o[2]*T,n:o[3],f:o[4],s:o[5]}));
 PO.forEach(o=>{if(o.s)a.m[o.y/T][o.x/T]=4});
+window.AURPX=[AL[0]*T,AL[1]*T];
 const nr=(x,y,w,h)=>Math.abs(pl.x/T-x)<w&&Math.abs(pl.y/T-y)<h;
 const boat=(x,y)=>{const b=Math.sin(tm/25+x)*1.5;R('rgba(0,0,0,.2)',x+2,y+b+12,26,4);R('#7a4a22',x,y+b+6,28,7);R('#5a3414',x+2,y+b+11,24,2);R('#5a3a1e',x+13,y+b-8,2,15);R('#f4efe0',x+15,y+b-7,11,11);R('#e53935',x+15,y+b-7,11,2)};
 const dr0=o=>{const x=o.x,y=o.y;if(o.k=='dock'){R('#5a3a1e',x+11,y-4,1,10);R('#e53935',x+10,y+6+Math.sin(tm/10),3,3)}else if(o.k=='stall'){for(let i=0;i<8;i++)R(i%2?'#fff4e0':'#2a8ad8',x+i*2,y+1,2,5);R('#8a5a2b',x,y+9,16,6);R('#7ad0ff',x+3,y+6,3,4);R('#ffd84a',x+9,y+6,3,4)}else if(o.k=='atree'){R('#5b3a1a',x+4,y+4,8,12);R('#2f8a6e',x-14,y-20,44,26);R('#5fd0a0',x-8,y-24,32,12);for(let i=0;i<5;i++)R(['#7ad0ff','#ff9ff3','#b8ffb0'][i%3],x-8+i*8,y-16+((i*5+(tm>>4))%12),2,2);X.globalCompositeOperation='lighter';X.globalAlpha=.3;X.drawImage(GL,x-24,y-36,64,64);X.globalAlpha=1;X.globalCompositeOperation='source-over'}else{const g=.3+.2*Math.sin(tm/15);X.globalCompositeOperation='lighter';X.globalAlpha=g;X.drawImage(GL,x-16,y-18,48,48);X.globalAlpha=1;X.globalCompositeOperation='source-over';for(let i=0;i<6;i++){const k=i/6*6.283+tm/40;R('#7ad0ff',x+8+Math.cos(k)*14,y+8+Math.sin(k)*8,2,2)}}
@@ -1901,7 +1902,7 @@ NOTAS.unshift(['03/12/2026 (11)',['Mapa maior: cerca de 50% mais área, com novo
 })();
 /* === PARTE 3: CÂMARA MAGMÁTICA E O DRAGÃO DE LAVA === */
 const DRK=BS.length;
-BS.push({n:'Ignarok, o Dragão de Lava',hp:50000,d:72,xp:2200,g:1200,sz:92,sp:.5,c:'#ff6a1a',dl:'A montanha... vai dormir... por enquanto...',seq:['walk'],s2:['walk']});
+BS.push({n:'Ignarok, o Dragão de Lava',hp:50000,d:180,xp:2200,g:1200,sz:92,sp:.5,c:'#ff6a1a',dl:'A montanha... vai dormir... por enquanto...',seq:['walk'],s2:['walk']});
 BTH[DRK]=['#ff6a1a','fire'];
 const DR={X0:3*T,X1:37*T,Y0:4*T,Y1:21*T,BRL:250,BRA:.34,mt:[],mk:'',fl:[],kx:0,ky:0,kn:0,pt:[],cam:0,camy:0,lcs:'',lt:-1,b:null};
 const drIn=()=>bo&&bo.k==DRK;
@@ -3462,6 +3463,7 @@ const BOSS=['Rainha Aranha','Faraó Eterno','Titã de Gelo','Senhor do Lodo','Co
 const orW=i=>{
  if(i==0)return 'Arma inicial do herói.';
  if(i==16)return 'Derrote O Ceifador da Névoa (a primeira vez dá a foice).';
+ if(WP[i]&&WP[i][0]=='Aurora')return 'Altar antigo (Templo Antigo): junte as 6 armas dos chefes das dungeons (Forja de Alvorada) e interaja com o altar para forjar. Não vem de baú.';
  if(i>=10&&i<=15){const f=FG.find(a=>a[0]==i);return f?'Forja de Alvorada: '+DMT[f[1]][0]+' + '+f[2]+' ouro.':'Forja de Alvorada.'}
  if(window.AXI!=null&&i==window.AXI)return 'Forja de Chefes (ferraria): Lâmina do Machado + Cabo do Machado + Ampulheta Solar, peças que o Denji dropa, + 5.000 ouro.';
  if(window.EXCI!=null&&i==window.EXCI)return 'Altar do Domínio, nas ruínas do castelo. É a arma mais forte do jogo.';
@@ -4851,15 +4853,15 @@ const selfFx=()=>{
  if(LB.jf!==LS.jf){const first=LS.jf<0;LS.jf=LB.jf;
   if(!first){const f=face(),[mx,my]=mouth(f),an0=Math.atan2(LB.ty-my,LB.tx-mx),qx=px-mx,qy=py-my;let hit=0;
    LB.fan.forEach(o=>{const an=an0+o,dx=Math.cos(an)*JL,dy=Math.sin(an)*JL,u=Math.max(0,Math.min(1,(qx*dx+qy*dy)/(dx*dx+dy*dy)));if(Math.hypot(qx-dx*u,qy-dy*u)<26)hit=1});
-   if(hit)hurt(rg?18:14)}}
+   if(hit)hurt(8*(rg?18:14))}}
  if(!LB.fx.length&&Object.keys(H).length)LS.hit={};
  LB.fx.forEach(o=>{
-  if(o.k=='r'){const d=Math.hypot(px-BX,py-BY);if(!H['r'+o.i]&&Math.abs(d-o.r)<20){H['r'+o.i]=1;hurt(rg?20:15)}}
-  else if(o.k=='b'&&o.t<0&&!H['b'+o.i]){H['b'+o.i]=1;spark(o.x,o.y,'#8fd8ff',14);bp(180,.2,'sine');if(rnd()<.5)lowt(200,60,.2,.12*lvv());shake=Math.max(shake,3);if(Math.hypot(px-o.x,py-o.y)<o.r)hurt(rg?14:10)}});
+  if(o.k=='r'){const d=Math.hypot(px-BX,py-BY);if(!H['r'+o.i]&&Math.abs(d-o.r)<20){H['r'+o.i]=1;hurt(8*(rg?20:15))}}
+  else if(o.k=='b'&&o.t<0&&!H['b'+o.i]){H['b'+o.i]=1;spark(o.x,o.y,'#8fd8ff',14);bp(180,.2,'sine');if(rnd()<.5)lowt(200,60,.2,.12*lvv());shake=Math.max(shake,3);if(Math.hypot(px-o.x,py-o.y)<o.r)hurt(8*(rg?14:10))}});
  const v=LB.fx.find(o=>o.k=='v');
  if(LB.st==13&&v&&LB.at>40){const dx=v.x-px,dy=v.y-py,d=Math.hypot(dx,dy)||1;
   if(d<420){const nx=pl.x+dx/d*(rg?1.2:.8),ny=pl.y+dy/d*(rg?1.2:.8);if(M.wat((nx+8)/T|0,(ny+8)/T|0)){pl.x=nx;pl.y=ny}}
-  if(d<34&&tm>=LS.vh){LS.vh=tm+30;hurt(rg?9:7)}}};
+  if(d<34&&tm>=LS.vh){LS.vh=tm+30;hurt(8*(rg?9:7))}}};
 
 /* ---- sons e efeitos: todo mundo "ouve" pelo que ve no estado ---- */
 const cues=()=>{const nr=LB.fx.filter(o=>o.k=='r').length,nb=LB.fx.filter(o=>o.k=='b').length;
