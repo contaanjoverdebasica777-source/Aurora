@@ -4546,11 +4546,24 @@ try{(function(){
 const M=window.AUR_MAR;if(!M||!M.a)return;
 const a=M.a,V=()=>G.v||(G.v={}),R=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
 const spr={};
-const hull=(dmg,flip)=>{const key=dmg+'_'+flip;if(spr[key])return spr[key];
+const hull=(dmg,flip,t)=>{t=t==null?2:t;const key=dmg+'_'+flip+'_'+t;if(spr[key])return spr[key];
  const c=document.createElement('canvas');c.width=46;c.height=30;const q=c.getContext('2d');
  const r=(k,x,y,w,h)=>{q.fillStyle=k;q.fillRect(x,y,w,h)};
  if(flip){q.translate(46,0);q.scale(-1,1)}
  r('rgba(8,36,70,.35)',6,22,34,4);
+ if(t==0){
+  r('#e0b25a',8,12,31,1);r('#8a5a2b',7,13,33,1);r('#7a4a22',7,14,33,1);r('#6a3d1a',8,15,31,1);r('#5a3414',10,16,27,1);r('#4a2a10',13,17,21,1);
+  r('#8a5a2b',40,12,2,2);r('#e0b25a',41,11,2,2);r('#5a3414',6,12,2,2);
+  r('#9a6430',16,12,3,1);r('#9a6430',27,12,3,1);r('#5a3414',17,11,12,1);
+  for(let i=0;i<7;i++){r('#c9a46a',21-i,12+i,1,1);r('#c9a46a',26+i,12+i,1,1)}
+  r('#e0b25a',12,19,4,2);r('#e0b25a',31,19,4,2);r('rgba(0,0,0,.18)',8,16,30,1);
+  return spr[key]=c}
+ if(t==1){
+  r('#f4f6fa',4,12,38,1);r('#dfe5ee',3,13,40,1);r('#2b6cb0',3,14,40,1);r('#f4f6fa',4,15,38,1);r('#c9d2de',5,16,36,1);r('#a9b4c4',8,17,30,1);r('#8794a8',12,18,22,1);
+  r('#f4f6fa',43,12,2,2);r('#dfe5ee',44,11,2,2);
+  r('#dfe5ee',21,6,11,6);r('#2b6cb0',21,5,11,1);r('#7ad0ff',23,7,7,3);r('#9bdcff',32,9,3,3);r('#2b6cb0',10,9,8,3);r('#f4f6fa',10,8,8,1);
+  r('#2c2f36',1,9,4,6);r('#ffd84a',1,9,4,1);r('#ff6a3c',0,13,1,1);r('rgba(0,0,0,.18)',5,16,36,1);
+  return spr[key]=c}
  if(!dmg){r('#5a3a1e',11,1,2,11);r('#e0b25a',11,0,2,1);r('#f4efe0',13,2,13,9);r('#e53935',13,2,13,2);r('#d9d2bd',13,10,13,1);r('#cfc8b0',19,4,1,6);r('#ffd84a',6,1,5,3);r('#ffb300',6,3,5,1)}
  else{r('#5a3a1e',11,7,2,5);r('#3a2210',11,6,1,1);r('#f4efe0',16,10,6,2)}
  r('#e0b25a',5,12,37,1);r('#c0392b',3,13,40,1);r('#7a4a22',3,14,40,1);r('#8a5a2b',4,15,38,1);r('#6a3d1a',5,16,36,1);r('#7a4a22',7,17,32,1);r('#5a3414',10,18,26,1);r('#4a2a10',14,19,18,1);
@@ -4560,7 +4573,8 @@ const hull=(dmg,flip)=>{const key=dmg+'_'+flip;if(spr[key])return spr[key];
  if(dmg){r('#14466e',26,15,6,3);r('#3a2210',31,13,3,1);q.globalCompositeOperation='source-atop';r('rgba(30,15,0,.28)',0,0,46,30)}
  return spr[key]=c};
 const bob=()=>Math.round(Math.sin(tm/16));
-const drawBoatAt=(x0,y0,fl,dmg)=>{X.drawImage(hull(dmg?1:0,fl?1:0),x0,y0+bob());
+const BT=()=>M.bt?M.bt():2,BN=()=>M.bn?M.bn():'Estrela do Mar';
+const drawBoatAt=(x0,y0,fl,dmg)=>{X.drawImage(hull(dmg?1:0,fl?1:0,dmg?2:BT()),x0,y0+bob());
  R('rgba(255,255,255,.55)',x0+6+((tm>>2)%6),y0+21+bob(),8,1);R('rgba(255,255,255,.45)',x0+28-((tm>>2)%6),y0+22+bob(),7,1)};
 const nr=(x,y,w,h)=>Math.abs(pl.x-x)<w&&Math.abs(pl.y-y)<h;
 
@@ -4579,7 +4593,7 @@ drawVila=function(){dv();
  /* barco atracado (quebrado antes da missão) */
  if(!sail&&nr(M.DX*T,M.DY*T,400,260)){const bx=v.boat?v.bx:M.DX*T,by=v.boat?v.by:M.DY*T;
   drawBoatAt(bx-15,by,0,!v.boat);
-  if(Math.hypot(bx-pl.x,by-pl.y)<46&&mode=='play'){pill(v.boat?'Estrela do Mar':'Barco quebrado',bx+8,by-4,'#ffe9a0');if(v.boat)pill(KL(),bx+8,by+7)}}
+  if(Math.hypot(bx-pl.x,by-pl.y)<46&&mode=='play'){pill(v.boat?BN():'Barco quebrado',bx+8,by-4,'#ffe9a0');if(v.boat)pill(KL(),bx+8,by+7)}}
  /* barco em uso: embaixo do jogador */
  if(sail)drawBoatAt(pl.x-15,pl.y,pl.fx<0,0);
  /* ilhas */
@@ -4592,7 +4606,7 @@ const df=drawFX;
 drawFX=function(){df();
  if(!G||!pl||A()!==a)return;
  /* proa na frente do jogador */
- if(M.sail()){const s=hull(0,pl.fx<0?1:0);X.drawImage(s,0,12,46,12,pl.x-15,pl.y+12+bob(),46,12)}
+ if(M.sail()){const s=hull(0,pl.fx<0?1:0,BT());X.drawImage(s,0,12,46,12,pl.x-15,pl.y+12+bob(),46,12)}
  /* seta amarela até a próxima peça */
  if(mode=='play'){const L=M.visible();if(L.length){let b=null,bd=1e9;L.forEach(p=>{const d=Math.hypot(p.x*T-pl.x,p.y*T-pl.y);if(d<bd){bd=d;b=p}});
   if(b&&bd>70){const ang=Math.atan2(b.y*T+8-pl.y-8,b.x*T+8-pl.x-8),r=36+Math.sin(tm/8)*2,cx=pl.x+8+Math.cos(ang)*r,cy=pl.y+8+Math.sin(ang)*r,ca=Math.cos(ang),sa=Math.sin(ang);
@@ -5434,5 +5448,127 @@ window.GUARDA_NUMEROS_V1=1})();
 </script>
 <script>
 try{NOTAS.unshift(['06/12/2026 (Leviatã nos mares)',['Enquanto você navega, o Leviatã pode surgir perto do barco em qualquer mar: cerca de 1 vez a cada 5 minutos, com recarga de 3 minutos.','Depois de derrotado, ele não volta mais para você.']])}catch(e){}
+</script>
+<script>
+/* ===== PORTO: Barraca de Barcos (remo, lancha, veleiro) + botão de chamar o barco perto da água ===== */
+try{(function(){
+const M=window.AUR_MAR;if(!M||!M.a||!M.wat)return;
+const a=M.a,T_=T,V=()=>G.v||(G.v={});
+const TIPOS=[
+ {n:'Barco a remo',p:300,v:1.0,bar:45,d:'Pequeno e simples. Anda devagar, mas é barato.',ic:'<path d="M3 14h18l-3 4H6z"/><path d="M8 14l-3-6M16 14l3-6"/>'},
+ {n:'Lancha',p:2500,v:1.8,bar:100,d:'Motor potente. O mais rápido do mar.',ic:'<path d="M2 14h20l-3 5H5z"/><path d="M8 14l2-4h5l2 4"/>'},
+ {n:'Veleiro',p:1200,v:1.35,bar:65,d:'Vela grande e firme. Bom para viagens longas.',ic:'<path d="M12 3v12M12 4l6 10h-6M12 7l-5 7h5"/><path d="M4 17h16l-2 3H6z"/>'}
+];
+const bm=()=>{const v=V();if(v.bm==null)v.bm=v.boat?4:0;return v.bm|0};
+const has=i=>(bm()>>i)&1;
+const bt=()=>{const v=V(),m=bm();let t=v.bt;if(t==null||!((m>>t)&1)){t=[2,1,0].find(k=>(m>>k)&1);if(t==null)t=2}return t};
+M.bt=bt;
+M.bn=()=>{const t=bt();return t==2&&M.qs&&M.qs()>=3?'Estrela do Mar':TIPOS[t].n};
+
+/* velocidade por tipo de barco (o código antigo já multiplica por 1,2) */
+const mvp=mv;
+mv=function(e,dx,dy){if(e===pl&&M.sail&&M.sail()){const k=TIPOS[bt()].v/1.2;dx*=k;dy*=k}return mvp(e,dx,dy)};
+
+/* posição da barraca: areia do porto, perto da água */
+let BX=0,BY=0,ok=0;
+{const PX=M.PX,PY=M.PY;
+ const L=[[-13,2],[-14,2],[-13,1],[13,2],[14,2],[13,1]];
+ for(const [dx,dy] of L){const x=PX+dx,y=PY+dy;if(a.m[y]&&a.m[y][x]===0&&!M.wat(x,y)&&!a.nps.some(n=>Math.abs(n.x/T_-x)<2&&Math.abs(n.y/T_-y)<2)){BX=x*T_;BY=y*T_;a.m[y][x]=4;ok=1;break}}}
+if(!ok)return;
+
+const R=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const dvp=drawVila;
+drawVila=function(){dvp();try{
+ if(!G||!pl||A()!==a||Math.abs(BX-pl.x)>230||Math.abs(BY-pl.y)>150)return;
+ const x=BX,y=BY;
+ R('rgba(0,0,0,.22)',x-2,y+13,20,4);
+ for(let i=0;i<8;i++)R(i%2?'#f4efe0':'#1e88c8',x+i*2,y+1,2,5);
+ R('#145a8a',x,y+6,16,1);R('#5a3414',x,y+1,1,14);R('#5a3414',x+15,y+1,1,14);
+ R('#8a5a2b',x,y+9,16,6);R('#6a3d1a',x,y+13,16,2);R('#e0b25a',x,y+9,16,1);
+ R('#7a4a22',x+3,y+7,10,2);R('#5a3a1e',x+8,y+3,1,5);R('#f4efe0',x+9,y+3,4,4);R('#e53935',x+9,y+3,4,1);
+ R('#5a3414',x+7,y-9,2,9);R('#145a8a',x-4,y-16,24,8);R('#1e88c8',x-3,y-15,22,6);R('#f4efe0',x+7,y-14,1,4);R('#f4efe0',x+8,y-14,4,3);R('#f4efe0',x+4,y-11,10,1);
+ const ex=x+(BX>M.PX*T_?-22:20);
+ R('#9a6430',ex,y+8,16,1);R('#7a4a22',ex-1,y+9,18,3);R('#5a3414',ex+2,y+12,12,1);R('#c9a46a',ex+3,y+6,1,3);R('#c9a46a',ex+12,y+6,1,3);
+ const d=Math.hypot(x-pl.x,y-pl.y);
+ if(d<44&&!M.sail()){pill('Barraca de Barcos',x+8,y-18,'#ffe9a0');if(d<26&&mode=='play')pill(KL(),x+8,y-28)}
+}catch(e){}};
+
+/* ===== tela da barraca ===== */
+let BO=0,ov=null,msgT='',msgC='#ffb3b3';
+const st=document.createElement('style');
+st.textContent='#boatOv{display:none;position:fixed;inset:0;z-index:200;background:rgba(4,10,20,.8);align-items:center;justify-content:center;font-family:"Courier New",monospace;color:#e8f1fa}'
++'#boatOv .pn{width:min(96vw,640px);max-height:94vh;overflow-y:auto;background:#0f2236;border:2px solid #3b82c4;border-radius:14px;padding:12px;box-sizing:border-box}'
++'#boatOv .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}#boatOv .hd b{font-size:17px;display:block;color:#bfe3ff}#boatOv .hd small{font-size:11px;color:#8fb4d4}'
++'#boatOv .hd .ic{width:36px;height:36px;border-radius:10px;background:#14304d;border:1px solid #3b82c4;display:flex;align-items:center;justify-content:center;flex-shrink:0}'
++'#boatOv .og{margin-left:auto;text-align:right;font-size:11px;color:#8fb4d4}#boatOv .og b{display:block;font-size:16px;color:#ffd84a}'
++'#boatOv .gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}'
++'@media (max-width:560px){#boatOv .gr{grid-template-columns:1fr}}'
++'#boatOv .cd{background:#14304d;border:1px solid #2a5f94;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}'
++'#boatOv .cd.on{border-color:#6be0a0;box-shadow:0 0 10px rgba(107,224,160,.35)}'
++'#boatOv .cd .t{display:flex;align-items:center;gap:8px}#boatOv .cd .t svg{width:30px;height:30px;flex-shrink:0}#boatOv .cd .t b{font-size:14px}'
++'#boatOv .cd p{margin:0;font-size:11.5px;color:#a9c6e0;line-height:1.35;min-height:30px}'
++'#boatOv .vl{font-size:11px;color:#8fb4d4}#boatOv .br{height:7px;background:#0b1a2b;border-radius:4px;overflow:hidden;margin-top:3px}#boatOv .br i{display:block;height:100%;background:#4aa8ff;border-radius:4px}'
++'#boatOv button{width:100%;min-height:42px;border-radius:10px;font:bold 13px "Courier New",monospace;cursor:pointer;border:1px solid #3b82c4;background:#1b4a78;color:#eaf5ff;touch-action:manipulation}'
++'#boatOv button.cp{background:#ffd84a;color:#2a1a00;border-color:#ffd84a}#boatOv button.em{background:#1f6b45;border-color:#6be0a0;color:#d8ffe8}'
++'#boatOv button.fx{margin-top:10px;background:#0b1a2b}'
++'#boatOv .ms{min-height:16px;font-size:12px;margin-top:8px}'
++'#btnBo{display:none;position:fixed;right:max(54px,env(safe-area-inset-right));bottom:276px;z-index:99;width:46px;height:46px;border-radius:50%;border:2px solid #c9a24a;background:rgba(20,30,60,.72);box-shadow:0 0 10px rgba(0,0,0,.4),inset 0 0 8px rgba(255,255,255,.12);padding:0;flex-direction:column;align-items:center;justify-content:center;gap:0;touch-action:manipulation;cursor:pointer}'
++'#btnBo svg{width:22px;height:22px}#btnBo span{font:bold 8px "Courier New",monospace;color:#ffe9a0;line-height:1;margin-top:1px}'
++'@media (orientation:portrait) and (pointer:coarse){#btnBo{display:none!important}}';
+document.head.appendChild(st);
+
+const SV=(p,c)=>'<svg viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const fmt=n=>(n|0).toLocaleString('pt-BR');
+
+function render(){
+ if(!ov){ov=document.createElement('div');ov.id='boatOv';document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{if(e.target===ov){closeShop();return}const t=e.target.closest('[data-a]');if(!t)return;const k=t.getAttribute('data-a');if(k==='x')closeShop();else if(k==='b')act(+t.getAttribute('data-i')|0)})}
+ const sel=bt(),any=bm()>0;
+ let h='<div class="pn"><div class="hd"><div class="ic">'+SV('<path d="M12 3v12M12 4l6 10h-6M12 7l-5 7h5"/><path d="M4 17h16l-2 3H6z"/>','#bfe3ff')+'</div><div><b>Barraca de Barcos</b><small>Porto Aurora</small></div><div class="og">Seu ouro<b>'+fmt(G.gold)+'</b></div></div><div class="gr">';
+ [0,1,2].forEach(i=>{const o=TIPOS[i],own=has(i),us=own&&any&&sel===i;
+  h+='<div class="cd'+(us?' on':'')+'"><div class="t">'+SV(o.ic,us?'#6be0a0':'#bfe3ff')+'<b>'+o.n+'</b></div><p>'+o.d+'</p><div class="vl">Velocidade<div class="br"><i style="width:'+o.bar+'%"></i></div></div>'
+  +(us?'<button class="em" data-a="b" data-i="'+i+'">Em uso</button>':own?'<button data-a="b" data-i="'+i+'">Usar este barco</button>':'<button class="cp" data-a="b" data-i="'+i+'">Comprar por '+fmt(o.p)+'</button>')+'</div>'});
+ h+='</div><div class="ms" style="color:'+msgC+'">'+msgT+'</div><button class="fx" data-a="x">Fechar</button></div>';
+ ov.innerHTML=h}
+function ensureDock(){const v=V();if(typeof v.bx!='number'||typeof v.by!='number'){v.bx=M.DX*T_;v.by=M.DY*T_}}
+function act(i){const v=V();bm();
+ if(has(i)){v.bt=i;v.boat=1;ensureDock();save();msgT=TIPOS[i].n+' escolhido. Chegue perto da água e toque no botão do barco.';msgC='#9be7b0';bp(660,.08,'sine');render();return}
+ const c=TIPOS[i].p;
+ if(G.gold<c){msgT='Faltam '+fmt(c-G.gold)+' de ouro.';msgC='#ffb3b3';bp(140);render();return}
+ G.gold-=c;v.bm=bm()|(1<<i);v.bt=i;v.boat=1;ensureDock();save();bp(880,.2,'sine');
+ msgT=TIPOS[i].n+' comprado. Chegue perto da água e toque no botão do barco.';msgC='#9be7b0';render()}
+function openShop(){BO=1;msgT='';render();ov.style.display='flex';btn.style.display='none';bp(520,.08,'sine')}
+function closeShop(){BO=0;if(ov)ov.style.display='none'}
+addEventListener('keydown',e=>{if(BO&&e.code==='Escape')closeShop()});
+
+const itp=interact;
+interact=function(){if(!BO&&G&&pl&&A()===a&&mode=='play'&&!M.sail()&&!a.nps.some(n=>Math.hypot(n.x-pl.x,n.y-pl.y)<24)&&Math.hypot(BX-pl.x,BY-pl.y)<26)return openShop();itp()};
+
+/* ===== botão pequeno: aparece perto da água ===== */
+const btn=document.createElement('button');btn.id='btnBo';btn.setAttribute('aria-label','Chamar barco');
+btn.innerHTML=SV('<path d="M12 3v12M12 4l6 10h-6M12 7l-5 7h5"/><path d="M4 17h16l-2 3H6z"/>','#ffe9a0')+'<span>BARCO</span>';
+document.body.appendChild(btn);
+const nearWater=()=>{const cx=pl.x+8,cy=pl.y+8,tx0=cx/T_|0,ty0=cy/T_|0;let best=null,bd=1e9;
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const tx=tx0+dx,ty=ty0+dy;if(!M.wat(tx,ty))continue;const d=Math.hypot(tx*T_+8-cx,ty*T_+8-cy);if(d<bd){bd=d;best=[tx,ty]}}
+ return best&&bd<=T_*2.2?best:null};
+function chamar(){
+ if(!G||!pl||BO||mode!='play'||A()!==a||M.sail())return;
+ const v=V();
+ if(!bm()){say('Compre um barco na Barraca de Barcos do porto');bp(140);return}
+ const w=nearWater();if(!w)return;
+ v.boat=1;v.bt=bt();v.bx=w[0]*T_;v.by=w[1]*T_;
+ pl.x=v.bx;pl.y=v.by;pl.mo=0;
+ try{spark(pl.x+8,pl.y+8,'#bfe8ff',18)}catch(e){}try{if(typeof sndSplash=='function')sndSplash();else bp(500,.1,'sine')}catch(e){}
+ if(!v.sh){v.sh=1;say(M.bn()+' a bordo! Só a água é livre. Chegue à margem e use FALAR para desembarcar.')}else say(M.bn()+' a bordo');
+ save()}
+btn.addEventListener('click',chamar);
+
+const upp=update;
+update=function(){if(BO)return;upp();
+ try{if(tm%4==0){const show=G&&pl&&mode=='play'&&A()===a&&!M.sail()&&nearWater();btn.style.display=show?'flex':'none'}}catch(e){}};
+
+try{NOTAS.unshift(['06/12/2026 (Porto)',['Porto Aurora: nova Barraca de Barcos na praia, com 3 barcos: remo (lento e barato), veleiro e lancha (a mais rápida).','Chegue bem perto da água e toque no botão pequeno de barco (acima dos botões de ataque, no lado direito) para o barco aparecer e você embarcar.','Na barraca você compra e escolhe qual barco usar. Quem já tinha o barco da missão do Capitão Mares fica com o veleiro.']])}catch(e){}
+})()}catch(e){console.error('BARCOS',e)}
+
 </script>
 </body></html>
