@@ -1303,7 +1303,7 @@ for(let y=0;y<18;y++)for(let x=0;x<18;x++){const i=x-1,j=y-1,v=at(i,j);if(v){let
 q.putImageData(im,0,0);HDC.set(c,o);return o},dr=(c,x,y,s=16)=>{const k=s/16;X.drawImage(hd(c),Math.round(x-k),Math.round(y-k),18*k,18*k)},shd=(x,y)=>{X.fillStyle='rgba(0,0,0,.18)';X.beginPath();X.ellipse(x+8,y+14.5,7.5,3,0,0,6.3);X.fill();X.fillStyle='rgba(0,0,0,.28)';X.beginPath();X.ellipse(x+8,y+14.5,5,2,0,0,6.3);X.fill()},
 pill=(t,x,y,c='#fff')=>{X.font='bold 6px "Courier New",monospace';const w=X.measureText(t).width+7;X.fillStyle='rgba(10,10,30,.72)';X.fillRect(x-w/2,y-6,w,9);X.strokeStyle='rgba(201,178,107,.85)';X.lineWidth=.5;X.strokeRect(x-w/2+.25,y-5.75,w-.5,8.5);tx(t,x,y,c,6,'center')};
 function wrap(s,w){X.font='bold 15px "Courier New",monospace';const o=[];let l='';for(const wd of s.split(' ')){const t=l?l+' '+wd:wd;if(X.measureText(t).width>w&&l){o.push(l);l=wd}else l=t}o.push(l);return o}
-const NOTAS=[['04/12/2026 (2)',['Clique em outro jogador para abrir o painel: troca, amizade e equipe.','Trocas seguras: ouro, poções e armas/escudos, com confirmação dos dois lados.','Amigos com status online e equipe de até 5, com XP compartilhado.']],['04/12/2026',['Modo história pode ser jogado de novo: todos os chefes voltam, e a Torre tem saída depois do chefe.','Chefes com corpo de verdade: braços, pernas, rostos e armas únicos.','Entradas de dungeon viraram cavernas, portões gigantes e escadarias.']],['03/12/2026 (5)',['Glow up: personagens, monstros e chefes com contorno e sombreado.','Iluminação em lugares escuros e clima por área: chuva, neve, folhas, brasas e névoa.','Nova tela inicial, painéis, retratos nos diálogos, barras de vida e transições de área.']],['03/12/2026 (4)',['Modo história maior: Vila Afogada e Desfiladeiro das Cinzas, 2 chefes, 6 missões e cenas por capítulo.','Cemitério no extremo leste do mapa, com a grande lápide.','O Ceifador: muita vida e mata em 2 golpes. Vença para ganhar a foice dele.']],['03/12/2026 (3)',['A Ilha de Alvorada virou a Vila Amanhecer, no mundo aberto: o jogo começa lá.','Portal da Aventura leva à história; Portal do Mercado ao Mercado de Aurora.','Sem os 3 cristais, a Névoa Cinzenta e uma criatura caçam quem sai da vila.']],['03/12/2026 (2)',['Forja de Chefes na Brenna: troque materiais de dungeon por 6 armas únicas.','Cada espada e foice agora tem cor, alcance, velocidade e efeito próprios.','Efeitos: lentidão, veneno, queimadura, congelamento, vampirismo e ondas.']],['03/12/2026',['Corrigido o erro que impedia o jogo de abrir (nome "mk" repetido).','Agora dá para tirar o escudo na Mochila (necessário para vender ou trocar).','Nova tela de Notas de Atualização no menu inicial.']]];
+const NOTAS=[['05/12/2026 (Troca segura)',['Troca refeita: o servidor controla ofertas e confirmações, então itens não duplicam mais.','Agora você vê quando o outro jogador confirma (selo verde ✔ CONFIRMADO).','Os itens ficam reservados na hora de concluir; se algo falhar, voltam para você.']],['04/12/2026 (2)',['Clique em outro jogador para abrir o painel: troca, amizade e equipe.','Trocas seguras: ouro, poções e armas/escudos, com confirmação dos dois lados.','Amigos com status online e equipe de até 5, com XP compartilhado.']],['04/12/2026',['Modo história pode ser jogado de novo: todos os chefes voltam, e a Torre tem saída depois do chefe.','Chefes com corpo de verdade: braços, pernas, rostos e armas únicos.','Entradas de dungeon viraram cavernas, portões gigantes e escadarias.']],['03/12/2026 (5)',['Glow up: personagens, monstros e chefes com contorno e sombreado.','Iluminação em lugares escuros e clima por área: chuva, neve, folhas, brasas e névoa.','Nova tela inicial, painéis, retratos nos diálogos, barras de vida e transições de área.']],['03/12/2026 (4)',['Modo história maior: Vila Afogada e Desfiladeiro das Cinzas, 2 chefes, 6 missões e cenas por capítulo.','Cemitério no extremo leste do mapa, com a grande lápide.','O Ceifador: muita vida e mata em 2 golpes. Vença para ganhar a foice dele.']],['03/12/2026 (3)',['A Ilha de Alvorada virou a Vila Amanhecer, no mundo aberto: o jogo começa lá.','Portal da Aventura leva à história; Portal do Mercado ao Mercado de Aurora.','Sem os 3 cristais, a Névoa Cinzenta e uma criatura caçam quem sai da vila.']],['03/12/2026 (2)',['Forja de Chefes na Brenna: troque materiais de dungeon por 6 armas únicas.','Cada espada e foice agora tem cor, alcance, velocidade e efeito próprios.','Efeitos: lentidão, veneno, queimadura, congelamento, vampirismo e ondas.']],['03/12/2026',['Corrigido o erro que impedia o jogo de abrir (nome "mk" repetido).','Agora dá para tirar o escudo na Mochila (necessário para vender ou trocar).','Nova tela de Notas de Atualização no menu inicial.']]];
 let npg=0;function notas(){X.fillStyle='#1a1040';X.fillRect(0,0,W,H);box2(30,16,580,328);tx('Notas de Atualização',50,46,'#ffd84a',18);let y=82;
 const[d,l]=NOTAS[npg];tx(d,50,y,'#9cf',14);y+=26;l.forEach(t=>{wrap(t,500).forEach((r,i)=>{if(!i){X.fillStyle='#ffd84a';X.fillRect(52,y-8,6,6)}tx(r,68,y,'#fff',13);y+=18});y+=10});
 btn(50,300,120,28,'< NOVAS',npg>0);btn(182,300,120,28,'ANTIGAS >',npg<NOTAS.length-1);btn(470,300,120,28,'VOLTAR');tx((npg+1)+'/'+NOTAS.length,386,319,'#aaa',12,'center')}
@@ -2356,6 +2356,7 @@ const conn=()=>{if(location.protocol=='file:'){msg('Abra pelo link do servidor p
   try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){msg('Servidor indisponível');return}
   ws.onopen=()=>{const k=localStorage.getItem(TK);if(pend){snd(pend);pend=0}else if(k){msg('Entrando...','#cfc6ff');snd({t:'tok',k})}else msg('')};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(typeof m.t=='string'&&m.t.length==3&&m.t[0]=='t'&&m.t[1]=='r'){window.aurTrd&&aurTrd(m);return}
     if(m.t=='ok'){kicked=0;sbf=0;apply(m);window.aurOk&&aurOk(m)}else if(m.t=='err'){if(sbf=='login'&&!m.tok&&!/outro lugar/.test(String(m.m))){sbf='reg';snd({t:'reg',n:sbN,p:sbP});return}if(sbf=='reg'&&!m.tok){sbf=0;msg('Conta online ok, mas o servidor recusou: '+m.m);return}if(/outro lugar/.test(String(m.m)))kicked=1;if(m.tok)localStorage.removeItem(TK);if(logged&&!m.tok){logged=0;ov.style.display='flex'}msg(m.m)}
     else if(m.t=='pl'){const s=new Set();m.l.forEach(p=>{s.add(p.n);let o=M.get(p.n);if(!o){o={n:p.n,rx:p.x,ry:p.y,id:IDS[[...p.n].reduce((q,c)=>q+c.charCodeAt(0),0)%4]};M.set(p.n,o)}o.x=p.x;o.y=p.y;o.a=p.a;o.lv=p.lv;o.dv=p.dv|0;o.mo=p.mo|0;o.fx=p.fx<0?-1:1;if(p.w!=null)o.w=p.w|0;if(p.lk)o.lk=p.lk;if(p.q&&p.q.length==4)o.q=p.q});[...M.keys()].forEach(k=>s.has(k)||M.delete(k))}else if(m.t=='on'){RO=m.l||[];window.aurRO=RO}else if(m.t=='gift'){(window.aurGQ=window.aurGQ||[]).push(...(m.l||[]))}else if(m.t=='sync'&&typeof m.d=='string'){const t0=+sessionStorage.getItem('aur_sync')||0;if(Date.now()-t0>15000){sessionStorage.setItem('aur_sync',Date.now());window.aurNoPush=1;try{localStorage.setItem(SKK,m.d)}catch(x){}location.reload()}}else if(m.t=='note'){try{say(String(m.m||'').slice(0,120))}catch(x){}}else if(m.t=='bt'){const n=Date.now(),l=m.l||{};for(const k in l)BT[k]=n+(+l[k]||0)}else if(m.t=='atk'){gAtk(m)}else if(m.t=='chat'||m.t=='chath'){window.aurChat&&aurChat(m)}else if(m.t=='adm'){window.aurAdm&&aurAdm(m)}else if(m.t=='tp'){window.aurTp&&aurTp(m)}else if(m.t=='sum'){if(asHost())window.aurSum&&aurSum(m)}else if(m.t=='sr'){window.aurSr&&aurSr(m)}else if(m.t=='spn'){if(asHost())window.aurSpn&&aurSpn(m)}else if(m.t=='role'||m.t=='es'||m.t=='hit'||m.t=='ek'||m.t=='bk'||m.t=='hurt'){onShared(m)}};
   ws.onclose=()=>{M.clear();SHR.role=null;SHR.peers=0;if(kicked){msg('Sua conta entrou em outro lugar. Entre de novo para jogar aqui.');return}if(logged)setTimeout(conn,3000);else if(localStorage.getItem(TK)){msg('Reconectando...','#cfc6ff');setTimeout(conn,3000)}else msg('Sem conexão com o servidor')}};
@@ -2944,6 +2945,7 @@ const PF='\u2063SX',M=()=>window.aurM||new Map(),$=i=>document.getElementById(i)
 let me='',FR=[],FQ=[],PT=[],TR=null,inv={};
 const st=document.createElement('style');
 st.textContent='.sx{position:fixed;z-index:1500;font-family:"Courier New",monospace;color:#f3e6c4;background:linear-gradient(#1c1430,#0d0920);border:2px solid #c9a24a;border-radius:10px;box-shadow:0 0 18px rgba(201,162,74,.3),inset 0 0 0 1px rgba(255,255,255,.06);padding:10px}.sx h3{margin:0 0 8px;font-size:14px;color:#ffe08a;letter-spacing:1px;border-bottom:1px solid rgba(232,200,120,.35);padding-bottom:6px}.sx button{font-family:inherit;font-weight:bold;cursor:pointer;border-radius:7px;border:1px solid #c9a24a;background:#2a1f44;color:#ffe9a0;padding:7px 9px;font-size:12px}.sx button.p{background:linear-gradient(#ffe08a,#b98f3c);color:#2a1a0e;border:0}.sx button:disabled{opacity:.4}.sx .r{display:flex;gap:6px;margin-top:6px}.sx .r>*{flex:1}#sxP{width:190px}#sxP button{display:block;width:100%;margin-top:6px;text-align:left}#sxT{left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,520px);max-height:90vh;overflow:auto}#sxT .cols{display:flex;gap:8px}#sxT .col{flex:1;background:rgba(0,0,0,.3);border:1px solid #4a3a6a;border-radius:8px;padding:6px;min-height:120px}#sxT .col.ok{border-color:#4be08a;box-shadow:0 0 8px #4be08a66}#sxT .it{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 4px;border-bottom:1px dashed #3a2c58}#sxT .it button{padding:2px 6px}#sxT select,#sxT input{font-family:inherit;background:#120c22;color:#fff;border:1px solid #5a4a9a;border-radius:6px;padding:5px;font-size:12px;width:100%;box-sizing:border-box}.sxN{position:fixed;z-index:1600;left:50%;top:12px;transform:translateX(-50%);width:min(92vw,300px)}.sxN p{margin:0 0 4px;font-size:13px}#sxB{position:fixed;z-index:1400;left:8px;bottom:8px;padding:8px 10px;font-size:12px}#sxS{left:8px;bottom:50px;width:220px;max-height:60vh;overflow:auto}#sxS .ln{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0}#sxS .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}#sxH{position:fixed;z-index:1300;left:8px;top:120px;font:bold 11px "Courier New",monospace;color:#bfffd0;text-shadow:0 1px 2px #000;pointer-events:none}#sxH div{background:rgba(10,40,25,.65);border:1px solid #4be08a;border-radius:6px;padding:3px 6px;margin-bottom:3px}';
+st.textContent+='.sx .bd{margin:5px 0;padding:5px;border-radius:7px;text-align:center;font-size:11px;font-weight:bold}.sx .bd.n{background:#2a2540;color:#aaa}.sx .bd.y{background:#1f6b3a;color:#c8ffd8;box-shadow:0 0 12px rgba(80,255,140,.55);animation:sxp 1s ease-in-out infinite}@keyframes sxp{50%{box-shadow:0 0 20px rgba(120,255,170,.9)}}.sx .col.ok{border-color:#4ade80!important;box-shadow:0 0 14px rgba(74,222,128,.35)}';
 document.head.appendChild(st);
 const el=(id,cls,h)=>{let d=$(id);if(!d){d=document.createElement('div');d.id=id;document.body.appendChild(d);['touchstart','touchmove','touchend','mousedown','mouseup','pointerdown','pointerup','click','keydown','keyup'].forEach(e=>d.addEventListener(e,x=>x.stopPropagation()))}d.className=cls;d.innerHTML=h;d.style.display='block';return d};
 const hide=id=>{const d=$(id);if(d)d.style.display='none'};
@@ -2960,7 +2962,7 @@ function openP(o,cx,cy){const n=o.n,fr=FR.includes(n),pt=PT.includes(n);
  const d=el('sxP','sx','<h3>'+esc(n)+' <small style="color:#9cf">Nv '+(o.lv|0)+'</small></h3><button class="p" data-a="tr">⇄ Propor troca</button><button data-a="fr">'+(fr?'✖ Remover amigo':'❤ Pedir amizade')+'</button><button data-a="pt">'+(pt?'✖ Sair da equipe':'⚑ Convidar para equipe')+'</button><button data-a="x">Fechar</button>');
  d.style.left=Math.min(innerWidth-200,cx+8)+'px';d.style.top=Math.min(innerHeight-200,cy+8)+'px';
  d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;hide('sxP');
-  if(a=='tr'){if(TR)return note('Você já está em uma troca.');inv[n]=inv[n]||{};inv[n].tr=1;tx(n,{k:'tr'});note('Pedido de troca enviado a '+esc(n)+'.')}
+  if(a=='tr'){if(TR)return note('Você já está em uma troca.');tsend({a:'req',w:n});note('Pedido de troca enviado a '+esc(n)+'.')}
   else if(a=='fr'){if(fr){FR=FR.filter(x=>x!=n);sv();tx(n,{k:'fx'});note(esc(n)+' foi removido dos amigos.')}else{inv[n]=inv[n]||{};inv[n].fr=1;tx(n,{k:'fr'});note('Pedido de amizade enviado a '+esc(n)+'.')}rS()}
   else if(a=='pt'){if(pt)leave();else if(PT.length>=4)note('Equipe cheia (máx. 4).');else{inv[n]=inv[n]||{};inv[n].pt=1;tx(n,{k:'pi'});note('Convite de equipe enviado a '+esc(n)+'.')}}}}
 /* ---- equipe ---- */
@@ -2982,24 +2984,38 @@ function rS(force){const d=$('sxS');if(!force&&(!d||d.style.display!='block'))re
  const s=el('sxS','sx',h);s.onclick=e=>{const t=e.target.dataset||{};if(t.r){FR=FR.filter(x=>x!=t.r);sv();tx(t.r,{k:'fx'})}else if(t.y){acceptFr(t.y)}else if(t.n){FQ=FQ.filter(x=>x!=t.n);tx(t.n,{k:'fd'})}else if(t.l)leave();else if(t.i){inv[t.i]=inv[t.i]||{};inv[t.i].pt=1;tx(t.i,{k:'pi'});note('Convite de equipe enviado.')}else return;rS(1)}}
 const acceptFr=n=>{FQ=FQ.filter(x=>x!=n);if(!FR.includes(n))FR.push(n);sv();tx(n,{k:'fa'});note('Agora você e '+esc(n)+' são amigos!');rS()};
 setInterval(()=>{sb.style.display=me&&mode=='play'?'flex':'none';rS()},2000);
-/* ---- troca ---- */
+/* ---- troca (v2): o servidor guarda ofertas e confirmacoes e conclui em 2 fases (reserva -> conclui). Sem duplicar item. ---- */
 const ITEMS=()=>{const l=[];if(G.pot>0)l.push(['pot','Poção de Cura ('+G.pot+')']);WP.forEach((w,i)=>{if(G.ow[i]&&i!=G.wp)l.push(['w'+i,w[0]+(wlv(i)?' +'+wlv(i):'')])});SH.forEach((s,i)=>{if(G.os[i]&&i!=G.sh)l.push(['s'+i,s[0]])});return l};
 const nm=(id,wl)=>id[0]=='p'?'Poção de Cura':id[0]=='w'?(WP[+id.slice(1)]||['?'])[0]+(((wl?wl[id]:wlv(+id.slice(1)))|0)?' +'+((wl?wl[id]:wlv(+id.slice(1)))|0):''):(SH[+id.slice(1)]||['?'])[0];
 const validOf=o=>{if(!o||typeof o!='object')return null;const g=Math.max(0,Math.min(1e7,o.g|0)),p=Math.max(0,Math.min(999,o.p|0)),it=(Array.isArray(o.it)?o.it:[]).filter(x=>typeof x=='string'&&/^[ws]\d{1,2}$/.test(x)&&(x[0]=='w'?WP[+x.slice(1)]:SH[+x.slice(1)])).slice(0,8),wl={};it.forEach(x=>{if(x[0]=='w')wl[x]=Math.max(0,Math.min(10,(o.wl&&o.wl[x])|0))});return{g,p,it,wl}};
-function startTrade(n){TR={n,my:{g:0,p:0,it:[]},th:{g:0,p:0,it:[]},mk:0,tk:0,done:0};rT()}
 const wlOf=()=>{TR.my.wl={};TR.my.it.forEach(id=>{if(id[0]=='w')TR.my.wl[id]=wlv(+id.slice(1))})};
-const sendOf=()=>{wlOf();TR.mk=0;TR.tk=0;tx(TR.n,{k:'to',o:TR.my});rT()};
-function rT(){if(!TR)return hide('sxT');const L=(o,mine)=>'<div class="it"><span>🪙 Ouro</span><span>'+(mine?'<input id="sxG" type="number" min="0" max="'+G.gold+'" value="'+o.g+'" style="width:80px">':o.g)+'</span></div><div class="it"><span>🧪 Poções</span><span>'+(mine?'<input id="sxQ" type="number" min="0" max="'+G.pot+'" value="'+o.p+'" style="width:60px">':o.p)+'</span></div>'+o.it.map((id,i)=>'<div class="it"><span>⚔ '+esc(nm(id,mine?null:(o.wl||{})))+'</span>'+(mine?'<button data-rm="'+i+'">✖</button>':'')+'</div>').join('');
- const av=ITEMS().filter(([id])=>id!='pot'&&!TR.my.it.includes(id));
- const d=el('sxT','sx','<h3>⇄ TROCA COM '+esc(TR.n).toUpperCase()+'</h3><div class="cols"><div class="col'+(TR.mk?' ok':'')+'"><b style="font-size:12px">VOCÊ OFERECE</b>'+L(TR.my,1)+(av.length?'<select id="sxI"><option value="">+ adicionar item…</option>'+av.map(([id,l])=>'<option value="'+id+'">'+esc(l)+'</option>').join('')+'</select>':'')+'</div><div class="col'+(TR.tk?' ok':'')+'"><b style="font-size:12px">'+esc(TR.n).toUpperCase()+' OFERECE</b>'+L(TR.th,0)+'</div></div><p style="font-size:11px;color:#bbb;margin:8px 0 0">'+(TR.mk&&TR.tk?'Finalizando…':TR.mk?'Aguardando '+esc(TR.n)+' confirmar…':TR.tk?esc(TR.n)+' confirmou. Confirme para trocar!':'Monte a oferta. Itens equipados não aparecem. Mudar a oferta cancela as confirmações.')+'</p><div class="r"><button data-c="1">Cancelar</button><button class="p" data-ok="1"'+(TR.mk?' disabled':'')+'>✔ Confirmar</button></div>');
- const gI=$('sxG'),qI=$('sxQ'),sI=$('sxI');
- gI.onchange=()=>{TR.my.g=Math.max(0,Math.min(G.gold,gI.value|0));sendOf()};qI.onchange=()=>{TR.my.p=Math.max(0,Math.min(G.pot,qI.value|0));sendOf()};if(sI)sI.onchange=()=>{if(sI.value){TR.my.it.push(sI.value);sendOf()}};
- d.onclick=e=>{const t=e.target.dataset||{};if(t.rm!=null){TR.my.it.splice(+t.rm,1);sendOf()}else if(t.c){tx(TR.n,{k:'tc'});TR=null;rT();note('Troca cancelada.')}else if(t.ok){if(!canGive(TR.my))return note('Você não tem mais esses itens.');TR.mk=1;wlOf();tx(TR.n,{k:'tk',o:TR.my});rT();fin()}}}
 const canGive=o=>G.gold>=o.g&&G.pot>=o.p&&o.it.every(id=>id[0]=='w'?G.ow[+id.slice(1)]&&G.wp!=+id.slice(1):G.os[+id.slice(1)]&&G.sh!=+id.slice(1));
-function fin(){if(!TR||!TR.mk||!TR.tk||TR.done)return;const a=TR.my,b=TR.th;if(!canGive(a)){tx(TR.n,{k:'tc'});TR=null;rT();return note('Troca falhou: itens indisponíveis.')}
- TR.done=1;G.gold-=a.g;G.pot-=a.p;a.it.forEach(id=>{if(id[0]=='w'){G.ow[+id.slice(1)]=0;WLM()[+id.slice(1)]=0}else G.os[+id.slice(1)]=0});
- G.gold+=b.g;if(b.p)gv('pot',b.p);b.it.forEach(id=>{if(id[0]=='w'){G.ow[+id.slice(1)]=1;WLM()[+id.slice(1)]=Math.max(WLM()[+id.slice(1)]|0,(b.wl&&b.wl[id])|0)}else G.os[+id.slice(1)]=1;try{hbAdd(id)}catch(e){}});
- try{save()}catch(e){}const n=TR.n;TR=null;rT();bp&&bp(880,.2,'sine');note('Troca com '+esc(n)+' concluída!'+(b.it.length?' Recebeu: '+b.it.map(id=>nm(id,b.wl||{})).map(esc).join(', '):''))}
+const tsend=o=>{o.t='trd';window.aurSnd&&aurSnd(o)};
+const QU=[];window.aurTrd=m=>{QU.push(m);pump()};
+const pump=()=>{if(mode!='play'||!me)return;while(QU.length){try{trh(QU.shift())}catch(e){console.error(e)}}};
+setInterval(()=>{pump();if(mode=='play'&&me&&G.esc&&Object.keys(G.esc).length&&window.aurIsOnline&&aurIsOnline())tsend({a:'tq',ids:Object.keys(G.esc)})},4000);
+const sendOf=()=>{wlOf();TR.mk=0;TR.tk=0;tsend({a:'off',o:TR.my});rT()};
+const giveBack=(id)=>{const e=G.esc&&G.esc[id];if(!e)return 0;G.gold+=e.g|0;if(e.p)gv('pot',e.p);(e.it||[]).forEach(x=>{const k=+x.slice(1);if(x[0]=='w'){G.ow[k]=1;WLM()[k]=Math.max(WLM()[k]|0,(e.wl&&e.wl[x])|0)}else G.os[k]=1});delete G.esc[id];try{save()}catch(x){}return 1};
+function trh(m){const k=m.t;
+ if(k=='trq'){note('⇄ <b>'+esc(m.n)+'</b> quer trocar com você.',[['Recusar',()=>tsend({a:'dec'})],['Trocar',()=>tsend({a:'acc'}),1]])}
+ else if(k=='trs'){const v=validOf(m.my)||{g:0,p:0,it:[],wl:{}},t=validOf(m.th)||{g:0,p:0,it:[],wl:{}};if(TR&&TR.n==m.w&&!TR.tk&&m.tk){try{bp&&bp(700,.14,'sine')}catch(e){}}
+  const fresh=!TR;TR={n:m.w,my:v,th:t,mk:m.mk|0,tk:m.tk|0,r:m.r|0,ph:m.ph|0};rT()}
+ else if(k=='trx'){TR=null;rT();if(m.m)note(esc(m.m))}
+ else if(k=='trp'){const id=String(m.id),g=validOf(m.give);if(!g)return tsend({a:'rdy',id,ok:0});G.esc=G.esc||{};
+  if(G.esc[id])return tsend({a:'rdy',id,ok:1});if(!canGive(g))return tsend({a:'rdy',id,ok:0});
+  G.gold-=g.g;G.pot-=g.p;g.it.forEach(x=>{const k2=+x.slice(1);if(x[0]=='w'){G.ow[k2]=0;WLM()[k2]=0}else G.os[k2]=0});G.esc[id]=g;try{save()}catch(e){}tsend({a:'rdy',id,ok:1});if(TR){TR.ph=1;rT()}}
+ else if(k=='trc'){const id=String(m.id),b=validOf(m.get);G.tx=G.tx||[];let got=0;
+  if(!G.tx.includes(id)&&G.esc&&G.esc[id]&&b){delete G.esc[id];G.tx=[...G.tx,id].slice(-40);G.gold+=b.g;if(b.p)gv('pot',b.p);b.it.forEach(x=>{const k2=+x.slice(1);if(x[0]=='w'){G.ow[k2]=1;WLM()[k2]=Math.max(WLM()[k2]|0,(b.wl&&b.wl[x])|0)}else G.os[k2]=1;try{hbAdd(x)}catch(e){}});got=1}
+  else if(G.esc&&G.esc[id])delete G.esc[id];
+  try{save()}catch(e){}tsend({a:'ack',id});const n=TR?TR.n:'';TR=null;rT();if(got){bp&&bp(880,.2,'sine');note('✔ Troca concluída!'+(b.it.length?' Recebeu: '+b.it.map(x=>nm(x,b.wl||{})).map(esc).join(', '):'')+(b.g?' +'+b.g+' ouro':'')+(b.p?' +'+b.p+' poções':''))}}
+ else if(k=='tra'){const id=String(m.id),back=giveBack(id);tsend({a:'ack',id});TR=null;rT();if(m.m||back)note(esc(m.m||'Troca cancelada.')+(back?' Seus itens foram devolvidos.':''))}}
+function rT(){if(!TR)return hide('sxT');const lock=TR.ph==1;
+ const L=(o,mine)=>'<div class="it"><span>🪙 Ouro</span><span>'+(mine&&!lock?'<input id="sxG" type="number" min="0" max="'+G.gold+'" value="'+o.g+'" style="width:80px">':o.g)+'</span></div><div class="it"><span>🧪 Poções</span><span>'+(mine&&!lock?'<input id="sxQ" type="number" min="0" max="'+G.pot+'" value="'+o.p+'" style="width:60px">':o.p)+'</span></div>'+o.it.map((id,i)=>'<div class="it"><span>⚔ '+esc(nm(id,mine?null:(o.wl||{})))+'</span>'+(mine&&!lock?'<button data-rm="'+i+'">✖</button>':'')+'</div>').join('');
+ const av=ITEMS().filter(([id])=>id!='pot'&&!TR.my.it.includes(id)),bd=(ok,me2)=>'<div class="bd '+(ok?'y':'n')+'">'+(ok?'✔ CONFIRMADO':(me2?'Você ainda não confirmou':'⏳ Pensando…'))+'</div>';
+ const d=el('sxT','sx','<h3>⇄ TROCA COM '+esc(TR.n).toUpperCase()+'</h3><div class="cols"><div class="col'+(TR.mk?' ok':'')+'"><b style="font-size:12px">VOCÊ OFERECE</b>'+bd(TR.mk,1)+L(TR.my,1)+(av.length&&!lock?'<select id="sxI"><option value="">+ adicionar item…</option>'+av.map(([id,l])=>'<option value="'+id+'">'+esc(l)+'</option>').join('')+'</select>':'')+'</div><div class="col'+(TR.tk?' ok':'')+'"><b style="font-size:12px">'+esc(TR.n).toUpperCase()+' OFERECE</b>'+bd(TR.tk,0)+L(TR.th,0)+'</div></div><p style="font-size:11px;color:#bbb;margin:8px 0 0">'+(lock?'🔒 Finalizando com segurança… não feche o jogo.':TR.mk&&TR.tk?'Finalizando…':TR.mk?'Aguardando '+esc(TR.n)+' confirmar…':TR.tk?'✔ '+esc(TR.n)+' confirmou! Confira a oferta e confirme para trocar.':'Monte a oferta. Itens equipados não aparecem. Mudar a oferta cancela as confirmações.')+'</p><div class="r"><button data-c="1"'+(lock?' disabled':'')+'>Cancelar</button><button class="p" data-ok="1"'+(TR.mk||lock?' disabled':'')+'>✔ Confirmar</button></div>');
+ const gI=$('sxG'),qI=$('sxQ'),sI=$('sxI');
+ if(gI)gI.onchange=()=>{TR.my.g=Math.max(0,Math.min(G.gold,gI.value|0));sendOf()};if(qI)qI.onchange=()=>{TR.my.p=Math.max(0,Math.min(G.pot,qI.value|0));sendOf()};if(sI)sI.onchange=()=>{if(sI.value&&TR.my.it.length<8){TR.my.it.push(sI.value);sendOf()}};
+ d.onclick=e=>{const t=e.target.dataset||{};if(!TR||TR.ph==1)return;if(t.rm!=null){TR.my.it.splice(+t.rm,1);sendOf()}else if(t.c){tsend({a:'cancel'});TR=null;rT();note('Troca cancelada.')}else if(t.ok){if(!canGive(TR.my))return note('Você não tem mais esses itens.');TR.mk=1;tsend({a:'ok',r:TR.r});rT()}}}
 /* ---- mensagens recebidas ---- */
 function onSoc(from,o){if(!o||o.to!=me||from==me)return;const k=o.k,ask=inv[from]||{};
  if(k=='fr'){if(FR.includes(from))return tx(from,{k:'fa'});if(!FQ.includes(from))FQ.push(from);rS();note('❤ <b>'+esc(from)+'</b> quer ser seu amigo.',[['Recusar',()=>{FQ=FQ.filter(x=>x!=from);tx(from,{k:'fd'});rS()}],['Aceitar',()=>acceptFr(from),1]])}
@@ -3012,11 +3028,8 @@ function onSoc(from,o){if(!o||o.to!=me||from==me)return;const k=o.k,ask=inv[from
  else if(k=='pu'&&Array.isArray(o.l)&&o.l.includes(me)&&o.l.includes(from)){setPT(o.l.filter(x=>typeof x=='string').slice(0,5))}
  else if(k=='pl'){if(PT.includes(from)){setPT(PT.filter(x=>x!=from));note(esc(from)+' saiu da equipe.')}}
  else if(k=='xp'&&PT.includes(from)){const v=Math.max(0,Math.min(5000,o.v|0));if(v){gain._r=1;try{gain(v)}finally{gain._r=0}}}
- else if(k=='tr'){if(TR)return tx(from,{k:'tb'});note('⇄ <b>'+esc(from)+'</b> quer trocar com você.',[['Recusar',()=>tx(from,{k:'td'})],['Trocar',()=>{if(TR)return;startTrade(from);tx(from,{k:'ta'})},1]])}
- else if(k=='ta'&&ask.tr){ask.tr=0;if(!TR)startTrade(from)}
- else if(k=='td'&&ask.tr){ask.tr=0;note(esc(from)+' recusou a troca.')}
- else if(k=='tb'&&ask.tr){ask.tr=0;note(esc(from)+' já está em outra troca.')}
- else if(TR&&TR.n==from){if(k=='to'){const v=validOf(o.o);if(v){TR.th=v;TR.mk=0;TR.tk=0;rT()}}else if(k=='tk'){const v=validOf(o.o);if(v&&JSON.stringify(v)==JSON.stringify(TR.th)){TR.tk=1;rT();fin()}}else if(k=='tc'){TR=null;rT();note(esc(from)+' cancelou a troca.')}}}
+
+}
 /* ---- ligar ao chat (mensagens ocultas) ---- */
 const ch0=window.aurChat;window.aurChat=m=>{if(m.t=='chath'){m=Object.assign({},m,{l:(m.l||[]).filter(x=>!String(x.m||'').startsWith(PF))});return ch0&&ch0(m)}
  const s=String(m.m||'');if(s.startsWith(PF)){let o;try{o=JSON.parse(s.slice(PF.length))}catch(e){return}onSoc(m.n,o);return}return ch0&&ch0(m)};
@@ -4377,6 +4390,348 @@ CER={t:0};shake=Math.max(shake,6);bp(500,.4,'sine');
 dlg([['Altar da Aurora','As seis lâminas respondem ao chamado e se erguem dos pedestais...'],['Narrador','As armas dos seis chefes se fundem em um único clarão. Nasce a AURORA!']],()=>{G.ow[a]=1;G.wp=a;typeof hbAdd=='function'&&hbAdd('w'+a);if(G.hb&&!G.hb.includes('w'+a))G.hb[0]='w'+a,G.hs=0;spark(pl.x+8,pl.y+8,'#ffd84a',50);shake=18;bp(900,.4,'sine');say('Aurora forjada!');save()});return true};
 try{NOTAS.unshift(['05/12/2026 (Altar da Aurora)',['O Altar antigo do Templo Antigo ganhou um visual digno da Aurora: plataforma em degraus com runas, 6 pedestais (um para cada espada) e uma espada de luz no centro.','Cada espada que você junta acende o pedestal da sua cor. Com as 6, interaja com o altar para ver a cerimônia e forjar a Aurora.','Antes de ter todas, o altar mostra quais espadas faltam.']])}catch(e){}
 })()}catch(e){console.error('Altar Aurora:',e)}
+/* ===== MAR parte 1: canal do porto até o oceano, ilhas do tesouro e peças do barco ===== */
+try{(function(){
+const a=AR.find(x=>x.ow),cp=a&&a.nps.find(n=>n.n=='Capitão Mares');if(!a||!cp)return;
+let W_=a.w,H_=a.h;const PX=Math.round(cp.x/T)+3,PY=Math.round(cp.y/T)+3;
+const inb=(x,y)=>x>=0&&y>=0&&x<W_&&y<H_,ix=(x,y)=>y*W_+x;
+const wat=(x,y)=>inb(x,y)&&a.m[y][x]==2&&a.b[y][x]!=6;
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const flood=(sx,sy,ok)=>{const v=new Uint8Array(W_*H_);if(!inb(sx,sy)||!ok(sx,sy))return v;const q=[ix(sx,sy)];v[q[0]]=1;for(let i=0;i<q.length;i++){const p=q[i],x=p%W_,y=(p/W_)|0;for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=ix(nx,ny);if(!v[k]&&ok(nx,ny)){v[k]=1;q.push(k)}}}return v};
+const near=(L,x,y,d)=>(L||[]).some(p=>Math.abs(p[0]-x)<=d&&Math.abs(p[1]-y)<=d);
+const NPT=a.nps.map(n=>[n.x/T|0,n.y/T|0]);
+const M=window.AUR_MAR={a,PX,PY,wat,flood,near,NPT,ok:0,parts:[],isl:[]};M.rs=(w,h)=>{W_=w;H_=h};
+
+/* ponto de atracação: logo abaixo do cais central */
+let DX=PX,DY=PY+10;
+if(!wat(DX,DY)){let f=0;for(let r=1;r<8&&!f;r++)for(let dy=-r;dy<=r&&!f;dy++)for(let dx=-r;dx<=r&&!f;dx++)if(wat(PX+dx,PY+10+dy)){DX=PX+dx;DY=PY+10+dy;f=1}}
+M.DX=DX;M.DY=DY;
+
+/* 1) canal: liga a baía do porto ao oceano aberto */
+const carved=[];
+{
+const O=flood(1,1,wat);
+if(!O[ix(DX,DY)]){
+ const bay=flood(DX,DY,wat);
+ const bad=(x,y)=>x<6||y<6||x>=W_-6||y>=H_-6||a.m[y][x]==4||(a.f[y][x]>0&&!wat(x,y))||near(a.cf,x,y,6)||near(a.dgp,x,y,7)||near(a.ch,x,y,2)||near(NPT,x,y,3)||near(a.ptl,x,y,3)||(Math.abs(x-HX)<32&&Math.abs(y-HY)<18);
+ const bad3=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X_=x+dx,Y_=y+dy;if(!inb(X_,Y_)||(!wat(X_,Y_)&&bad(X_,Y_)))return 1}return 0};
+ const dist=new Float64Array(W_*H_).fill(1e9),prev=new Int32Array(W_*H_).fill(-1),heap=[];
+ const hpush=(d,k)=>{heap.push([d,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+ const hpop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let i=0;for(;;){let c=2*i+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[i][0]<=heap[c][0])break;[heap[i],heap[c]]=[heap[c],heap[i]];i=c}}return t};
+ for(let k=0;k<bay.length;k++)if(bay[k]){dist[k]=0;hpush(0,k)}
+ let end=-1;
+ while(heap.length){const[d,k]=hpop();if(d>dist[k])continue;if(O[k]){end=k;break}const x=k%W_,y=(k/W_)|0;
+  for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const n=ix(nx,ny);let c;if(wat(nx,ny))c=.3;else{if(bad3(nx,ny))continue;c=1+(a.m[ny][nx]==1?1.5:0)+(a.b[ny][nx]==8?0:.4)}
+   if(d+c<dist[n]){dist[n]=d+c;prev[n]=k;hpush(d+c,n)}}}
+ if(end>=0){const path=[];for(let k=end;k>=0&&!bay[k];k=prev[k])path.push(k);
+  path.forEach(k=>{const x=k%W_,y=(k/W_)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X_=x+dx,Y_=y+dy;if(!inb(X_,Y_)||a.m[Y_][X_]==4)continue;a.m[Y_][X_]=2;a.b[Y_][X_]=7;a.f[Y_][X_]=0;carved.push([X_,Y_])}});
+  path.forEach(k=>{const x=k%W_,y=(k/W_)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X_=x+dx,Y_=y+dy;if(!inb(X_,Y_)||a.m[Y_][X_]==2||a.m[Y_][X_]==4||a.f[Y_][X_]>0)continue;if(a.m[Y_][X_]==1)a.m[Y_][X_]=0;if(a.b[Y_][X_]<8)a.b[Y_][X_]=8}})}
+}}
+const NAV=flood(DX,DY,wat);M.NAV=NAV;M.ok=NAV[ix(1,1)]?1:0;
+
+/* 2) ilhas do tesouro em mar aberto */
+if(M.ok){
+ const open=(x,y,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X_=x+dx,Y_=y+dy;if(!inb(X_,Y_)||!NAV[ix(X_,Y_)]||a.b[Y_][X_]!=7)return 0}return 1};
+ const cand=[];for(let y=12;y<H_-12;y+=2)for(let x=12;x<W_-12;x+=2)if(Math.hypot(x-PX,y-PY)>34&&open(x,y,6))cand.push([x,y,hh(x,y,903)]);
+ cand.sort((p,q)=>p[2]-q[2]);
+ for(const c of cand){if(M.isl.length>=4)break;if(M.isl.every(i=>Math.hypot(i.x-c[0],i.y-c[1])>42))M.isl.push({x:c[0],y:c[1]})}
+ M.isl.forEach((s,k)=>{
+  for(let dy=-3;dy<=3;dy++)for(let dx=-4;dx<=4;dx++){const e=(dx/4.1)**2+(dy/3.1)**2+(hh(s.x+dx,s.y+dy,907)-.5)*.35;if(e<1){a.b[s.y+dy][s.x+dx]=8;a.m[s.y+dy][s.x+dx]=0;a.f[s.y+dy][s.x+dx]=0}}
+  a.ch.push([s.x,s.y,'c']);a.ch.push([s.x+2,s.y+1,'c']);
+  s.palms=[[-3,-1],[3,-1],[-1,-2],[1,2]].map(([dx,dy])=>[s.x+dx,s.y+dy])})
+}
+
+/* 3) peças do barco espalhadas pelas praias (alcançáveis a pé a partir do porto) */
+{
+ const LND=flood(PX,PY-2,(x,y)=>a.m[y][x]==0);
+ const free=(x,y)=>{let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&!a.m[y+dy][x+dx]&&!wat(x+dx,y+dy))n++;return n>=6};
+ const ok=(x,y,beach)=>LND[ix(x,y)]&&a.f[y][x]==0&&(!beach||a.b[y][x]==8)&&free(x,y)&&!near(a.cf,x,y,5)&&!near(a.dgp,x,y,6)&&!near(a.ch,x,y,3)&&!near(NPT,x,y,4)&&!near(a.ptl,x,y,3);
+ const pick=(beach,dmin,dmax,sep)=>{const L=[];for(let y=6;y<H_-6;y++)for(let x=6;x<W_-6;x++){const d=Math.hypot(x-PX,y-PY);if(d>=dmin&&d<=dmax&&ok(x,y,beach))L.push([x,y,d+hh(x,y,911)*14])}L.sort((p,q)=>p[2]-q[2]);const r=[];for(const c of L){if(r.length>=3)break;if(r.every(p=>Math.hypot(p.x-c[0],p.y-c[1])>sep))r.push({x:c[0],y:c[1]})}return r};
+ let P=pick(1,28,130,24);if(P.length<3)P=pick(1,20,160,14);if(P.length<3)P=pick(0,15,60,10);
+ const NM=['Casco','Vela','Leme'];M.parts=P.map((p,i)=>({id:i,n:NM[i],x:p.x,y:p.y}));
+}
+
+/* 4) minimapa */
+{const q=a.mini.getContext('2d');q.fillStyle='#3a7fc8';carved.forEach(([x,y])=>q.fillRect(x,y,1,1));
+ q.fillStyle='#e6d197';M.isl.forEach(s=>q.fillRect(s.x-3,s.y-2,7,5));q.fillStyle='#ffd84a';M.isl.forEach(s=>q.fillRect(s.x-1,s.y-1,3,3));a._mp=null}
+})()}catch(e){console.error('MAR1',e)}
+
+/* ===== MAR parte 2: missão do Capitão Mares, barco Estrela do Mar e navegação ===== */
+try{(function(){
+const M=window.AUR_MAR;if(!M||!M.a)return;
+const a=M.a,wat=M.wat,PX=M.PX,PY=M.PY,V=()=>G.v||(G.v={});
+let SAIL=0,PLM=0,NOEN=0;
+M.sail=()=>SAIL;
+const DKX=()=>M.DX*T,DKY=()=>M.DY*T;
+
+/* missão */
+const Q={t:'A Estrela do Mar',g:'Capitão Mares',k:'wreck',n:3,r:[160,120,3],req:()=>true,
+a:['Sou o Capitão Mares. Minha escuna, a Estrela do Mar, foi despedaçada quando a Névoa caiu sobre o oceano.','As correntes espalharam três peças pelas praias: o casco, a vela e o leme. Elas brilham na areia.','Traga as três e eu conserto o barco. Em troca, ele é seu. Alguém precisa atravessar esse mar.'],
+p:['Ainda faltam peças. Siga a seta amarela e procure os destroços brilhando nas praias.','Cuidado com os bichos da areia, Aren.'],
+d:['Casco, vela e leme... as três! Deixe comigo.','Pronto! A Estrela do Mar navega de novo. Está atracada no fim do cais.','Fique perto dela e use FALAR (tecla E) para embarcar. No mar, FALAR perto da margem desembarca.']};
+QS.push(Q);
+const qi=()=>QS.indexOf(Q),qs=()=>(G.qs&&G.qs[qi()])|0;
+M.qs=qs;
+
+const giveBoat=()=>{const v=V();v.boat=1;v.bx=DKX();v.by=DKY();ft(pl.x,pl.y-14,'BARCO NOVO!','#7ad0ff',1);spark(pl.x+8,pl.y+8,'#7ad0ff',24);bp(880,.25);save()};
+const talk0=talk;
+talk=function(n){
+ if(n&&n.n=='Capitão Mares'&&G.qs){
+  const s=qs();
+  if(s<3){const c=Object.assign({},n);delete c.tx;talk0(c);const f=D&&D.cb;
+   if(D)D.cb=()=>{if(f)f();if(s==0&&qs()==1)V().bp=0;if(s==2&&qs()==3)giveBoat()};return}
+  const v=V(),L=[['Capitão Mares','A Estrela do Mar é toda sua, Aren. Navegue com cuidado.'],['Capitão Mares','Dizem que há ilhas com tesouros no mar aberto, bem longe da costa.']];
+  let cb=0;if(!SAIL&&Math.hypot(v.bx-DKX(),v.by-DKY())>T*3){L.push(['Capitão Mares','Vi seu barco à deriva. Mandei trazê-lo de volta ao cais.']);cb=()=>{v.bx=DKX();v.by=DKY();save()}}
+  return dlg(L,cb)}
+ return talk0(n)};
+
+/* colisão: no barco só a água é livre; inimigos continuam presos à terra */
+const sol0=sol;
+sol=function(px,py){
+ if(SAIL&&A()===a){const tx=px/T|0,ty=py/T|0;if(px<0||py<0||tx>=a.w||ty>=a.h)return 1;if(PLM)return wat(tx,ty)?0:1;if(NOEN)return sol0(px,py);return wat(tx,ty)?0:sol0(px,py)}
+ return sol0(px,py)};
+const mv0=mv;
+mv=function(e,dx,dy){if(e===pl){if(SAIL){dx*=1.2;dy*=1.2}PLM=SAIL;try{mv0(e,dx,dy)}finally{PLM=0}}else{NOEN=1;try{mv0(e,dx,dy)}finally{NOEN=0}}};
+
+/* embarcar / desembarcar */
+const board=()=>{const v=V();pl.x=v.bx;pl.y=v.by;pl.mo=0;SAIL=1;bp(500,.1,'sine');if(!v.sh){v.sh=1;say('No barco! Só a água é livre. Chegue à margem e use FALAR para desembarcar.')}else say('A bordo!')};
+const leave=()=>{const cx=pl.x+8,cy=pl.y+8;let best=null,bd=1e9;
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const tx=(cx/T|0)+dx,ty=(cy/T|0)+dy;if(tx<1||ty<1||tx>=a.w-1||ty>=a.h-1||wat(tx,ty)||a.m[ty][tx]!=0)continue;const d=Math.hypot(tx*T+8-cx,ty*T+8-cy);if(d<bd){bd=d;best=[tx,ty]}}
+ if(!best||bd>T*3.2)return 0;
+ const v=V();v.bx=pl.x;v.by=pl.y;pl.x=best[0]*T;pl.y=best[1]*T;SAIL=0;bp(350,.1,'sine');say('Desembarcou');save();return 1};
+const rescue=()=>{let best=null,bd=1e9;const cx=(pl.x+8)/T|0,cy=(pl.y+8)/T|0;
+ for(let dy=-14;dy<=14;dy++)for(let dx=-14;dx<=14;dx++){const tx=cx+dx,ty=cy+dy;if(tx<1||ty<1||tx>=a.w-1||ty>=a.h-1||wat(tx,ty)||a.m[ty][tx]!=0)continue;const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=[tx,ty]}}
+ if(best){pl.x=best[0]*T;pl.y=best[1]*T}else{pl.x=HX*T;pl.y=(HY+4)*T}};
+M.rescue=rescue;
+
+/* coleta das peças */
+const take=p=>{const v=V();v.bp=(v.bp|0)|(1<<p.id);ft(pl.x,pl.y-12,p.n+' recolhido!','#ffd84a',1);spark(pl.x+8,pl.y+8,'#ffd84a',18);bp(760,.15,'sine');qprog('wreck')};
+M.visible=()=>qs()==1?M.parts.filter(p=>!((V().bp|0)>>p.id&1)):[];
+
+const it0=interact;
+interact=function(){
+ if(A()===a&&mode=='play'&&G.qs){
+  if(SAIL){if(!leave())say('Chegue perto da margem para desembarcar');return}
+  if(!a.nps.some(n=>Math.hypot(n.x-pl.x,n.y-pl.y)<24)){
+   const p=M.visible().find(p=>Math.hypot(p.x*T-pl.x,p.y*T-pl.y)<28);if(p)return take(p);
+   const v=V(),chest=a.ch.some((c,k)=>!G.ch[cur+'_'+k]&&Math.hypot(c[0]*T-pl.x,c[1]*T-pl.y)<24);
+   if(v.boat&&!chest&&Math.hypot(v.bx-pl.x,v.by-pl.y)<40)return board();
+   if(!v.boat&&qs()<3&&Math.hypot(DKX()-pl.x,DKY()-pl.y)<40)return say('É o que sobrou da Estrela do Mar. Fale com o Capitão Mares.')}}
+ it0()};
+
+/* quadro a quadro */
+const up0=update;
+update=function(){
+ if(G&&G.qs&&pl&&mode=='play'){
+  while(G.qs.length<QS.length)G.qs.push(0);while(G.qc.length<QS.length)G.qc.push(0);
+  if(A()!==a)SAIL=0;else{const cx=(pl.x+8)/T|0,cy=(pl.y+8)/T|0;
+   if(SAIL&&!wat(cx,cy))SAIL=0;
+   else if(!SAIL&&wat(cx,cy)){if(V().boat){V().bx=pl.x;V().by=pl.y;SAIL=1}else rescue()}}}
+ up0();
+ if(SAIL&&pl&&G){pl.mo=0;const v=V();v.bx=pl.x;v.by=pl.y;
+  if(pl.wk>0&&tm%3==0){const d=pl.fx<0?-1:1;pt.push({x:pl.x+8-d*16+rnd()*4,y:pl.y+19+rnd()*3,vx:-d*.3,vy:(rnd()-.5)*.2,l:26,c:'#e8f6ff'})}
+  if(tm%30==0)M.isl.forEach((s,k)=>{if(Math.hypot(s.x*T-pl.x,s.y*T-pl.y)<T*9){const v=V();if(!v['di'+k]){v['di'+k]=1;say('Local descoberto: Ilha do Tesouro');gain(G.lv*15+30);save()}}})}};
+
+/* carregar save / novo jogo */
+const ld0=load;load=function(){ld0();SAIL=0;try{if(G&&pl&&A()===a){const cx=(pl.x+8)/T|0,cy=(pl.y+8)/T|0;if(wat(cx,cy)){if(V().boat){SAIL=1;pl.mo=0}else rescue()}}}catch(e){}};
+const st0=start;start=function(){st0();SAIL=0};
+
+NOTAS.unshift(['05/12/2026 (Mar)',['Mar: o Capitão Mares, no Porto Aurora, tem uma missão nova: A Estrela do Mar.','Recolha casco, vela e leme nas praias (siga a seta amarela) e ganhe o barco.','O barco navega só na água. Perto dele, FALAR embarca; perto da margem, FALAR desembarca.','Um canal liga o porto ao oceano e há 4 ilhas do tesouro em mar aberto, cada uma com 2 baús.']]);
+})()}catch(e){console.error('MAR2',e)}
+
+/* ===== MAR parte 3: visual do barco, peças, ilhas e seta guia ===== */
+try{(function(){
+const M=window.AUR_MAR;if(!M||!M.a)return;
+const a=M.a,V=()=>G.v||(G.v={}),R=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const spr={};
+const hull=(dmg,flip)=>{const key=dmg+'_'+flip;if(spr[key])return spr[key];
+ const c=document.createElement('canvas');c.width=46;c.height=30;const q=c.getContext('2d');
+ const r=(k,x,y,w,h)=>{q.fillStyle=k;q.fillRect(x,y,w,h)};
+ if(flip){q.translate(46,0);q.scale(-1,1)}
+ r('rgba(8,36,70,.35)',6,22,34,4);
+ if(!dmg){r('#5a3a1e',11,1,2,11);r('#e0b25a',11,0,2,1);r('#f4efe0',13,2,13,9);r('#e53935',13,2,13,2);r('#d9d2bd',13,10,13,1);r('#cfc8b0',19,4,1,6);r('#ffd84a',6,1,5,3);r('#ffb300',6,3,5,1)}
+ else{r('#5a3a1e',11,7,2,5);r('#3a2210',11,6,1,1);r('#f4efe0',16,10,6,2)}
+ r('#e0b25a',5,12,37,1);r('#c0392b',3,13,40,1);r('#7a4a22',3,14,40,1);r('#8a5a2b',4,15,38,1);r('#6a3d1a',5,16,36,1);r('#7a4a22',7,17,32,1);r('#5a3414',10,18,26,1);r('#4a2a10',14,19,18,1);
+ r('#9a6430',43,11,2,3);r('#e0b25a',44,9,2,3);r('#7a4a22',2,11,3,3);
+ [12,21,30].forEach(x=>{r('#1c120a',x,15,3,2);r('#6ab4e8',x+1,15,1,1)});
+ r('rgba(0,0,0,.18)',5,16,36,1);
+ if(dmg){r('#14466e',26,15,6,3);r('#3a2210',31,13,3,1);q.globalCompositeOperation='source-atop';r('rgba(30,15,0,.28)',0,0,46,30)}
+ return spr[key]=c};
+const bob=()=>Math.round(Math.sin(tm/16));
+const drawBoatAt=(x0,y0,fl,dmg)=>{X.drawImage(hull(dmg?1:0,fl?1:0),x0,y0+bob());
+ R('rgba(255,255,255,.55)',x0+6+((tm>>2)%6),y0+21+bob(),8,1);R('rgba(255,255,255,.45)',x0+28-((tm>>2)%6),y0+22+bob(),7,1)};
+const nr=(x,y,w,h)=>Math.abs(pl.x-x)<w&&Math.abs(pl.y-y)<h;
+
+const partSpr=(p,x,y)=>{const g=.5+.5*Math.sin(tm/10);
+ X.globalCompositeOperation='lighter';X.globalAlpha=.35+.25*g;X.drawImage(GL,x-18,y-22,48,48);X.globalAlpha=1;X.globalCompositeOperation='source-over';
+ if(p.id==0){R('#5a3414',x+1,y+9,14,5);R('#7a4a22',x+1,y+8,14,4);R('#9a6a34',x+3,y+8,10,1);R('#d8d8e0',x+4,y+10,1,1);R('#d8d8e0',x+11,y+10,1,1)}
+ else if(p.id==1){R('#f4efe0',x+2,y+3,12,10);R('#e53935',x+2,y+3,12,2);R('#cfc8b0',x+8,y+5,1,7);R('#d9d2bd',x+2,y+12,12,1);R('#5a3a1e',x+1,y+1,1,13)}
+ else{R('#8a5a2b',x+7,y+1,2,14);R('#8a5a2b',x+1,y+7,14,2);R('#e0b25a',x+6,y+6,4,4);R('#5a3414',x+3,y+3,2,2);R('#5a3414',x+11,y+3,2,2);R('#5a3414',x+3,y+11,2,2);R('#5a3414',x+11,y+11,2,2)}
+ R('rgba(255,255,255,'+(.4+.5*g)+')',x+(p.id*5+tm>>3)%12+2,y+2+(tm>>2)%8,1,1)};
+const palm=(x,y)=>{R('#8a5a2b',x+7,y+3,2,11);R('#6b4420',x+8,y+5,1,8);R('#2f9a4a',x+1,y+1,14,3);R('#3fbf5f',x+3,y-2,10,3);R('#2f9a4a',x+5,y-4,6,2);R('#7a4a22',x+6,y+4,2,2)};
+
+const dv=drawVila;
+drawVila=function(){dv();
+ if(!G||!pl)return;
+ const v=V(),sail=M.sail();
+ /* barco atracado (quebrado antes da missão) */
+ if(!sail&&nr(M.DX*T,M.DY*T,400,260)){const bx=v.boat?v.bx:M.DX*T,by=v.boat?v.by:M.DY*T;
+  drawBoatAt(bx-15,by,0,!v.boat);
+  if(Math.hypot(bx-pl.x,by-pl.y)<46&&mode=='play'){pill(v.boat?'Estrela do Mar':'Barco quebrado',bx+8,by-4,'#ffe9a0');if(v.boat)pill(KL(),bx+8,by+7)}}
+ /* barco em uso: embaixo do jogador */
+ if(sail)drawBoatAt(pl.x-15,pl.y,pl.fx<0,0);
+ /* ilhas */
+ M.isl.forEach(s=>{if(nr(s.x*T,s.y*T,330,220))s.palms.forEach(([x,y])=>palm(x*T,y*T))});
+ /* peças da missão */
+ M.visible().forEach(p=>{const x=p.x*T,y=p.y*T;if(!nr(x,y,330,220))return;partSpr(p,x,y);
+  const d=Math.hypot(x-pl.x,y-pl.y);if(d<90){pill(p.n+' do barco',x+8,y-6,'#ffe9a0');if(d<30&&mode=='play')pill(KL(),x+8,y+5)}})};
+
+const df=drawFX;
+drawFX=function(){df();
+ if(!G||!pl||A()!==a)return;
+ /* proa na frente do jogador */
+ if(M.sail()){const s=hull(0,pl.fx<0?1:0);X.drawImage(s,0,12,46,12,pl.x-15,pl.y+12+bob(),46,12)}
+ /* seta amarela até a próxima peça */
+ if(mode=='play'){const L=M.visible();if(L.length){let b=null,bd=1e9;L.forEach(p=>{const d=Math.hypot(p.x*T-pl.x,p.y*T-pl.y);if(d<bd){bd=d;b=p}});
+  if(b&&bd>70){const ang=Math.atan2(b.y*T+8-pl.y-8,b.x*T+8-pl.x-8),r=36+Math.sin(tm/8)*2,cx=pl.x+8+Math.cos(ang)*r,cy=pl.y+8+Math.sin(ang)*r,ca=Math.cos(ang),sa=Math.sin(ang);
+   X.beginPath();X.moveTo(cx+ca*7,cy+sa*7);X.lineTo(cx-ca*3-sa*5,cy-sa*3+ca*5);X.lineTo(cx-ca*3+sa*5,cy-sa*3-ca*5);X.closePath();X.fillStyle='#ffd84a';X.fill();X.strokeStyle='#7a4a00';X.lineWidth=1;X.stroke();
+   pill(Math.round(bd/T)+' m',cx,cy-9,'#ffe9a0')}}}};
+})()}catch(e){console.error('MAR3',e)}
+
+/* ===== MAR parte 4: Alto-mar (oceano novo a leste e ao sul) e Triângulo das Marés ===== */
+try{(function(){
+const M=window.AUR_MAR;if(!M||!M.a||!M.ok||!M.rs)return;
+const a=M.a,OW=a.w,OH=a.h,NW=OW+120,NH=OH+90,V=()=>G.v||(G.v={});
+for(let y=0;y<NH;y++){if(!a.m[y]){a.m[y]=[];a.b[y]=[];a.f[y]=[]}for(let x=(y<OH?OW:0);x<NW;x++){a.m[y][x]=2;a.b[y][x]=7;a.f[y][x]=0}}
+a.w=NW;a.h=NH;M.rs(NW,NH);M.NAV=M.flood(M.DX,M.DY,M.wat);
+/* triângulo no canto sudeste */
+const TA=[OW+14,OH+14],TB=[NW-16,OH+22],TC=[OW+52,NH-10];
+const sg=(p,q,r)=>(p[0]-r[0])*(q[1]-r[1])-(q[0]-r[0])*(p[1]-r[1]);
+const inT=(x,y)=>{const p=[x,y],d1=sg(p,TA,TB),d2=sg(p,TB,TC),d3=sg(p,TC,TA);return!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))};
+const bar=(u,v)=>{const w=1-u-v;return[TA[0]*u+TB[0]*v+TC[0]*w,TA[1]*u+TB[1]*v+TC[1]*w]};
+const WH=[[.62,.19],[.19,.62],[.19,.19],[.1,.45]].map(([u,v])=>bar(u,v)),CC=bar(1/3,1/3);
+M.tri={TA,TB,TC,inT,WH,c:CC};
+/* minimapa maior, com o triângulo em roxo */
+{const nc=document.createElement('canvas');nc.width=NW;nc.height=NH;const q=nc.getContext('2d');q.fillStyle='#3a7fc8';q.fillRect(0,0,NW,NH);q.drawImage(a.mini,0,0);
+q.fillStyle='rgba(110,60,190,.5)';q.beginPath();q.moveTo(TA[0],TA[1]);q.lineTo(TB[0],TB[1]);q.lineTo(TC[0],TC[1]);q.closePath();q.fill();a.mini=nc;a._mp=null;a._wc=null}
+/* efeitos */
+let fl=0,nx=300,dz=0;
+const push=(vx,vy)=>{const X1=pl.x+vx,Y1=pl.y+vy;if(M.wat((X1+8)/T|0,(pl.y+8)/T|0))pl.x=X1;if(M.wat((pl.x+8)/T|0,(Y1+8)/T|0))pl.y=Y1};
+const swallow=()=>{let px,py;for(let i=0;i<12;i++){[px,py]=bar(.15+rnd()*.3,.15+rnd()*.3);if(Math.hypot(px-CC[0],py-CC[1])>10)break}ft(pl.x,pl.y-14,'SUGADO!','#c9a0ff',1);spark(pl.x+8,pl.y+8,'#c9a0ff',26);bp(200,.4,'sine');if(G.hp>10)hurt(6);pl.x=px*T;pl.y=py*T;shake=Math.max(shake,8);say('Um redemoinho te lançou para outro ponto do Triângulo!')};
+const up0=update;
+update=function(){up0();if(dz>0)dz--;
+ if(!G||!pl||mode!='play'||A()!==a||!M.sail())return;
+ if(!inT((pl.x+8)/T,(pl.y+8)/T))return;
+ const v=V();if(!v.tri){v.tri=1;say('⚠ Triângulo das Marés: a névoa engole os barcos...');gain(G.lv*25+60);save()}
+ let vx=Math.sin(tm/70)*.18,vy=Math.cos(tm/90)*.14;
+ WH.forEach(([wx,wy])=>{const dx=wx*T-pl.x,dy=wy*T-pl.y,d=Math.hypot(dx,dy)||1,R=T*4.5;
+  if(d<R){const f=(1-d/R)*.9;vx+=dx/d*f-dy/d*f*.8;vy+=dy/d*f+dx/d*f*.8;if(d<T*.9&&!dz){dz=90;swallow()}}});
+ push(vx,vy);
+ if(--nx<=0){nx=240+(rnd()*420|0);fl=12;bp(70,.35,'sawtooth');shake=Math.max(shake,5)}};
+const dv=drawVila;
+drawVila=function(){dv();if(!G||!pl||A()!==a)return;
+ WH.forEach(([wx,wy])=>{const x=wx*T,y=wy*T;if(Math.abs(x-pl.x)>380||Math.abs(y-pl.y)>260)return;
+  X.fillStyle='rgba(20,10,50,.55)';X.beginPath();X.ellipse(x+8,y+8,8,4.5,0,0,6.3);X.fill();
+  for(let k=0;k<4;k++){const r=10+k*9;X.strokeStyle='rgba('+(k%2?'200,170,255':'150,225,255')+','+(.6-k*.1)+')';X.lineWidth=2;X.beginPath();X.ellipse(x+8,y+8,r,r*.55,tm/(14+k*5)+k*1.7,0,4.2);X.stroke()}})};
+const fg=document.createElement('canvas');fg.width=fg.height=128;{const q=fg.getContext('2d'),g=q.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(200,185,235,1)');g.addColorStop(1,'rgba(200,185,235,0)');q.fillStyle=g;q.fillRect(0,0,128,128)}
+const df=drawFX;
+drawFX=function(){df();if(!G||!pl||A()!==a)return;
+ const tx=pl.x/T,ty=pl.y/T;if(tx<TA[0]-40||tx>NW||ty<OH-10||ty>NH)return;
+ const ins=inT(tx+.5,ty+.5);
+ X.fillStyle='rgba(60,35,100,.22)';X.beginPath();X.moveTo(TA[0]*T,TA[1]*T);X.lineTo(TB[0]*T,TB[1]*T);X.lineTo(TC[0]*T,TC[1]*T);X.closePath();X.fill();
+ for(let i=0;i<18;i++){const px=pl.x+((i*173+tm*.3*(1+i%3*.2))%560)-280,py=pl.y+((i*97+tm*.12)%380)-190;if(!inT(px/T,py/T))continue;X.globalAlpha=.16+.1*Math.sin(tm/40+i);X.drawImage(fg,px-60,py-36,120,72)}
+ X.globalAlpha=1;
+ if(ins){X.fillStyle='rgba(15,10,35,.2)';X.fillRect(cam.x-W,cam.y-H,W*3,H*3)}
+ if(fl>0){fl--;X.fillStyle='rgba(235,230,255,'+(fl/12*.55)+')';X.fillRect(cam.x-W,cam.y-H,W*3,H*3)}};
+NOTAS.unshift(['05/12/2026 (Alto-mar)',['Etapa 1 do Mar: o oceano ganhou uma grande área nova a leste e ao sul, navegável de barco.','No canto sudeste fica o Triângulo das Marés: névoa roxa, raios e 4 redemoinhos.','Os redemoinhos puxam o barco, tiram um pouco de vida e jogam você em outro ponto do Triângulo.','Primeira entrada dá XP. O minimapa marca a área em roxo.']]);
+})()}catch(e){console.error('MAR4',e)}
+
+/* ===== MAR parte 5 (etapa 2): Ilha dos Perdidos, navios fantasmas e destroços ===== */
+try{(function(){
+const M=window.AUR_MAR;if(!M||!M.tri)return;
+const a=M.a,{TA,TB,TC,inT,WH,c:CC}=M.tri,V=()=>G.v||(G.v={});
+const cx=Math.round(CC[0]),cy=Math.round(CC[1]);
+for(let dy=-7;dy<=7;dy++)for(let dx=-8;dx<=8;dx++){const x=cx+dx,y=cy+dy,e=(dx/7.4)**2+(dy/6.4)**2+(hh(x,y,931)-.5)*.3;if(e<1){a.m[y][x]=0;a.f[y][x]=0;a.b[y][x]=e<.55?13:8}}
+M.NAV=M.flood(M.DX,M.DY,M.wat);a._wc=null;
+M.tch=[];[[-2,0],[2,1],[0,-2]].forEach(([dx,dy])=>{M.tch.push(a.ch.length);a.ch.push([cx+dx,cy+dy,'c'])});
+{const q=a.mini.getContext('2d');q.fillStyle='#2a1a3a';q.fillRect(cx-8,cy-6,16,12);q.fillStyle='#ffd84a';q.fillRect(cx-2,cy-2,4,4);a._mp=null}
+/* baús da ilha dão bônus */
+const it1=interact;
+interact=function(){let k=-1;if(A()===a&&mode=='play'&&!M.sail())k=a.ch.findIndex((c,i)=>M.tch.includes(i)&&!G.ch[cur+'_'+i]&&Math.hypot(c[0]*T-pl.x,c[1]*T-pl.y)<24);
+ it1();
+ if(k>=0&&G.ch[cur+'_'+k]){const g=150+G.lv*8+(rnd()*100|0);G.gold+=g;G.pot+=2;ft(pl.x,pl.y-14,'+'+g+' ouro, +2 poções','#ffd84a',1);spark(pl.x+8,pl.y+8,'#c9a0ff',20);bp(1040,.3);
+  if(!M.tch.some(i=>!G.ch[cur+'_'+i])&&!V().tre){V().tre=1;say('Você saqueou o tesouro dos Perdidos!');gain(G.lv*40+100)}save()}};
+/* navios fantasmas com pistas */
+const GS=[[.45,.09],[.09,.09],[.1,.8]].map(([u,v])=>{const w=1-u-v;return[TA[0]*u+TB[0]*v+TC[0]*w,TA[1]*u+TB[1]*v+TC[1]*w]});
+const LG=['Diário de bordo: "Dia 12. A bússola girou sem parar. Ouvimos cantos sob a névoa."','Diário de bordo: "Dia 19. Os redemoinhos nos separaram da frota. Há uma ilha escura no coração do Triângulo."','Diário de bordo: "Dia 31. O tesouro dos Perdidos é guardado por quem nunca voltou para casa."'];
+const gp=i=>[GS[i][0]*T+Math.sin(tm/90+i*2)*10,GS[i][1]*T+Math.cos(tm/110+i)*6];
+const up0=update;
+update=function(){up0();if(!G||!pl||mode!='play'||A()!==a||!M.sail())return;const v=V();
+ GS.forEach((_,i)=>{if((v.gs|0)>>i&1)return;const[x,y]=gp(i);if(Math.hypot(x-pl.x,y-pl.y)<34){v.gs=(v.gs|0)|(1<<i);const g=80+G.lv*5;G.gold+=g;say(LG[i]);ft(pl.x,pl.y-14,'+'+g+' ouro','#c9a0ff',1);spark(x+8,y+8,'#c9a0ff',16);bp(300,.25,'sine');save()}})};
+/* destroços flutuando */
+const WR=[];for(let i=0;i<22;i++){const u=.15+hh(i,3,951)*.35,v=.15+hh(i,5,953)*.35,w=1-u-v,x=TA[0]*u+TB[0]*v+TC[0]*w,y=TA[1]*u+TB[1]*v+TC[1]*w;if(Math.hypot(x-cx,y-cy)>11&&WH.every(p=>Math.hypot(p[0]-x,p[1]-y)>6))WR.push([x*T,y*T,i])}
+const dv=drawVila;
+drawVila=function(){dv();if(!G||!pl||A()!==a)return;
+ WR.forEach(([x,y,i])=>{if(Math.abs(x-pl.x)>340||Math.abs(y-pl.y)>230)return;const b=Math.round(Math.sin(tm/20+i)*1.5);X.fillStyle='#5a3414';X.fillRect(x,y+b,9,2);X.fillStyle='#8a5a2b';X.fillRect(x+3,y+b-2,2,5)});
+ GS.forEach((_,i)=>{const[x,y]=gp(i);if(Math.abs(x-pl.x)>400||Math.abs(y-pl.y)>260)return;const b=Math.round(Math.sin(tm/16+i)),got=(V().gs|0)>>i&1,g=.35+.15*Math.sin(tm/25+i);
+  X.save();X.globalAlpha=got?.22:g+.15;X.fillStyle='#bfe9ff';X.fillRect(x-14,y+12+b,40,3);X.fillRect(x-10,y+15+b,32,2);X.fillRect(x-4,y+17+b,20,2);
+  X.fillStyle='#9ec7e0';X.fillRect(x+6,y-6+b,2,19);X.fillRect(x+8,y-4+b,10,7);X.fillRect(x+9,y+4+b,7,4);X.fillStyle='#d8f6ff';X.fillRect(x-14,y+10+b,4,3);
+  if(!got){X.globalAlpha=.5+.4*Math.sin(tm/10);X.fillStyle='#ffffff';X.fillRect(x+10,y-1+b,2,2)}X.restore();
+  if(!got&&mode=='play'&&Math.hypot(x-pl.x,y-pl.y)<80)pill('Navio fantasma',x+8,y-12,'#d8f6ff')})};
+NOTAS.unshift(['05/12/2026 (Triângulo, etapa 2)',['Ilha dos Perdidos no centro do Triângulo das Marés: terra sombria, fantasmas e 3 baús com tesouro extra.','3 navios fantasmas flutuam na névoa: chegue perto com o barco para ler o diário de bordo e ganhar ouro.','Destroços de navios flutuam por toda a área.','A ilha aparece no minimapa com um ponto dourado.']]);
+})()}catch(e){console.error('MAR5',e)}
+
+/* ===== MAR parte 6 (etapa 3): Leviatã, chefe do Triângulo das Marés ===== */
+try{(function(){
+const M=window.AUR_MAR;if(!M||!M.tri)return;
+const a=M.a,{TA,TB,TC}=M.tri,V=()=>G.v||(G.v={});
+const bw=(u,v)=>{const w=1-u-v;return[TA[0]*u+TB[0]*v+TC[0]*w,TA[1]*u+TB[1]*v+TC[1]*w]};
+const[LX,LY]=bw(.5,.3),BX=LX*T,BY=LY*T,S=.7;
+const LB={hp:3000,mh:3000,st:0,t:150,tx:0,ty:0,fl:0,hb:-1};M.lev=LB;
+const mk=rage=>{const c=document.createElement('canvas');c.width=220;c.height=130;const q=c.getContext('2d');q.setTransform(S,0,0,S,-66*S,-14*S);
+ const P=s=>new Path2D(s),st=(d,col,w,dash)=>{q.strokeStyle=col;q.lineWidth=w;q.setLineDash(dash||[]);q.lineCap='butt';q.stroke(P(d))},fl=(d,col)=>{q.fillStyle=col;q.fill(P(d))};
+ const body=rage?'#2f6f86':'#2f7f86',dk=rage?'#1d4560':'#1d5560',sp=rage?'#7a2a1a':'#1d5560';
+ const N='M205 190 C200 140 250 120 215 82 C200 64 170 68 150 80',H='M262 190 C262 135 318 135 318 190';
+ st(N,body,38);st(H,body,30);st(N,rage?'#ff7a3a':'#8fd0c0',4,[3,7]);st(H,rage?'#ff7a3a':'#8fd0c0',4,[3,7]);
+ fl('M270 142 L276 124 L283 139 Z M284 135 L290 116 L297 133 Z M298 139 L304 124 L311 142 Z M236 112 L252 100 L246 122 Z M230 94 L244 80 L240 100 Z',sp);
+ fl('M170 66 C140 56 98 66 78 86 L160 92 Z',body);q.strokeStyle=dk;q.lineWidth=1;q.stroke(P('M170 66 C140 56 98 66 78 86 L160 92 Z'));
+ fl('M160 100 L84 112 C100 128 140 126 170 112 Z',rage?'#2a6078':'#2a7078');fl('M80 88 L160 93 L160 100 L84 112 Z',rage?'#5a0f1f':'#4a0f1f');
+ fl('M96 89 L102 89 L99 100 Z M112 90 L118 90 L115 102 Z M128 91 L134 91 L131 100 Z M100 111 L106 110 L103 101 Z M118 108 L124 107 L121 99 Z','#f4efe0');
+ q.fillStyle=rage?'#ff3b30':'#ffd84a';q.beginPath();q.arc(140,74,6,0,6.3);q.fill();q.fillStyle='#1a0f0f';q.fillRect(139,69,2.5,10);
+ st('M126 66 L152 70',dk,3);q.lineCap='round';st('M165 64 C175 40 195 34 210 30','#e8d9a0',6);st('M150 62 C150 42 160 30 172 22','#e8d9a0',6);
+ return c};
+const SP=[mk(0),mk(1)];
+const pts=f=>[[BX-87*f,BY-70,30],[BX-14*f,BY-63,26],[BX+39*f,BY-28,30]];
+const face=()=>pl.x+8>BX?-1:1,mouth=f=>[BX-108*f,BY-63];
+const dead=()=>V().lev||LB.hp<=0;
+const up0=update;
+update=function(){up0();if(LB.fl>0)LB.fl--;if(!G||!pl||mode!='play'||A()!==a||dead())return;
+ if(Math.hypot(pl.x-BX,pl.y-BY)>430){LB.st=0;LB.t=Math.max(LB.t,90);return}
+ if(--LB.t>0)return;const f=face(),[mx,my]=mouth(f),rg=LB.hp<LB.mh/2;
+ if(LB.st==0){LB.st=1;LB.t=rg?32:45;LB.tx=pl.x+8;LB.ty=pl.y+8;bp(120,.3,'sawtooth')}
+ else if(LB.st==1){LB.st=2;LB.t=16;bp(70,.4,'sawtooth');shake=Math.max(shake,6);
+  const an=Math.atan2(LB.ty-my,LB.tx-mx),dx=Math.cos(an)*420,dy=Math.sin(an)*420,px=pl.x+8-mx,py=pl.y+8-my,u=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy)));
+  if(Math.hypot(px-dx*u,py-dy*u)<16)hurt(rg?18:14)}
+ else{LB.st=0;LB.t=rg?100:160}};
+const sw0=swing;
+swing=function(){sw0();if(!G||!pl||A()!==a||dead()||WP[G.wp][2]=='gn'||LB.hb==pl.sid)return;
+ const sc=WP[G.wp][2]=='sc',R=(sc?30:18)*WF[G.wp].rc,hx=pl.x+8+(sc?0:Math.cos(pl.face)*13),hy=pl.y+10+(sc?0:Math.sin(pl.face)*13);
+ if(pts(face()).some(([x,y,r])=>Math.hypot(x-hx,y-hy)<R+r)){LB.hb=pl.sid;const[d,cr]=roll(atk()+(rnd()*4|0));LB.hp-=d;LB.fl=8;ft(hx,hy-10,d,cr?'#ffd84a':'#fff',cr);spark(hx,hy,'#8fd8ff',8);bp(200,.06);
+  if(LB.hp<=0){LB.hp=0;V().lev=1;spark(BX,BY-50,'#8fd8ff',60);shake=Math.max(shake,16);bp(60,.8,'sawtooth');gain(G.lv*60+800);G.gold+=900;say('O Leviatã afundou nas profundezas!');save()}}};
+const dv=drawVila;
+drawVila=function(){dv();if(!G||!pl||A()!==a||dead())return;
+ if(Math.abs(BX-pl.x)>420||Math.abs(BY-pl.y)>300)return;
+ const f=face(),rg=LB.hp<LB.mh/2,b=Math.round(Math.sin(tm/22)*2),sx=BX,sy=BY+b;
+ X.save();X.fillStyle='rgba(8,36,70,.45)';X.beginPath();X.ellipse(BX,BY+2,70,12,0,0,6.3);X.fill();X.restore();
+ X.save();if(LB.fl>0)X.globalAlpha=.6;X.translate(sx,sy);X.scale(f,1);X.drawImage(SP[rg?1:0],-118,-123);X.restore();
+ X.fillStyle='rgba(207,233,245,.8)';X.beginPath();X.ellipse(BX-8*f,BY+b,48,6,0,0,6.3);X.fill();X.beginPath();X.ellipse(BX+40*f,BY+b,40,5,0,0,6.3);X.fill();
+ X.strokeStyle='rgba(255,255,255,.5)';X.lineWidth=1.5;for(let k=0;k<2;k++){X.beginPath();X.ellipse(BX,BY+4,60+((tm/2+k*20)%40),11+((tm/6+k*7)%8),0,0,6.3);X.stroke()}
+ const[mx,my]=mouth(f);
+ if(LB.st==1){X.strokeStyle='rgba(255,60,60,'+(.35+.3*Math.sin(tm/3))+')';X.lineWidth=3;X.setLineDash([6,6]);X.beginPath();X.moveTo(mx,my);const an=Math.atan2(LB.ty-my,LB.tx-mx);X.lineTo(mx+Math.cos(an)*420,my+Math.sin(an)*420);X.stroke();X.setLineDash([])}
+ if(LB.st==2){const an=Math.atan2(LB.ty-my,LB.tx-mx),ex=mx+Math.cos(an)*420,ey=my+Math.sin(an)*420;X.lineCap='round';X.strokeStyle='#8fd8ff';X.lineWidth=14;X.beginPath();X.moveTo(mx,my);X.lineTo(ex,ey);X.stroke();X.strokeStyle='#e8f8ff';X.lineWidth=5;X.beginPath();X.moveTo(mx,my);X.lineTo(ex,ey);X.stroke();X.lineCap='butt'}
+ if(Math.hypot(pl.x-BX,pl.y-BY)<460){const w=120,x=BX-w/2,y=BY-132+b;X.fillStyle='#000a';X.fillRect(x-1,y-1,w+2,9);X.fillStyle='#3a1020';X.fillRect(x,y,w,7);X.fillStyle=rg?'#ff5a3a':'#3ac8d8';X.fillRect(x,y,w*LB.hp/LB.mh,7);pill('Leviatã',BX,y-4,'#d8f6ff')}};
+NOTAS.unshift(['05/12/2026 (Leviatã)',['Etapa 3: o Leviatã vive nas águas ao lado da Ilha dos Perdidos, no Triângulo das Marés.','Ele dispara um jato d\'água em linha reta: a linha vermelha avisa antes. Desvie com o barco!','Ataque a cabeça, o pescoço ou o corpo dele de perto. Abaixo de 50% de vida ele fica furioso e ataca mais rápido.','Ao vencer: muito XP e 900 de ouro.']]);
+})()}catch(e){console.error('MAR6',e)}
 </script>
 
 

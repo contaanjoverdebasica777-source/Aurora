@@ -105,6 +105,38 @@ function send(c,data,op=1){if(c.sock.destroyed||c.sock.writableLength>262144)ret
   if(n<126)h=Buffer.from([128|op,n]);else if(n<65536){h=Buffer.alloc(4);h[0]=128|op;h[1]=126;h.writeUInt16BE(n,2)}else{h=Buffer.alloc(10);h[0]=128|op;h[1]=127;h.writeBigUInt64BE(BigInt(n),2)}
   c.sock.write(Buffer.concat([h,p]))}
 const J=(c,o)=>send(c,JSON.stringify(o));
+
+/* ===== TROCA segura em 2 fases: o servidor guarda ofertas e confirmacoes e so conclui quando os DOIS lados reservaram os itens ===== */
+db.trd=db.trd||{};const TRD=new Map();
+const tNick=n=>{for(const x of clients)if(x.user&&x.nick===n)return x};
+const tOf=n=>{for(const T of TRD.values())if(T.a===n||T.b===n)return T};
+const tOth=s=>s==='a'?'b':'a';
+const tClean=o=>{o=o&&typeof o==='object'?o:{};const it=[],wl={};for(const x of Array.isArray(o.it)?o.it:[]){if(typeof x==='string'&&/^[ws]\d{1,2}$/.test(x)&&!it.includes(x)&&it.length<8){it.push(x);if(x[0]==='w')wl[x]=Math.max(0,Math.min(10,((o.wl&&o.wl[x])|0)))}}return{g:Math.max(0,Math.min(1e7,o.g|0)),p:Math.max(0,Math.min(999,o.p|0)),it,wl}};
+const tSnap=T=>{for(const s of ['a','b']){const x=tNick(T[s]);if(x)J(x,{t:'trs',w:T[tOth(s)],my:T.o[s],th:T.o[tOth(s)],mk:T.k[s],tk:T.k[tOth(s)],r:T.r,ph:T.ph})}};
+const tEnd=(T,why,except)=>{TRD.delete(T.key);
+  if(T.ph===1&&T.id){db.trd[T.id]={a:T.a,b:T.b,st:'x',pa:1,pb:1,t:Date.now()};persist();for(const s of ['a','b']){const x=tNick(T[s]);if(x)J(x,{t:'tra',id:T.id,m:x===except?'':(why||'')})}}
+  else for(const s of ['a','b']){const x=tNick(T[s]);if(x)J(x,{t:'trx',m:x===except?'':(why||'Troca cancelada.')})}};
+const tCommit=T=>{TRD.delete(T.key);db.trd[T.id]={a:T.a,b:T.b,st:'c',pa:1,pb:1,g:{a:T.o.a,b:T.o.b},t:Date.now()};persist();
+  for(const s of ['a','b']){const x=tNick(T[s]);if(x)J(x,{t:'trc',id:T.id,get:T.o[tOth(s)]})}};
+const tAck=(c,id)=>{const e=db.trd[id];if(!e)return;if(e.a===c.nick)e.pa=0;if(e.b===c.nick)e.pb=0;if(!e.pa&&!e.pb)delete db.trd[id];persist()};
+const tSend1=(c,id,e)=>{const s=e.a===c.nick?'a':e.b===c.nick?'b':null;if(!s||!e['p'+s])return;if(e.st==='c')J(c,{t:'trc',id,get:e.g[tOth(s)]});else J(c,{t:'tra',id,m:''})};
+const tPend=c=>{if(!c.nick||!c.user)return;for(const id in db.trd)tSend1(c,id,db.trd[id])};
+const tDrop=c=>{if(!c.nick)return;const T=tOf(c.nick);if(T&&!tNick(c.nick))tEnd(T,c.nick+' desconectou.')};
+setInterval(()=>{const now=Date.now();for(const T of [...TRD.values()]){if(T.ph===-1&&now-T.tm>30000)tEnd(T,'O pedido de troca expirou.');else if(T.ph===1&&now-T.tm>10000)tEnd(T,'A troca demorou demais e foi cancelada. Itens devolvidos.');else if(T.ph===0&&now-T.tm>900000)tEnd(T,'Troca cancelada por inatividade.')}
+  for(const id in db.trd){if(now-(db.trd[id].t|0)>7*864e5)delete db.trd[id]}},2000);
+const tMsg=(c,m)=>{const now=Date.now();if(now-(c.tt|0)>5000){c.tt=now;c.tn=0}if(++c.tn>40)return;const a=String(m.a||''),me=c.nick;
+  if(a==='req'){const w=String(m.w||''),o=tNick(w);if(!o||w===me)return J(c,{t:'trx',m:'Jogador offline.'});if(tOf(me)||tOf(w))return J(c,{t:'trx',m:'Já existe uma troca em andamento.'});
+    const key=me+'|'+w;TRD.set(key,{key,a:me,b:w,ph:-1,o:{a:null,b:null},k:{a:0,b:0},r:0,id:null,rd:{a:0,b:0},tm:now});J(o,{t:'trq',n:me});return}
+  if(a==='ack')return tAck(c,String(m.id||''));
+  if(a==='tq'){const T=tOf(me);for(const id of (Array.isArray(m.ids)?m.ids:[]).slice(0,20).map(String)){const e=db.trd[id];if(e)tSend1(c,id,e);else if(!(T&&T.ph===1&&T.id===id))J(c,{t:'tra',id,m:''})}return}
+  const T=tOf(me);if(!T)return;const s=T.a===me?'a':'b',ot=tOth(s);
+  if(a==='acc'&&T.ph===-1&&s==='b'){T.ph=0;T.tm=now;T.o.a=tClean();T.o.b=tClean();tSnap(T)}
+  else if(a==='dec'&&T.ph===-1&&s==='b')tEnd(T,me+' recusou a troca.',c);
+  else if(a==='cancel')tEnd(T,me+' cancelou a troca.',c);
+  else if(a==='off'&&T.ph===0){T.o[s]=tClean(m.o);T.k.a=0;T.k.b=0;T.r++;T.tm=now;tSnap(T)}
+  else if(a==='ok'&&T.ph===0){if((m.r|0)!==T.r)return tSnap(T);T.k[s]=1;T.tm=now;
+    if(T.k.a&&T.k.b){T.ph=1;T.id=crypto.randomBytes(8).toString('hex');T.rd={a:0,b:0};T.tm=now;for(const q of ['a','b']){const x=tNick(T[q]);if(x)J(x,{t:'trp',id:T.id,give:T.o[q],get:T.o[tOth(q)]})}}else tSnap(T)}
+  else if(a==='rdy'&&T.ph===1&&String(m.id)===T.id){if(!m.ok)return tEnd(T,'Troca falhou: itens indisponíveis. Nada foi trocado.');T.rd[s]=1;if(T.rd.a&&T.rd.b)tCommit(T)}};
 const ADMIN=require('./admin.cjs')({db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf:a=>hostOf(a)});
 function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m=b[1]&128;let len=b[1]&127,o=2;
   if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);o=4}else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));o=10}
@@ -112,7 +144,7 @@ function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m
   let p=b.slice(o+(m?4:0),need);if(m){const k=b.slice(o,o+4);p=Buffer.from(p);for(let i=0;i<p.length;i++)p[i]^=k[i&3]}
   c.buf=b.slice(need);if(op===8){c.sock.end();return}if(op===9){send(c,p,10);continue}
   if(op===1)try{const str=p.toString();onMsg(c,JSON.parse(str),str)}catch(e){}}}
-function enter(c,id,k){const bm=ADMIN.banMsg(id);if(bm){J(c,{t:'err',m:bm,tok:1});return}
+function enter(c,id,k){setTimeout(()=>{try{tPend(c)}catch(e){}},2500);const bm=ADMIN.banMsg(id);if(bm){J(c,{t:'err',m:bm,tok:1});return}
   for(const o of clients)if(o!==c&&o.user===id){J(o,{t:'err',m:'Sua conta entrou em outro lugar'});o.user=null;o.sock.end()}
   k=k||crypto.randomBytes(16).toString('hex');db.tokens[k]=id;const u=db.users[id];u.seen=Date.now();delete u.hide;persist();c.user=id;c.adm=ADMIN.isAdmin(id);c.nick=u.nick;c.seen=0;
   c.look=u.look||null;c.lkv=(c.lkv|0)+1;c.sl={};c.last='';c.lv=1;try{const sv=JSON.parse(getSave(id)||'{}');if(sv&&sv.lv>0)c.lv=Math.min(999,sv.lv|0)}catch(e){}rosterDirty=1;J(c,{t:'ok',n:u.nick,k,save:getSave(id),look:c.look,adm:c.adm?1:0});ADMIN.sendGifts(c);J(c,{t:'chath',l:db.chat});send(c,btMsg());renderPanel()}
@@ -150,6 +182,7 @@ function onMsg(c,m,raw){
   else if(m.t==='sum'){const now=Date.now();if(now-(c.sut|0)<3000||!c.seen)return;c.sut=now;const b=String(m.b||'');if(!/^[a-z0-9_]{1,16}$/.test(b))return;
     const h=hostOf(c.a);if(!h||h===c)return J(c,{t:'sr',ok:0,b,m:'Ninguém controla esta área agora. Tente de novo.'});send(h,JSON.stringify({t:'sum',n:c.nick,b}))}
   else if(m.t==='sr'){if(!c.host||typeof m.to!=='string')return;for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&o.nick===m.to){send(o,JSON.stringify({t:'sr',ok:m.ok?1:0,b:String(m.b||'').slice(0,16),m:String(m.m||'').slice(0,140)}));break}}
+  else if(m.t==='trd'&&c.user){tMsg(c,m)}
   else if(m.t==='adm'){ADMIN.handle(c,m)}
   else if(m.t==='gack'){ADMIN.ack(c.user,m.l)}
   else if(m.t==='look'){if(okLook(m.l)){db.users[c.user].look=m.l;c.look=m.l;c.lkv++;persist()}}
@@ -159,7 +192,7 @@ srv.on('upgrade',(req,sock)=>{const k=req.headers['sec-websocket-key'];if(!k){so
   sock.setNoDelay(true);sock.setKeepAlive(true,20000);
   const c={sock,alive:Date.now(),buf:Buffer.alloc(0),user:null,nick:'',x:0,y:0,a:5,lv:1,seen:0,at:0,an:0,lkv:0,sl:{},last:'',busy:0,pt:0,nb:0,host:false,rl:null,pc:-1,asince:0,ht:0,hn:0};clients.add(c);
   sock.on('data',d=>{c.alive=Date.now();c.buf=Buffer.concat([c.buf,d]);frames(c)});
-  const drop=()=>{if(clients.delete(c)&&c.user){rosterDirty=1;renderPanel()}c.host=false};sock.on('close',drop);sock.on('error',drop)});
+  const drop=()=>{if(clients.delete(c)&&c.user){rosterDirty=1;renderPanel()}c.host=false;try{tDrop(c)}catch(e){}};sock.on('close',drop);sock.on('error',drop)});
 const hostOf=a=>{for(const o of clients)if(o.user&&o.host&&o.a===a)return o;return null};
 function elect(now){const by=new Map();for(const c of clients)if(c.user&&c.seen){let l=by.get(c.a);if(!l)by.set(c.a,l=[]);l.push(c)}
   for(const [a,list] of by){const ok=c=>now-c.pt<1500;let h=list.find(c=>c.host)||null;
