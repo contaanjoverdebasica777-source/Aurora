@@ -63,7 +63,7 @@ document.head.appendChild(st);
 const B=$('button',{id:'admB',textContent:'DEV'});
 const P=$('div',{id:'admP'});
 P.innerHTML='<div class="bx"><div class="hd"><span class="tg">DEV</span><b>PAINEL</b><button class="x" id="admX">✕</button></div>'+
- '<div class="tabs"><button class="tab on" data-t="pull">Puxar</button><button class="tab" data-t="spawn">Spawnar</button><button class="tab" data-t="gift">Gift</button><button class="tab" data-t="exp">Expansão</button></div>'+
+ '<div class="tabs"><button class="tab on" data-t="pull">Puxar</button><button class="tab" data-t="spawn">Spawnar</button><button class="tab" data-t="gift">Gift</button><button class="tab" data-t="exp">Expansão</button><button class="tab" data-t="boss">Bosses</button></div>'+
  '<div class="bd" id="admBd"></div><div class="ts" id="admTs"></div></div>';
 document.body.appendChild(B);document.body.appendChild(P);
 ['touchstart','touchmove','touchend','mousedown','mouseup','pointerdown','pointerup','click','keydown','keyup','wheel'].forEach(e=>P.addEventListener(e,x=>x.stopPropagation()));
@@ -155,15 +155,33 @@ const vExp=()=>{const L=U.filter(u=>u.on&&u.id!==me()&&!u.adm);
   h+='</select><label style="display:block;margin:8px 0;font-size:12px"><input type="checkbox" id="eE"'+(eEn?' checked':'')+'> Levar o inimigo mais próximo (ele nasce lá dentro)</label>'+
    '<button class="bt big" data-a="edom" style="margin:4px 0 8px">EXPANDIR DOMÍNIO</button>'+
    '<button class="bt big" data-a="eback">DESFAZER (todos voltam)</button>'+
-   '<div class="em" style="margin-top:8px">No domínio há um altar com a espada Excalibur.</div>';
+   '<div class="em" style="margin-top:8px">Em reformulação: a nova Expansão (Santuário de cortes) chega na Etapa 2.</div>';
   bd.innerHTML=h;const s=bd.querySelector('#eT');if([...s.options].some(o=>o.value===eTo))s.value=eTo;wireSelect(s)};
-const doDom=()=>{const to=bd.querySelector('#eT').value;eTo=to;eEn=bd.querySelector('#eE').checked?1:0;
+const doDom=()=>{return toast('A nova Expansão (Santuário de cortes) chega na Etapa 2. A antiga foi desligada.','er');const to=bd.querySelector('#eT').value;eTo=to;eEn=bd.querySelector('#eE').checked?1:0;
   let note='';
   if(eEn){const r=window.aurDomEnemy?aurDomEnemy():{err:'Atualize o jogo'};if(r.err)note=' ('+r.err+')'}
   if(to==='*'&&!confirm('Puxar TODOS os jogadores para o domínio?'))return;
   const o={a:'dom'};if(to==='*')o.all=1;else if(to)o.n=to;send(o);if(note)toast('Sem inimigo'+note,'er')};
 
-const VW={pull:vPull,spawn:vSpawn,gift:vGift,exp:vExp};
+/* ---------- aba BOSSES: teleporta para a área de qualquer boss (inclusive a do Sono) ---------- */
+let bForce=1;
+const vBoss=()=>{let h='<label style="display:block;margin:0 0 8px;font-size:12px"><input type="checkbox" id="bF"'+(bForce?' checked':'')+'> Boss nasce de novo (ignora a recarga)</label>';
+  try{AR.forEach((a,i)=>{if(a.bs==null||!BS[a.bs])return;const here=(typeof cur!='undefined'&&cur===i);
+    h+='<div class="row"><div class="nm">'+(here?'<span class="dot"></span>':'')+esc(BS[a.bs].n)+'<small>'+esc(a.n)+' · área '+i+'</small></div><button class="bt" data-a="boss" data-i="'+i+'">IR</button></div>'})}catch(e){h+='<div class="em">Atualize o jogo.</div>'}
+  bd.innerHTML=h};
+const doBoss=i=>{
+  if(typeof mode!='undefined'&&mode!='play')return toast('Volte ao jogo para teleportar','er');
+  const a=AR[i];if(!a||a.bs==null||!BS[a.bs])return toast('Área inválida','er');
+  try{if(bForce){if(typeof BT!='undefined')delete BT[a.bs];try{if(G&&G.rsp)delete G.rsp[a.bs]}catch(e){}if(window.aurCli)send({a:'boss',k:a.bs})}
+    if(window.aurDomMarkBack)aurDomMarkBack();
+    enter(i,'l');
+    const sp=window.aurBossSpot&&aurBossSpot(i);if(sp){pl.x=sp[0];pl.y=sp[1]}
+    let x=pl.x,y=pl.y;if(box(x,y)){for(const d of [[16,0],[-16,0],[0,16],[0,-16],[28,0],[-28,0]]){if(!box(x+d[0],y+d[1])){x+=d[0];y+=d[1];break}}}
+    pl.x=x;pl.y=y;try{spark(pl.x+8,pl.y+8,'#ffd84a',24);bp(900,.3,'sine')}catch(e){}
+    try{say('Teleportado: '+BS[a.bs].n)}catch(e){}
+    close()}catch(e){toast('Falhou: '+e.message,'er')}};
+
+const VW={pull:vPull,spawn:vSpawn,gift:vGift,exp:vExp,boss:vBoss};
 const show=t=>{tab=t;P.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));VW[t]();ts.className='ts';if(t!=='spawn')ask()};
 P.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&!b.disabled)show(b.dataset.t)});
 bd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n;
@@ -172,8 +190,9 @@ bd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retur
   else if(a==='mob'){selMob=b.dataset.k;vSpawn()}
   else if(a==='qty'){qty=+b.dataset.v;vSpawn()}else if(a==='mul'){mul=+b.dataset.v;vSpawn()}
   else if(a==='spawn')doSpawn();else if(a==='gift')doGift()
-  else if(a==='edom')doDom();else if(a==='eback')send({a:'back'})});
-bd.addEventListener('change',e=>{if(e.target.id==='eT')eTo=e.target.value;if(e.target.id==='eE')eEn=e.target.checked?1:0;if(e.target.id==='gK')gv();if(e.target.id==='gTo')G0.to=e.target.value});
+  else if(a==='edom')doDom();else if(a==='eback')send({a:'back'})
+  else if(a==='boss')doBoss(+b.dataset.i)});
+bd.addEventListener('change',e=>{if(e.target.id==='eT')eTo=e.target.value;if(e.target.id==='eE')eEn=e.target.checked?1:0;if(e.target.id==='bF')bForce=e.target.checked?1:0;if(e.target.id==='gK')gv();if(e.target.id==='gTo')G0.to=e.target.value});
 
 const open=()=>{P.style.display='flex';show(tab);clearInterval(openT);openT=setInterval(ask,4000)};
 const close=()=>{P.style.display='none';clearInterval(openT)};
