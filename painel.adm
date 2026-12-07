@@ -63,7 +63,7 @@ document.head.appendChild(st);
 const B=$('button',{id:'admB',textContent:'DEV'});
 const P=$('div',{id:'admP'});
 P.innerHTML='<div class="bx"><div class="hd"><span class="tg">DEV</span><b>PAINEL</b><button class="x" id="admX">✕</button></div>'+
- '<div class="tabs"><button class="tab on" data-t="pull">Puxar</button><button class="tab" data-t="spawn">Spawnar</button><button class="tab" data-t="gift">Gift</button><button class="tab" data-t="exp">Expansão</button><button class="tab" data-t="boss">Bosses</button></div>'+
+ '<div class="tabs"><button class="tab on" data-t="pull">Puxar</button><button class="tab" data-t="spawn">Spawnar</button><button class="tab" data-t="gift">Gift</button><button class="tab" data-t="exp">Expansão</button><button class="tab" data-t="boss">Bosses</button><button class="tab" data-t="del">Apagar</button></div>'+
  '<div class="bd" id="admBd"></div><div class="ts" id="admTs"></div></div>';
 document.body.appendChild(B);document.body.appendChild(P);
 ['touchstart','touchmove','touchend','mousedown','mouseup','pointerdown','pointerup','click','keydown','keyup','wheel'].forEach(e=>P.addEventListener(e,x=>x.stopPropagation()));
@@ -103,6 +103,23 @@ const vPull=()=>{const sc=bd.scrollTop,L=U.filter(u=>u.on&&u.id!==me());
   if(!L.length)h+='<div class="em">Ninguém online além de você.</div>';
   L.forEach(u=>{h+='<div class="row"><div class="nm"><span class="dot"></span>'+esc(u.n)+(u.adm?' <b style="color:#ffd84a">[DEV]</b>':'')+'<small>Nv '+u.lv+' · '+esc(area(u.ar))+'</small></div><button class="bt" data-a="goto" data-n="'+esc(u.n)+'">IR</button><button class="bt" data-a="pull" data-n="'+esc(u.n)+'">PUXAR</button></div>'});
   bd.innerHTML=h;bd.scrollTop=sc};
+
+/* ---------- aba APAGAR (apaga a conta de vez: servidor + ranking) ---------- */
+let dq='';
+const vDel=()=>{const sc=bd.scrollTop,q=dq.trim().toLowerCase();
+  const L=U.filter(u=>!q||String(u.n).toLowerCase().indexOf(q)>=0);
+  let h='<div class="em" style="text-align:left;margin:0 0 8px;color:#ffb0a0">Apaga a conta do servidor e do ranking. Não tem volta. Admins e a sua conta não aparecem para apagar.</div>'
+   +'<input id="dQ" placeholder="buscar apelido" value="'+esc(dq)+'" style="width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px;border-radius:7px;border:1px solid #4a3d1c;background:#0b0b13;color:#f3e6c4;font:12px \'Courier New\',monospace">';
+  const V=L.filter(u=>!u.adm&&u.id!==me());
+  if(!V.length)h+='<div class="em">Nenhuma conta encontrada.</div>';
+  V.forEach(u=>{h+='<div class="row"><div class="nm">'+(u.on?'<span class="dot"></span>':'')+esc(u.n)+'<small>Nv '+u.lv+(u.ban?'  banido':'')+'</small></div><button class="bt" style="border-color:#c0392b;color:#ffb0a0" data-a="del" data-n="'+esc(u.n)+'">APAGAR</button></div>'});
+  bd.innerHTML=h;bd.scrollTop=sc;const i=bd.querySelector('#dQ');if(i&&document.activeElement===document.body&&dq){i.focus();i.setSelectionRange(dq.length,dq.length)}};
+const doDel=n=>{
+  if(!confirm('APAGAR a conta "'+n+'" de vez?\n\nSome do servidor e do ranking. Não tem volta.'))return;
+  const c=prompt('Para confirmar, digite o apelido: '+n);
+  if(c==null)return;
+  if(String(c).trim().toLowerCase()!==String(n).toLowerCase())return toast('Apelido não confere. Nada foi apagado.','er');
+  send({a:'apagar',n,c})};
 
 /* ---------- aba SPAWNAR ---------- */
 let selMob='',qty=1,mul=1;
@@ -181,7 +198,7 @@ const doBoss=i=>{
     try{say('Teleportado: '+BS[a.bs].n)}catch(e){}
     close()}catch(e){toast('Falhou: '+e.message,'er')}};
 
-const VW={pull:vPull,spawn:vSpawn,gift:vGift,exp:vExp,boss:vBoss};
+const VW={pull:vPull,spawn:vSpawn,gift:vGift,exp:vExp,boss:vBoss,del:vDel};
 const show=t=>{tab=t;P.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));VW[t]();ts.className='ts';if(t!=='spawn')ask()};
 P.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&!b.disabled)show(b.dataset.t)});
 bd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n;
@@ -191,7 +208,8 @@ bd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retur
   else if(a==='qty'){qty=+b.dataset.v;vSpawn()}else if(a==='mul'){mul=+b.dataset.v;vSpawn()}
   else if(a==='spawn')doSpawn();else if(a==='gift')doGift()
   else if(a==='edom')doDom();else if(a==='eback')send({a:'back'})
-  else if(a==='boss')doBoss(+b.dataset.i)});
+  else if(a==='boss')doBoss(+b.dataset.i);else if(a==='del')doDel(b.dataset.n)});
+bd.addEventListener('input',e=>{if(e.target.id==='dQ'){dq=e.target.value;vDel()}});
 bd.addEventListener('change',e=>{if(e.target.id==='eT')eTo=e.target.value;if(e.target.id==='eK')eK=e.target.value;if(e.target.id==='bF')bForce=e.target.checked?1:0;if(e.target.id==='gK')gv();if(e.target.id==='gTo')G0.to=e.target.value});
 
 const open=()=>{P.style.display='flex';show(tab);clearInterval(openT);openT=setInterval(ask,4000)};
@@ -202,7 +220,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&P.style.display==='flex')clo
 
 window.aurAdmUI=m=>{
   if(m.r==='on'){B.style.display=m.on?'block':'none';if(!m.on)close();return}
-  if(m.r==='users'){U=m.l||[];if(P.style.display==='flex'){if(tab==='pull')vPull();else if(tab==='gift')fillTo();else if(tab==='exp')vExp()}return}
+  if(m.r==='users'){U=m.l||[];if(P.style.display==='flex'){if(tab==='pull')vPull();else if(tab==='gift')fillTo();else if(tab==='exp')vExp();else if(tab==='del'&&document.activeElement!==bd.querySelector('#dQ'))vDel()}return}
   if(m.r==='ok')return toast(m.m||'Feito');
   if(m.r==='er')return toast(m.m||'Erro','er')};
 B.style.display=window.aurIsAdm?'block':'none';

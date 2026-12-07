@@ -4,7 +4,7 @@
    - Tudo que o admin faz fica em admin.log */
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 module.exports=function(X){
-const {db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf}=X;
+const {db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf,apagarUma}=X;
 const ADF=path.join(DIR,'admins.json'),LOG=path.join(DIR,'admin.log'),T0=Date.now();
 let ADM=new Set();
 const loadAdm=()=>{try{const a=JSON.parse(fs.readFileSync(ADF,'utf8'));ADM=new Set((Array.isArray(a)?a:[]).map(s=>String(s).toLowerCase()))}
@@ -53,6 +53,13 @@ const AC={
     const o=online(id);if(!o)return er(c,u0(id)+' não está online');dropTokens(id);persist();kickC(o,'Você foi removido pelo administrador');log(c,'kick '+id);ok(c,u0(id)+' expulso')},
   ban(c,m){const id=uid(m.n);if(!id)return er(c,'Jogador não encontrado');if(ADM.has(id))return er(c,'Admins não podem ser banidos (tire o acesso pelo Termux)');
     const r=clean(m.r,60);db.users[id].ban=r||1;dropTokens(id);persist();const o=online(id);if(o)kickC(o,banMsg(id));log(c,'ban '+id+' '+r);ok(c,u0(id)+' banido')},
+  apagar(c,m){const id=uid(m.n);if(!id)return er(c,'Jogador não encontrado');
+    if(ADM.has(id))return er(c,'Admins não podem ser apagados (tire o acesso pelo Termux antes)');
+    if(id===c.user)return er(c,'Você não pode apagar a própria conta');
+    if(String(m.c||'').trim().toLowerCase()!==id)return er(c,'Confirmação errada: digite o apelido igual');
+    const nome=u0(id),o=online(id);if(o){dropTokens(id);kickC(o,'Sua conta foi apagada pelo administrador')}
+    if(typeof apagarUma!=='function'||!apagarUma(id))return er(c,'Não foi possível apagar');
+    log(c,'apagar '+id);ok(c,'Conta '+nome+' apagada do servidor e do ranking');AC.users(c)},
   unban(c,m){const id=uid(m.n);if(!id)return er(c,'Jogador não encontrado');delete db.users[id].ban;persist();log(c,'unban '+id);ok(c,u0(id)+' desbanido')},
   mute(c,m){const id=uid(m.n);if(!id)return er(c,'Jogador não encontrado');if(ADM.has(id))return er(c,'Admins não podem ser silenciados');
     const min=Math.floor(+m.min);if(!(min>=1&&min<=43200))return er(c,'Minutos: de 1 a 43200');db.users[id].mute=Date.now()+min*60000;persist();

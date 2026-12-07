@@ -89,6 +89,19 @@ const topList=()=>{const n=Date.now();if(n-topC.t<20000)return topC.l;const a=[]
     if(!o){const q={n:e.n,lv:e.lv,xp:e.xp,k:e.k,lk:e.lk||null};a.push(q);mp.set(key,q)}
     else if(e.lv>o.lv||(e.lv===o.lv&&(e.xp>o.xp||(e.xp===o.xp&&e.k>o.k)))){o.lv=e.lv;o.xp=e.xp;o.k=e.k;if(!o.lk&&e.lk)o.lk=e.lk}}
   a.sort((x,y)=>y.lv-x.lv||y.xp-x.xp||y.k-x.k);topC={t:n,l:a.slice(0,10)};return topC.l};
+/* APAGAR_CONTAS_V2: apaga uma conta de vez (servidor, save, sessoes, anuncios e ranking). Usada pelo painel do admin e pelo arquivo apagar.json */
+const apagarUma=id=>{id=String(id||'').trim().toLowerCase();if(!id||!db.users[id])return 0;
+  for(const k in db.tokens)if(db.tokens[k]===id)delete db.tokens[k];
+  delete db.users[id];delete SV[id];SVd.delete(id);try{fs.unlinkSync(sf(id))}catch(e){}
+  db.market=db.market.filter(o=>o.sid!==id);
+  sbTop=sbTop.filter(e=>String(e.n).toLowerCase()!==id);try{fs.writeFileSync(RKF,JSON.stringify(sbTop))}catch(e){}
+  topC.t=0;persist();return 1};
+const AF=path.join(DIR,'apagar.json');
+const apagarContas=()=>{let l;try{l=JSON.parse(fs.readFileSync(AF,'utf8'))}catch(e){return}
+  if(!Array.isArray(l))return;let n=0;for(const x of l)n+=apagarUma(x);
+  try{fs.renameSync(AF,AF+'.feito')}catch(e){try{fs.unlinkSync(AF)}catch(e2){}}
+  console.log('Contas apagadas do servidor:',n)};
+setTimeout(apagarContas,2000);setInterval(apagarContas,30000);
 function api(q,r,u){
   const out=(o,c)=>{r.writeHead(c||200,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(o))};
   const k=q.headers['x-tok'],id=k&&db.tokens[k]&&db.users[db.tokens[k]]?db.tokens[k]:'',p=u.slice(5);
@@ -188,7 +201,7 @@ const pvCombat=(c,m)=>{const o=c.pvo;if(!c.user||!o||o.pvo!==c||!clients.has(o))
     J(o,{t:'pva',hp:pvNum(m.hp,0,0,999999)|0,mx:pvNum(m.mx,1,1,999999)|0,st:pvNum(m.st,0,0,200)|0,rs:m.rs?1:0})}
   else if(m.t==='pvd'){/* quem morreu avisa; os dois recebem o resultado e o duelo acaba */
     c.pvo=null;o.pvo=null;const r={t:'pve',w:o.nick,l:c.nick};J(c,r);J(o,r)}};
-const ADMIN=require('./admin.cjs')({db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf:a=>hostOf(a)});
+const ADMIN=require('./admin.cjs')({db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf:a=>hostOf(a),apagarUma});
 function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m=b[1]&128;let len=b[1]&127,o=2;
   if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);o=4}else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));o=10}
   if(len>2e6){c.sock.destroy();return}const need=o+(m?4:0)+len;if(b.length<need)return;
