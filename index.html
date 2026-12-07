@@ -3826,7 +3826,7 @@ return o};
 <script>
 /* ===== ESPADA AURORA: forjada no Altar antigo com as 6 armas dos chefes das dungeons ===== */
 (function(){try{
-const ST=[10,11,12,14,15,13],CO=['#6bd24a','#f6d060','#bfeaff','#c0c4d0','#ff6a2a','#b070ff'],ex=WP.find(w=>/Excalibur/i.test(w[0])),AUP=ex?ex[1]-1:48;
+const ST=[10,11,12,14,15,13],CO=['#6bd24a','#f6d060','#bfeaff','#c0c4d0','#ff6a2a','#b070ff'],ex=WP.find(w=>/Excalibur/i.test(w[0])),AUP=ex?ex[1]-5:48;
 const AUR=WP.push(['Aurora',AUP,'sw'])-1;
 WF[AUR]=Object.assign({bl:'#fff8d6',hl:'#ffd84a',hc:'#fff2a8',rc:1.4,sp:1,tr:1,sn:'aurora'},{ds:'poderes das 6 lâminas fundidos'});
 let AF=0;const AFM=40;
@@ -4294,7 +4294,7 @@ E.m6=mk(["..dddd..",".dyyyyw.","dyyywyyw","dyyyyyyw",".dyyyyw.","..dyyw..","...d
 E.m7=mk(["......dd",".....dgd","....dbd.","...gbd..","..dbd...",".gbd....","dbd.....","dd......"],{d:'#2a1808',b:'#b0702e',g:'#ffc83a'});
 E.m8=mk([".dddddd.",".dwwwwd.","..dwwd..","...dd...","..dyyd..",".dyyyyd.",".dyyyyd.",".dddddd."],{d:'#5c3d05',w:'#bfeaff',y:'#ffc83a'});
 /* a arma */
-WP.push(['Machado Rhitta',55,'sw']);
+WP.push(['Machado Rhitta',59,'sw']);
 WF.push(Object.assign({bl:'#e6edf5',hl:'#c9a227',hc:'#fff',rc:1,sp:1},{bl:'#6b4a0c',hl:'#ffc83a',hc:'#ffc83a',rc:1.5,sp:1.15,tr:1,sn:'sun',ds:'onda solar'}));
 const AXI=WP.length-1;window.AXI=AXI;WSS[AXI]={s:'axe',a:'overhead'};
 {const c=document.createElement('canvas');c.width=52;c.height=22;const q=c.getContext('2d');q.translate(5,11);const r=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
@@ -4963,7 +4963,7 @@ NOTAS.unshift(['06/12/2026 (Leviatã compartilhado)',['O Leviatã agora é um s�
 
 /* ===== CAJADO DO LEVIATÃ: recompensa do Leviatã. 4 tiros em sequência; o 4º é uma grande onda que paralisa por 3 s e deixa lento por mais 3 s ===== */
 try{(()=>{
-const ST=WP.push(['Cajado do Leviatã',54,'gn'])-1;window.LEVST=ST;
+const ST=WP.push(['Cajado do Leviatã',56,'gn'])-1;window.LEVST=ST;
 WF[ST]=Object.assign({bl:'#2a8ab0',hl:'#8a3ad8',hc:'#d9b8ff',fc:'#d9b8ff',rc:1,sp:1},{ds:'4º tiro: onda que paralisa 3s e deixa lento 3s'});
 const _ws=wSpr;wSpr=function(i){if(i!==ST)return _ws(i);if(WSC[i])return WSC[i];const c=document.createElement('canvas');c.width=52;c.height=22;const q=c.getContext('2d'),r=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x+5,y+11,w,h)};
 const BD='#3b1d5e',DK='#1a0f2b',DD='#07040d',LT='#9a5ae0';
