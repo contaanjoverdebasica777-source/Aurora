@@ -81,6 +81,8 @@ const AC={
     else if(m.n){const id=uid(m.n);if(!id)return er(c,'Jogador não encontrado');if(id===c.user)return er(c,'Esse é você');const o=online(id);if(!o||!o.seen)return er(c,u0(id)+' não está online');T.push(o)}
     const lk=c.look||null,q=Array.isArray(c.q)?c.q:null;T.forEach((o,i)=>J(o,{t:'tp',dom:1,i:i+1,by:c.nick,lk,q}));
     J(c,{t:'tp',dom:1,self:1,i:0,by:c.nick,lk,q});
+    /* todos os outros jogadores online só assistem: veem a cutscene e ouvem o áudio, sem ser puxados */
+    for(const o of clients){if(!o.user||o===c||T.includes(o))continue;J(o,{t:'tp',dom:1,watch:1,by:c.nick,lk,q})}
     log(c,'dominio '+(m.all?'TODOS('+T.length+')':T.length?T[0].nick:'so ele'));ok(c,'Expansão de Domínio!'+(T.length?' '+T.length+' puxado(s)':''))},
   back(c,m){let n=0;for(const o of clients){if(!o.user||!o.seen)continue;J(o,{t:'tp',back:1,by:c.nick});n++}
     log(c,'dominio desfeito');ok(c,'Expansão desfeita ('+n+' online)')},
