@@ -184,17 +184,19 @@ const PVQ=[],PVT=120000;
 const pvOut=c=>{const i=PVQ.indexOf(c);if(i>=0)PVQ.splice(i,1)};
 /* revanche: lembra o par por 35 s depois do fim do duelo */
 const pvNoRe=c=>{const o=c.pvr;c.pvr=null;c.pvk=0;if(o&&o.pvr===c){o.pvr=null;o.pvk=0;J(o,{t:'pvr',a:'no',m:(c.nick||'Oponente')+' não quer revanche.'})}};
-const pvFree=c=>{pvNoRe(c);const o=c.pvo;c.pvo=null;if(o&&o.pvo===c){o.pvo=null;J(o,{t:'pvl',m:(c.nick||'Oponente')+' saiu do duelo.'})}};
+const pvFree=(c,why)=>{pvNoRe(c);const o=c.pvo;c.pvo=null;if(o&&o.pvo===c){o.pvo=null;const n=(c.nick||'Oponente')+(why||' saiu do duelo');
+  /* saida nos primeiros 8 s cancela a partida, sem vencedor */
+  if(Date.now()-c.pvst<8000){const x={t:'pvc',m:'Partida cancelada: '+n+'.'};J(o,x);J(c,x)}else J(o,{t:'pvl',m:n+'.'})}};
 const pvMsg=(c,m)=>{if(!c.user||!c.nick)return J(c,{t:'pvx',m:'Entre na sua conta para jogar PvP.'});
   const now=Date.now();
   if(m.a==='join'){if(now-(c.pvt|0)<500)return;c.pvt=now;if(c.pvo)return;pvNoRe(c);if(PVQ.includes(c))return J(c,{t:'pvw'});
     let o=null;while(PVQ.length){const x=PVQ.shift();if(x!==c&&clients.has(x)&&x.user&&x.user!==c.user&&!x.pvo){o=x;break}}
     if(!o){PVQ.push(c);c.pvs=now;return J(c,{t:'pvw'})}
-    c.pvo=o;o.pvo=c;J(c,{t:'pvm',o:o.nick,lv:o.lv|0});J(o,{t:'pvm',o:c.nick,lv:c.lv|0})}
+    c.pvo=o;o.pvo=c;c.pvst=o.pvst=now;J(c,{t:'pvm',o:o.nick,lv:o.lv|0});J(o,{t:'pvm',o:c.nick,lv:c.lv|0})}
   else if(m.a==='again'){const o=c.pvr;
     if(!o||o.pvr!==c||!clients.has(o)||!o.user||o.pvo||c.pvo||now-c.pvrt>35000)return J(c,{t:'pvr',a:'no',m:'Revanche indisponível.'});
     if(c.pvk)return;c.pvk=1;if(!o.pvk)return J(o,{t:'pvr',a:'ask'});
-    c.pvr=o.pvr=null;c.pvk=o.pvk=0;pvOut(c);pvOut(o);c.pvo=o;o.pvo=c;
+    c.pvr=o.pvr=null;c.pvk=o.pvk=0;pvOut(c);pvOut(o);c.pvo=o;o.pvo=c;c.pvst=o.pvst=now;
     J(c,{t:'pvr',a:'go',o:o.nick});J(o,{t:'pvr',a:'go',o:c.nick})}
   else if(m.a==='leave'){pvOut(c);pvFree(c);J(c,{t:'pvl',m:''})}};
 setInterval(()=>{const now=Date.now();for(const c of [...PVQ])if(!clients.has(c)||now-c.pvs>PVT){pvOut(c);if(clients.has(c))J(c,{t:'pvl',m:'Nenhum oponente encontrado. Tente de novo.'})}},5000);
@@ -266,7 +268,7 @@ srv.on('upgrade',(req,sock)=>{const k=req.headers['sec-websocket-key'];if(!k){so
   sock.setNoDelay(true);sock.setKeepAlive(true,20000);
   const c={sock,alive:Date.now(),buf:Buffer.alloc(0),user:null,nick:'',x:0,y:0,a:5,lv:1,seen:0,at:0,an:0,lkv:0,sl:{},last:'',busy:0,pt:0,nb:0,host:false,rl:null,pc:-1,asince:0,ht:0,hn:0};clients.add(c);
   sock.on('data',d=>{c.alive=Date.now();c.buf=Buffer.concat([c.buf,d]);frames(c)});
-  const drop=()=>{if(clients.delete(c)&&c.user){rosterDirty=1;renderPanel()}c.host=false;try{pvOut(c);pvFree(c)}catch(e){}try{tDrop(c)}catch(e){}};sock.on('close',drop);sock.on('error',drop)});
+  const drop=()=>{if(clients.delete(c)&&c.user){rosterDirty=1;renderPanel()}c.host=false;try{pvOut(c);pvFree(c,' perdeu a conexão')}catch(e){}try{tDrop(c)}catch(e){}};sock.on('close',drop);sock.on('error',drop)});
 const hostOf=a=>{for(const o of clients)if(o.user&&o.host&&o.a===a)return o;return null};
 function elect(now){const by=new Map();for(const c of clients)if(c.user&&c.seen){let l=by.get(c.a);if(!l)by.set(c.a,l=[]);l.push(c)}
   for(const [a,list] of by){const ok=c=>now-c.pt<1500;let h=list.find(c=>c.host)||null;
