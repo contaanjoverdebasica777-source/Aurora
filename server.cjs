@@ -258,6 +258,9 @@ function onMsg(c,m,raw){
   else if(m.t==='sr'){if(!c.host||typeof m.to!=='string')return;for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&o.nick===m.to){send(o,JSON.stringify({t:'sr',ok:m.ok?1:0,b:String(m.b||'').slice(0,16),m:String(m.m||'').slice(0,140)}));break}}
   else if(m.t==='trd'&&c.user){tMsg(c,m)}
   else if(m.t==='pvq'){pvMsg(c,m)}
+  else if(m.t==='pvv'){const now=Date.now();if(now-(+c.vt||0)>1000){c.vt=now;c.vn=0}if(++c.vn>40||!c.seen||!raw||raw.length>12000)return;
+    const l=x=>(Array.isArray(x)?x.slice(0,16):[]).filter(o=>o&&typeof o==='object');
+    const d=JSON.stringify({t:'pvv',n:c.nick,a:c.a,s:l(m.s),p:l(m.p),r:l(m.r)});for(const o of clients)if(o!==c&&o.user&&o.seen&&o.a===c.a)send(o,d)}
   else if(m.t==='pvh'||m.t==='pva'||m.t==='pvd'){pvCombat(c,m)}
   else if(m.t==='adm'){ADMIN.handle(c,m)}
   else if(m.t==='gack'){ADMIN.ack(c.user,m.l)}

@@ -2417,8 +2417,6 @@ const gAtk=m=>{const o=M.get(m.n);if(!o)return;if(m.sk&&SKM[m.sk])o.sf={k:m.sk,t
 if(GA.length>40)GA.shift();if(GP.length>80)GP.shift();
 if(k=='sw'||k=='sc')GA.push({o,k,w,f,sd:m.sd<0?-1:1,cb:m.cb|0,t:14});
 else if(k=='gn'){const c=(WF[w]&&WF[w].fc)||'#ffe9a0';GP.push({x:x+Math.cos(f)*8,y:y+Math.sin(f)*8,vx:Math.cos(f)*5.5,vy:Math.sin(f)*5.5,l:55,c});GA.push({o,k,w,f,t:6})}
-else if(k=='m0'||k=='k0')GP.push({x,y,vx:Math.cos(f)*3.2,vy:Math.sin(f)*3.2,l:90,c:k=='m0'?'#ff8a2a':cl});
-else if(k=='m1'||k=='k1')GA.push({o,k:'ring',c:k=='m1'?'#ffd84a':cl,r:4,m:60,t:20});
 else if(k=='m2'||k=='k2')GA.push({o,k:'aura',c:k=='m2'?'#7ad0ff':cl,t:Math.max(60,Math.min(420,m.d|0||180))})};
 const IDS=['teo','lyra','mk0','mk2'];
 function remSk(o,cx,cy){const s=o.sf;if(!s||s.t<=0)return;const f=s.t/s.m,p=1-f,a=s.a,ca=Math.cos(a),sa=Math.sin(a),k=s.k;s.t--;X.save();X.globalAlpha=f;
@@ -7436,6 +7434,32 @@ window.pvpHide=()=>{ps='menu';clearInterval(sI);clearTimeout(sT);window.PVPO=0;i
    if(m.t==='pvr'){if(m.a==='go')rematch(m);else if(m.a==='ask')note('O oponente quer revanche!');else noRe(m.m||'Revanche indisponível.');return}
    if(m.t==='pvl'&&!over&&m.m){done({w:window.aurNick?aurNick():'',l:foe()},1);return}}
   return prev&&prev.apply(this,arguments)};
+})();
+</script>
+<script>
+/* VER_ATAQUES: envia os efeitos visuais dos golpes e poderes para quem esta na mesma area (so desenho, sem dano). */
+(()=>{
+ let win=0,gun=0,R=[],P=[],G2=[],seen=new WeakSet();
+ const flat=o=>{const r={};for(const k in o){const v=o[k];if(k!=='d'&&k!=='cr'&&(typeof v==='number'&&isFinite(v)||typeof v==='boolean'||typeof v==='string'&&v.length<=32))r[k]=v}return r};
+ const mark=()=>{for(const l of [SFX,pp,rg])for(const o of l)seen.add(o)};
+ const flush=()=>{const take=(l,f)=>{const r=[];for(const o of l)if(!seen.has(o)){seen.add(o);if(!f||f(o))r.push(flat(o))}return r.slice(0,16)};
+  const s=take(SFX),p=take(pp,o=>!gun||o.vk),r=take(rg);
+  if((s.length||p.length||r.length)&&window.aurSnd)aurSnd({t:'pvv',s,p,r})};
+ const hook=(fn,isGun)=>function(){if(!win)mark();const sid=pl.sid,mp=G.mp,r=fn.apply(this,arguments);
+  if(pl.sid!==sid||G.mp<mp){win=45;gun=isGun&&WP[G.wp][2]==='gn';flush()}return r};
+ useWeapon=hook(useWeapon,1);cast=hook(cast,0);
+ const up=update;update=function(){up.apply(this,arguments);if(win>0){win--;flush()}
+  R=R.filter(f=>--f.l>0);P=P.filter(p=>{p.x+=+p.vx||0;p.y+=+p.vy||0;return --p.l>0&&!sol(p.x,p.y)});G2=G2.filter(g=>{g.r+=(g.m-g.r)*.25;return --g.l>0})};
+ const prev=window.aurPvp;
+ window.aurPvp=function(m){
+  if(m&&m.t==='pvv'){if(m.a!==cur)return;window.aurVfxN=(window.aurVfxN|0)+1;
+   R=R.concat(m.s||[]).slice(-60);P=P.concat(m.p||[]).slice(-60);G2=G2.concat(m.r||[]).slice(-20);return}
+  return prev&&prev.apply(this,arguments)};
+ const df=drawFX;drawFX=function(){df.apply(this,arguments);if(mode!=='play')return;
+  const safe=f=>{X.save();try{f()}catch(e){}X.restore()};
+  R.forEach(f=>safe(()=>drawSFX(f)));
+  P.forEach(p=>safe(()=>{if(p.vk)return drawPW(p);const z=p.sz||3;X.fillStyle=p.fc||p.c||'#ffb347';X.fillRect(p.x-z,p.y-z,z*2,z*2);X.fillStyle='#fff';X.fillRect(p.x-1,p.y-1,2,2)}));
+  G2.forEach(g=>safe(()=>{X.strokeStyle='#ffd84a';X.lineWidth=2;X.beginPath();X.arc(g.x,g.y,Math.max(1,g.r),0,6.3);X.stroke()}))};
 })();
 </script>
 <script>document.documentElement.classList.remove('boot')</script>
