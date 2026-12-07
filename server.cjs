@@ -136,7 +136,10 @@ db.trd=db.trd||{};const TRD=new Map();
 const tNick=n=>{for(const x of clients)if(x.user&&x.nick===n)return x};
 const tOf=n=>{for(const T of TRD.values())if(T.a===n||T.b===n)return T};
 const tOth=s=>s==='a'?'b':'a';
-const tClean=o=>{o=o&&typeof o==='object'?o:{};const it=[],wl={};for(const x of Array.isArray(o.it)?o.it:[]){if(typeof x==='string'&&/^[ws]\d{1,2}$/.test(x)&&!it.includes(x)&&it.length<8){it.push(x);if(x[0]==='w')wl[x]=Math.max(0,Math.min(10,((o.wl&&o.wl[x])|0)))}}return{g:Math.max(0,Math.min(1e7,o.g|0)),p:Math.max(0,Math.min(999,o.p|0)),it,wl}};
+const tClean=o=>{o=o&&typeof o==='object'?o:{};const num=(x,M)=>Math.max(0,Math.min(M,Math.floor(+x)||0)),it=[],wl={},m={};
+  for(const x of Array.isArray(o.it)?o.it:[]){if(typeof x==='string'&&/^([wsar]\d{1,2}|v\.(cl|au|mt|sk)\.[a-z]{2,8})$/.test(x)&&x!=='v.cl.ag'&&!it.includes(x)&&it.length<24){it.push(x);if(x[0]==='w')wl[x]=num(o.wl&&o.wl[x],10)}}
+  for(let i=0;i<30;i++){const n=num(o.m&&o.m['m'+i],999);if(n)m['m'+i]=n}
+  return{g:num(o.g,1e7),gm:num(o.gm,1e6),p:num(o.p,999),al:num(o.al,9999),m,it,wl}};
 const tSnap=T=>{for(const s of ['a','b']){const x=tNick(T[s]);if(x)J(x,{t:'trs',w:T[tOth(s)],my:T.o[s],th:T.o[tOth(s)],mk:T.k[s],tk:T.k[tOth(s)],r:T.r,ph:T.ph})}};
 const tEnd=(T,why,except)=>{TRD.delete(T.key);
   if(T.ph===1&&T.id){db.trd[T.id]={a:T.a,b:T.b,st:'x',pa:1,pb:1,t:Date.now()};persist();for(const s of ['a','b']){const x=tNick(T[s]);if(x)J(x,{t:'tra',id:T.id,m:x===except?'':(why||'')})}}
@@ -150,6 +153,7 @@ const tDrop=c=>{if(!c.nick)return;const T=tOf(c.nick);if(T&&!tNick(c.nick))tEnd(
 setInterval(()=>{const now=Date.now();for(const T of [...TRD.values()]){if(T.ph===-1&&now-T.tm>30000)tEnd(T,'O pedido de troca expirou.');else if(T.ph===1&&now-T.tm>10000)tEnd(T,'A troca demorou demais e foi cancelada. Itens devolvidos.');else if(T.ph===0&&now-T.tm>900000)tEnd(T,'Troca cancelada por inatividade.')}
   for(const id in db.trd){if(now-(db.trd[id].t|0)>7*864e5)delete db.trd[id]}},2000);
 const tMsg=(c,m)=>{const now=Date.now();if(now-(c.tt|0)>5000){c.tt=now;c.tn=0}if(++c.tn>40)return;const a=String(m.a||''),me=c.nick;
+  if((a==='req'||a==='acc')&&m.v!==3)return J(c,{t:'trx',m:'Atualize o jogo para trocar.'});
   if(a==='req'){const w=String(m.w||''),o=tNick(w);if(!o||w===me)return J(c,{t:'trx',m:'Jogador offline.'});if(tOf(me)||tOf(w))return J(c,{t:'trx',m:'Já existe uma troca em andamento.'});
     const key=me+'|'+w;TRD.set(key,{key,a:me,b:w,ph:-1,o:{a:null,b:null},k:{a:0,b:0},r:0,id:null,rd:{a:0,b:0},tm:now});J(o,{t:'trq',n:me});return}
   if(a==='ack')return tAck(c,String(m.id||''));

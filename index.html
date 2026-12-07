@@ -1088,11 +1088,11 @@ else if(c=='laser'){b.la+=.012*b.sw2;const px=pl.x+8-b.x,py=pl.y+10-b.y;if(px*Ma
 if(b.k==1&&!b.sm&&b.hp<b.mh*.5){b.sm=1;sp('skel',b.x-30,b.y);sp('skel',b.x+30,b.y)}
 b.x=Math.max(3*T,Math.min((MW-3)*T,b.x));b.y=Math.max(3*T,Math.min((MH-3)*T,b.y));
 if(c!='tp'&&ds<d.sz/2+4)hurt(c=='dash'?d.d*1.4:d.d);b.t++}
-function respawn(){G.hp=mh();G.mp=mmp();G.gold=G.gold*.75|0;const w5=cur==5,dgp=A().dg&&cur!=VOL.CI?A().ptl[0]:null;pl=newP();mode='play';if(dgp){enter(5);pl.x=dgp[3]*T;pl.y=dgp[4]*T}else{enter(5);pl.x=HX*T;pl.y=(HY+4)*T}}
+function respawn(){G.hp=mh();G.mp=mmp();G.gold=G.gold*.75|0;pl=newP();mode='play';enter(5);pl.x=HX*T;pl.y=(HY+4)*T}
 function start(){G=newG();G.hp=mh();G.mp=mmp();pl=newP();mode='play';enter(5);pl.x=HX*T;pl.y=(HY+4)*T;dlg(PRO)}
 function load(){try{const sd=JSON.parse(localStorage.getItem(SK));G=Object.assign(newG(),sd);['gold','xp','pot','sp'].forEach(k=>{if(!isFinite(G[k])||G[k]==null)G[k]=0});if(G.lv>100){G.lv=100;G.xp=0}if(!sd.ow){G.ow=WP.map((_,i)=>+(i<=G.wp));G.os=SH.map((_,i)=>+(i<=G.sh))}if(!sd.hb){G.hb=[null,'pot',null,null,null];G.hb[0]='w'+G.wp;if(G.sh>=0)G.hb[2]='s'+G.sh}}catch(e){G=newG()}if(G.hp<=0)G.hp=mh();G.mp=Math.min(G.mp,mmp());G.hp=Math.min(G.hp,mh());for(let i=0;i<QS.length;i++){G.qs[i]=G.qs[i]|0;G.qc[i]=G.qc[i]|0}G.sb=G.sb||{};G.seen=G.seen||{};pl=newP();pl.x=G.x;pl.y=G.y;mode='play';if(!G.ar){pl.x=HX*T;pl.y=(HY+4)*T}enter(G.ar||5);if(G.bd[0]&&G.bd[1]&&G.bd[2]&&!G.sty)dlg(STORY,()=>{G.sty=1;G.op=1;save();mode='end'})}
 function update(){tm++;if(msg.l>0)msg.l--;if(sv>0)sv--;if(mode=='play'&&(hold.Space||(AIM.on&&AIM.drag))){if(AIM.on){pl.face=AIM.a;pl.al=2}PR.Space=1};if(mode=='play'&&AIM.q>0){AIM.q--;pl.face=AIM.qa;pl.al=2;PR.Space=1}if(mode!='play'){AIM.drag=0;AIM.q=0}const vs=mode=='play'?'visible':'hidden';if(tc.style.visibility!=vs)tc.style.visibility=vs;
-if(mode=='title'){const n=hs?2:1;if(pr('ArrowDown','KeyS'))sel=(sel+1)%n;if(pr('ArrowUp','KeyW'))sel=(sel+n-1)%n;if(pr('KeyN'))mode='notas';else if(pr('KeyL')){goShopVila()}else if(pr('Enter','Space','KeyE')){if(sel==0){if(hs&&!confirm('ATENCAO: ja existe um jogo salvo.\nComecar um NOVO jogo apaga o seu personagem (nivel, itens e ouro).\n\nTem certeza?'))return;start()}else load()}}
+if(mode=='title'){const n=hs?2:1;if(pr('ArrowDown','KeyS'))sel=(sel+1)%n;if(pr('ArrowUp','KeyW'))sel=(sel+n-1)%n;if(pr('KeyN'))mode='notas';else if(pr('KeyL')){goShopVila()}else if(pr('Enter','Space','KeyE')){if(sel==0){if(hs)aurAsk('NOVO JOGO','Já existe um jogo salvo. Começar um novo jogo apaga o seu personagem (nível, itens e ouro). Tem certeza?',null,ok=>{if(ok&&mode=='title')start()});else start()}else load()}}
 else if(mode=='notas'){if(pr('ArrowLeft','KeyA'))npg=Math.max(0,npg-1);if(pr('ArrowRight','KeyD'))npg=Math.min(NOTAS.length-1,npg+1);if(pr('Escape','KeyN','Backspace','Enter'))mode='title'}
 else if(mode=='play'){upP();en.forEach(e=>{if(e.frz>0){e.frz--;return}if(e.slw>0){e.slw--;if(tm&1)return}upE(e)});statusTick();mist();en=en.filter(e=>!e.dead);if(bo&&mode=='play'){if(bo.frz>0)bo.frz--;else if(bo.slw>0&&(bo.slw--,tm&1)){}else bo.k==9?upR():upB()}
 pj=pj.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.l--;if(p.l<=0||sol(p.x,p.y))return 0;if(hyp(p.x-pl.x-8,p.y-pl.y-10)<7){p.r?rhit():hurt(p.d);return 0}return 1});
@@ -1114,7 +1114,7 @@ if(b){const c=ECO.shop(['pot','w1','s1','w3','w4','w5','s2','w8'][b-1]);let ok=G
 if(ok&&b>5){G.gold-=c;if(b==7){G.os[2]=1;G.sh=Math.max(G.sh,2);hbAdd('s2')}else{const w=b==6?5:8;G.ow[w]=1;hbAdd('w'+w)}bp(520,.1);shopMsg='Compra feita!';save()}else if(ok){G.gold-=c;if(b==1)G.pot++;if(b==2){G.ow[1]=1;G.wp=Math.max(G.wp,1);hbAdd('w1')}if(b==3){G.os[1]=1;G.sh=Math.max(G.sh,1);hbAdd('s1')}if(b>3){G.ow[b-1]=1;hbAdd('w'+(b-1))}bp(520,.1);shopMsg='Compra feita!';save()}else{shopMsg=G.gold<c?'Ouro insuficiente.':'Você já tem esse item ou um melhor.';bp(120)}}}}
 else if(mode=='mkt'){const R=mkRows();if(pr('Escape','Tab','KeyB')){mode='play';save();document.getElementById('btnVendas').style.display='none'}
 if(pr('ArrowLeft','KeyA','ArrowRight','KeyD')){mst={t:1-mst.t,s:0};mkm=''}
-if(mst.t&&pr('KeyF')){const q=prompt('Pesquisar item:',mq);if(q!==null){mq=q.trim();mst.s=0}}
+if(mst.t&&pr('KeyF')){aurAsk('PESQUISAR','Nome do item:',mq,q=>{if(q!==null&&mode=='mkt'){mq=q.trim();mst.s=0}})}
 if(pr('ArrowDown','KeyS'))mst.s=Math.min(R.length-1,mst.s+1);if(pr('ArrowUp','KeyW'))mst.s=Math.max(0,mst.s-1);
 if(pr('KeyE','Enter')&&R[mst.s]&&R[mst.s].f){mkm=R[mst.s].f();mst.s=Math.max(0,Math.min(mst.s,mkRows().length-1));save()}}
 else if(mode=='menu'){if(pr('Tab','Escape','KeyI'))mode='play';else if(pr('KeyK'))mode='tree'}
@@ -3007,38 +3007,81 @@ function rS(force){const d=$('sxS');if(!force&&(!d||d.style.display!='block'))re
  const s=el('sxS','sx',h);s.onclick=e=>{const t=e.target.dataset||{};if(t.r){FR=FR.filter(x=>x!=t.r);sv();tx(t.r,{k:'fx'})}else if(t.y){acceptFr(t.y)}else if(t.n){FQ=FQ.filter(x=>x!=t.n);tx(t.n,{k:'fd'})}else if(t.l)leave();else if(t.i){inv[t.i]=inv[t.i]||{};inv[t.i].pt=1;tx(t.i,{k:'pi'});note('Convite de equipe enviado.')}else return;rS(1)}}
 const acceptFr=n=>{FQ=FQ.filter(x=>x!=n);if(!FR.includes(n))FR.push(n);sv();tx(n,{k:'fa'});note('Agora você e '+esc(n)+' são amigos!');rS()};
 setInterval(()=>{sb.style.display=me&&mode=='play'?'flex':'none';rS()},2000);
-/* ---- troca (v2): o servidor guarda ofertas e confirmacoes e conclui em 2 fases (reserva -> conclui). Sem duplicar item. ---- */
-const ITEMS=()=>{const l=[];if(G.pot>0)l.push(['pot','Poção de Cura ('+G.pot+')']);WP.forEach((w,i)=>{if(G.ow[i]&&i!=G.wp)l.push(['w'+i,w[0]+(wlv(i)?' +'+wlv(i):'')])});SH.forEach((s,i)=>{if(G.os[i]&&i!=G.sh)l.push(['s'+i,s[0]])});return l};
-const nm=(id,wl)=>id[0]=='p'?'Poção de Cura':id[0]=='w'?(WP[+id.slice(1)]||['?'])[0]+(((wl?wl[id]:wlv(+id.slice(1)))|0)?' +'+((wl?wl[id]:wlv(+id.slice(1)))|0):''):(SH[+id.slice(1)]||['?'])[0];
-const validOf=o=>{if(!o||typeof o!='object')return null;const g=Math.max(0,Math.min(1e7,o.g|0)),p=Math.max(0,Math.min(999,o.p|0)),it=(Array.isArray(o.it)?o.it:[]).filter(x=>typeof x=='string'&&/^[ws]\d{1,2}$/.test(x)&&(x[0]=='w'?WP[+x.slice(1)]:SH[+x.slice(1)])).slice(0,8),wl={};it.forEach(x=>{if(x[0]=='w')wl[x]=Math.max(0,Math.min(10,(o.wl&&o.wl[x])|0))});return{g,p,it,wl}};
-const wlOf=()=>{TR.my.wl={};TR.my.it.forEach(id=>{if(id[0]=='w')TR.my.wl[id]=wlv(+id.slice(1))})};
-const canGive=o=>G.gold>=o.g&&G.pot>=o.p&&o.it.every(id=>id[0]=='w'?G.ow[+id.slice(1)]&&G.wp!=+id.slice(1):G.os[+id.slice(1)]&&G.sh!=+id.slice(1));
-const tsend=o=>{o.t='trd';window.aurSnd&&aurSnd(o)};
+/* ---- troca (v3): tudo menos os fragmentos do Cristal; o servidor guarda ofertas e conclui em 2 fases ---- */
+const VT={cl:()=>CL,au:()=>AU,mt:()=>MT,sk:()=>SKN},VN={cl:'Classe',au:'Aura',mt:'Montaria',sk:'Skin'};
+const num=(x,m)=>Math.max(0,Math.min(m,Math.floor(+x)||0)),key=id=>id.split('.'),idx=id=>+id.slice(1);
+const def=id=>{try{if(id[0]=='v'){const[,c,k]=key(id);return k!='ag'&&VT[c]&&VT[c]()[k]}if(id[0]=='w')return WP[idx(id)];if(id[0]=='s')return SH[idx(id)];return DRG.e[id]}catch(e){return null}};
+const has=id=>id[0]=='v'?!!SS.own[key(id)[2]]:id[0]=='w'?!!G.ow[idx(id)]:id[0]=='s'?!!G.os[idx(id)]:!!(G.oa&&G.oa[id]);
+const used=id=>id[0]=='v'?SS.eq[key(id)[1]]==key(id)[2]:id[0]=='w'?G.wp==idx(id):id[0]=='s'?G.sh==idx(id):G.ea==id||G.er==id;
+const nm=(id,wl)=>{const d=def(id);if(!d)return'?';if(id[0]=='v')return VN[key(id)[1]]+': '+d.n;if(id[0]=='w'){const l=(wl?wl[id]:wlv(idx(id)))|0;return d[0]+(l?' +'+l:'')}return id[0]=='s'?d[0]:d.n};
+const IMG={},icon=id=>{if(IMG[id])return IMG[id];try{const c=id[0]=='w'?WIC0(idx(id)):id[0]=='s'?shIcon(idx(id)):id[0]=='v'?null:dgIcon(id);if(c&&c.toDataURL)return IMG[id]='<img src="'+c.toDataURL()+'">'}catch(e){}const d=id[0]=='v'&&def(id);return'<i style="background:'+((d&&d.col)||'#c9a24a')+'"></i>'};
+const dot=c=>'<i style="background:'+c+'"></i>';
+/* itens com quantidade: [chave, nome, cor, quanto tenho] */
+const QT=()=>[['g','Ouro','#ffd84a',G.gold|0],['gm','Gemas','#5ae0ff',SS.gems|0],['p','Poção de Cura','#ff5a7a',G.pot|0],['al','Almas','#b8a6ff',G.al|0]].concat(DMT.map((d,k)=>['m'+k,d[0],d[1],(G.mat&&G.mat['m'+k])|0]));
+const MAXQ={g:1e7,gm:1e6,p:999,al:9999};
+const qget=(o,k)=>(k[0]=='m'?o.m[k]:o[k])|0,qset=(o,k,v)=>{if(k[0]=='m'){if(v)o.m[k]=v;else delete o.m[k]}else o[k]=v};
+const have=k=>{const q=QT().find(q=>q[0]==k);return q?q[3]:0};
+const addQ=(k,v)=>{if(!v)return;if(k=='g')G.gold+=v;else if(k=='p')G.pot+=v;else if(k=='gm')SS.gems=(SS.gems|0)+v;else if(k=='al')G.al=(G.al|0)+v;else{G.mat=G.mat||{};G.mat[k]=(G.mat[k]|0)+v}};
+const empty=()=>({g:0,gm:0,p:0,al:0,m:{},it:[],wl:{}});
+const validOf=o=>{if(!o||typeof o!='object')return null;const r=empty();for(const k in MAXQ)r[k]=num(o[k],MAXQ[k]);DMT.forEach((_,i)=>{const v=num(o.m&&o.m['m'+i],999);if(v)r.m['m'+i]=v});r.it=(Array.isArray(o.it)?o.it:[]).filter(x=>typeof x=='string'&&/^([wsar]\d{1,2}|v\.(cl|au|mt|sk)\.[a-z]{2,8})$/.test(x)&&def(x)).slice(0,24);r.it.forEach(x=>{if(x[0]=='w')r.wl[x]=num(o.wl&&o.wl[x],10)});return r};
+const qkeys=o=>['g','gm','p','al',...Object.keys(o.m)].filter(k=>qget(o,k));
+const canGive=o=>qkeys(o).every(k=>have(k)>=qget(o,k))&&o.it.every(id=>has(id)&&!used(id));
+const take=o=>{qkeys(o).forEach(k=>addQ(k,-qget(o,k)));o.it.forEach(id=>{if(id[0]=='w'){G.ow[idx(id)]=0;WLM()[idx(id)]=0}else if(id[0]=='s')G.os[idx(id)]=0;else if(id[0]=='v'){const k=key(id)[2];delete SS.own[k];G.nr=G.nr||{};G.nr[k]=1}else delete G.oa[id]});ssave()};
+const give=(o,hb)=>{qkeys(o).forEach(k=>addQ(k,qget(o,k)));o.it.forEach(id=>{if(id[0]=='w'){G.ow[idx(id)]=1;WLM()[idx(id)]=Math.max(WLM()[idx(id)]|0,(o.wl&&o.wl[id])|0)}else if(id[0]=='s')G.os[idx(id)]=1;else if(id[0]=='v')SS.own[key(id)[2]]=1;else{G.oa=G.oa||{};G.oa[id]=1}if(hb&&(id[0]=='w'||id[0]=='s'))try{hbAdd(id)}catch(e){}});ssave()};
+const list=o=>qkeys(o).map(k=>qget(o,k)+'x '+(QT().find(q=>q[0]==k)||[0,k])[1]).concat(o.it.map(id=>nm(id,o.wl)));
+const tsend=o=>{o.t='trd';o.v=3;window.aurSnd&&aurSnd(o)};
 const QU=[];window.aurTrd=m=>{QU.push(m);pump()};
 const pump=()=>{if(mode!='play'||!me)return;while(QU.length){try{trh(QU.shift())}catch(e){console.error(e)}}};
 setInterval(()=>{pump();if(mode=='play'&&me&&G.esc&&Object.keys(G.esc).length&&window.aurIsOnline&&aurIsOnline())tsend({a:'tq',ids:Object.keys(G.esc)})},4000);
-const sendOf=()=>{wlOf();TR.mk=0;TR.tk=0;tsend({a:'off',o:TR.my});rT()};
-const giveBack=(id)=>{const e=G.esc&&G.esc[id];if(!e)return 0;G.gold+=e.g|0;if(e.p)gv('pot',e.p);(e.it||[]).forEach(x=>{const k=+x.slice(1);if(x[0]=='w'){G.ow[k]=1;WLM()[k]=Math.max(WLM()[k]|0,(e.wl&&e.wl[x])|0)}else G.os[k]=1});delete G.esc[id];try{save()}catch(x){}return 1};
+const sendOf=()=>{TR.my.wl={};TR.my.it.forEach(id=>{if(id[0]=='w')TR.my.wl[id]=wlv(idx(id))});TR.mk=0;TR.tk=0;tsend({a:'off',o:TR.my});rT()};
+const giveBack=id=>{const e=G.esc&&G.esc[id];if(!e)return 0;give(validOf(e)||empty());delete G.esc[id];try{save()}catch(x){}return 1};
 function trh(m){const k=m.t;
  if(k=='trq'){note('⇄ <b>'+esc(m.n)+'</b> quer trocar com você.',[['Recusar',()=>tsend({a:'dec'})],['Trocar',()=>tsend({a:'acc'}),1]])}
- else if(k=='trs'){const v=validOf(m.my)||{g:0,p:0,it:[],wl:{}},t=validOf(m.th)||{g:0,p:0,it:[],wl:{}};if(TR&&TR.n==m.w&&!TR.tk&&m.tk){try{bp&&bp(700,.14,'sine')}catch(e){}}
-  const fresh=!TR;TR={n:m.w,my:v,th:t,mk:m.mk|0,tk:m.tk|0,r:m.r|0,ph:m.ph|0};rT()}
+ else if(k=='trs'){if(TR&&TR.n==m.w&&!TR.tk&&m.tk){try{bp(700,.14,'sine')}catch(e){}}if(!TR||TR.n!=m.w){tab=0;sc=0}
+  TR={n:m.w,my:validOf(m.my)||empty(),th:validOf(m.th)||empty(),mk:m.mk|0,tk:m.tk|0,r:m.r|0,ph:m.ph|0};rT()}
  else if(k=='trx'){TR=null;rT();if(m.m)note(esc(m.m))}
- else if(k=='trp'){const id=String(m.id),g=validOf(m.give);if(!g)return tsend({a:'rdy',id,ok:0});G.esc=G.esc||{};
-  if(G.esc[id])return tsend({a:'rdy',id,ok:1});if(!canGive(g))return tsend({a:'rdy',id,ok:0});
-  G.gold-=g.g;G.pot-=g.p;g.it.forEach(x=>{const k2=+x.slice(1);if(x[0]=='w'){G.ow[k2]=0;WLM()[k2]=0}else G.os[k2]=0});G.esc[id]=g;try{save()}catch(e){}tsend({a:'rdy',id,ok:1});if(TR){TR.ph=1;rT()}}
+ else if(k=='trp'){const id=String(m.id),g=validOf(m.give),b=validOf(m.get),no=()=>tsend({a:'rdy',id,ok:0});if(!g||!b)return no();G.esc=G.esc||{};
+  if(G.esc[id])return tsend({a:'rdy',id,ok:1});if(!canGive(g))return no();
+  const rep=b.it.find(has);if(rep){note('Você já tem: '+esc(nm(rep,b.wl))+'. Troca cancelada.');return no()}
+  take(g);G.esc[id]=g;try{save()}catch(e){}tsend({a:'rdy',id,ok:1});if(TR){TR.ph=1;rT()}}
  else if(k=='trc'){const id=String(m.id),b=validOf(m.get);G.tx=G.tx||[];let got=0;
-  if(!G.tx.includes(id)&&G.esc&&G.esc[id]&&b){delete G.esc[id];G.tx=[...G.tx,id].slice(-40);G.gold+=b.g;if(b.p)gv('pot',b.p);b.it.forEach(x=>{const k2=+x.slice(1);if(x[0]=='w'){G.ow[k2]=1;WLM()[k2]=Math.max(WLM()[k2]|0,(b.wl&&b.wl[x])|0)}else G.os[k2]=1;try{hbAdd(x)}catch(e){}});got=1}
-  else if(G.esc&&G.esc[id])delete G.esc[id];
-  try{save()}catch(e){}tsend({a:'ack',id});const n=TR?TR.n:'';TR=null;rT();if(got){bp&&bp(880,.2,'sine');note('✔ Troca concluída!'+(b.it.length?' Recebeu: '+b.it.map(x=>nm(x,b.wl||{})).map(esc).join(', '):'')+(b.g?' +'+b.g+' ouro':'')+(b.p?' +'+b.p+' poções':''))}}
+  if(!G.tx.includes(id)&&G.esc&&G.esc[id]&&b){delete G.esc[id];G.tx=[...G.tx,id].slice(-40);give(b,1);got=1}else if(G.esc&&G.esc[id])delete G.esc[id];
+  try{save()}catch(e){}tsend({a:'ack',id});TR=null;rT();if(got){try{bp(880,.2,'sine')}catch(e){}const l=list(b);note('✔ Troca concluída!'+(l.length?' Recebeu: '+l.map(esc).join(', '):''))}}
  else if(k=='tra'){const id=String(m.id),back=giveBack(id);tsend({a:'ack',id});TR=null;rT();if(m.m||back)note(esc(m.m||'Troca cancelada.')+(back?' Seus itens foram devolvidos.':''))}}
-function rT(){if(!TR)return hide('sxT');const lock=TR.ph==1;
- const L=(o,mine)=>'<div class="it"><span>🪙 Ouro</span><span>'+(mine&&!lock?'<input id="sxG" type="number" min="0" max="'+G.gold+'" value="'+o.g+'" style="width:80px">':o.g)+'</span></div><div class="it"><span>🧪 Poções</span><span>'+(mine&&!lock?'<input id="sxQ" type="number" min="0" max="'+G.pot+'" value="'+o.p+'" style="width:60px">':o.p)+'</span></div>'+o.it.map((id,i)=>'<div class="it"><span>⚔ '+esc(nm(id,mine?null:(o.wl||{})))+'</span>'+(mine&&!lock?'<button data-rm="'+i+'">✖</button>':'')+'</div>').join('');
- const av=ITEMS().filter(([id])=>id!='pot'&&!TR.my.it.includes(id)),bd=(ok,me2)=>'<div class="bd '+(ok?'y':'n')+'">'+(ok?'✔ CONFIRMADO':(me2?'Você ainda não confirmou':'⏳ Pensando…'))+'</div>';
- const d=el('sxT','sx','<h3>⇄ TROCA COM '+esc(TR.n).toUpperCase()+'</h3><div class="cols"><div class="col'+(TR.mk?' ok':'')+'"><b style="font-size:12px">VOCÊ OFERECE</b>'+bd(TR.mk,1)+L(TR.my,1)+(av.length&&!lock?'<select id="sxI"><option value="">+ adicionar item…</option>'+av.map(([id,l])=>'<option value="'+id+'">'+esc(l)+'</option>').join('')+'</select>':'')+'</div><div class="col'+(TR.tk?' ok':'')+'"><b style="font-size:12px">'+esc(TR.n).toUpperCase()+' OFERECE</b>'+bd(TR.tk,0)+L(TR.th,0)+'</div></div><p style="font-size:11px;color:#bbb;margin:8px 0 0">'+(lock?'🔒 Finalizando com segurança… não feche o jogo.':TR.mk&&TR.tk?'Finalizando…':TR.mk?'Aguardando '+esc(TR.n)+' confirmar…':TR.tk?'✔ '+esc(TR.n)+' confirmou! Confira a oferta e confirme para trocar.':'Monte a oferta. Itens equipados não aparecem. Mudar a oferta cancela as confirmações.')+'</p><div class="r"><button data-c="1"'+(lock?' disabled':'')+'>Cancelar</button><button class="p" data-ok="1"'+(TR.mk||lock?' disabled':'')+'>✔ Confirmar</button></div>');
- const gI=$('sxG'),qI=$('sxQ'),sI=$('sxI');
- if(gI)gI.onchange=()=>{TR.my.g=Math.max(0,Math.min(G.gold,gI.value|0));sendOf()};if(qI)qI.onchange=()=>{TR.my.p=Math.max(0,Math.min(G.pot,qI.value|0));sendOf()};if(sI)sI.onchange=()=>{if(sI.value&&TR.my.it.length<8){TR.my.it.push(sI.value);sendOf()}};
- d.onclick=e=>{const t=e.target.dataset||{};if(!TR||TR.ph==1)return;if(t.rm!=null){TR.my.it.splice(+t.rm,1);sendOf()}else if(t.c){tsend({a:'cancel'});TR=null;rT();note('Troca cancelada.')}else if(t.ok){if(!canGive(TR.my))return note('Você não tem mais esses itens.');TR.mk=1;tsend({a:'ok',r:TR.r});rT()}}}
+/* ---- janela de troca com abas ---- */
+const TABS=['Espadas','Escudos','Armaduras','Itens','Visuais','Moedas'];let tab=0,sc=0;
+const mine=t=>{if(t==0)return WP.map((_,i)=>'w'+i);if(t==1)return SH.map((_,i)=>'s'+i);if(t==2)return Object.keys(DRG.e);const l=[];for(const c in VT)for(const k in VT[c]())l.push('v.'+c+'.'+k);return l};
+const row=(ic,name,right,cls,attr)=>'<div class="it '+(cls||'')+'" '+(attr||'')+'>'+ic+'<span>'+esc(name)+'</span>'+(right||'')+'</div>';
+function rT(){if(!TR)return hide('sxT');const lock=TR.ph==1,my=TR.my,old=$('sxG');if(old)sc=old.scrollTop;
+ let inv2='';
+ if(tab==3||tab==5)inv2=QT().filter(q=>(tab==5)==(q[0]=='g'||q[0]=='gm')&&q[3]>0).map(([k,n,c,h])=>{const v=qget(my,k);return'<div class="qt'+(v?' on':'')+'">'+row(dot(c),n,'<b>'+v+' / '+h+'</b>')+'<div class="r">'+[[-100,'-100'],[-10,'-10'],[-1,'-1'],[1,'+1'],[10,'+10'],[100,'+100']].map(([d,l])=>'<button data-q="'+k+'" data-d="'+d+'">'+l+'</button>').join('')+'</div></div>'}).join('');
+ else inv2=mine(tab).filter(id=>def(id)&&has(id)&&!used(id)).map(id=>{const on=my.it.includes(id);return row(icon(id),nm(id),'<b>'+(on?'✔':'+')+'</b>',on?'on':'','data-i="'+id+'"')}).join('');
+ const off=(o,m)=>qkeys(o).map(k=>{const q=QT().find(q=>q[0]==k)||[k,k,'#aaa'];return row(dot(q[2]),q[1],'<b>x'+qget(o,k)+'</b>')}).join('')+o.it.map(id=>row(icon(id),nm(id,m?null:o.wl),m&&!lock?'<b>✖</b>':'','',m?'data-i="'+id+'"':'')).join('')||'<em>Nada ainda</em>';
+ const box=(t,ok,o,m)=>'<div class="col'+(ok?' ok':'')+'"><h4>'+t+(ok?' ✔ CONFIRMOU':'')+'</h4><div class="ls">'+off(o,m)+'</div></div>';
+ const msg=lock?'Finalizando com segurança… não feche o jogo.':TR.mk&&TR.tk?'Finalizando…':TR.mk?'Aguardando '+TR.n+' confirmar…':TR.tk?TR.n+' confirmou! Confira e confirme.':'Itens equipados não aparecem. Mudar a oferta cancela as confirmações.';
+ const d=el('sxT','sx','<h3>⇄ TROCA COM '+esc(TR.n.toUpperCase())+'</h3><div class="tabs">'+TABS.map((t,i)=>'<button class="'+(i==tab?'p':'')+'" data-t="'+i+'">'+t+'</button>').join('')+'</div><div class="main"><div class="ls" id="sxG">'+(inv2||'<em>Nada para trocar nesta aba</em>')+'</div><div class="offs">'+box('VOCÊ',TR.mk,my,1)+box(esc(TR.n.toUpperCase()),TR.tk,TR.th,0)+'</div></div><p>'+esc(msg)+'</p><div class="r"><button data-c="1"'+(lock?' disabled':'')+'>Cancelar</button><button class="p" data-ok="1"'+(TR.mk||lock?' disabled':'')+'>✔ Confirmar</button></div>');
+ $('sxG').scrollTop=sc;
+ d.onclick=e=>{const b=e.target.closest('[data-t],[data-i],[data-q],[data-c],[data-ok]');if(!b||!TR||TR.ph==1||b.disabled)return;const t=b.dataset;
+  if(t.t!=null){tab=+t.t;$('sxG').scrollTop=0;sc=0;rT()}
+  else if(t.i){const i=my.it.indexOf(t.i);if(i>=0)my.it.splice(i,1);else if(my.it.length<24)my.it.push(t.i);else return note('Máximo de 24 itens por troca.');sendOf()}
+  else if(t.q){const v=Math.max(0,Math.min(have(t.q),MAXQ[t.q]||999,qget(my,t.q)+ +t.d));if(v!=qget(my,t.q)){qset(my,t.q,v);sendOf()}}
+  else if(t.c){tsend({a:'cancel'});TR=null;rT();note('Troca cancelada.')}
+  else if(t.ok){if(!canGive(my))return note('Você não tem mais esses itens.');TR.mk=1;tsend({a:'ok',r:TR.r});rT()}}}
+{const s=document.createElement('style'),F='"VT323","Courier New",monospace';s.textContent=`
+.sx{font-family:${F};background:#1e1640;border:3px solid #ffd84a;border-radius:0;box-shadow:0 0 0 2px #0c0818,inset 0 0 0 2px #8a6420,4px 4px 0 2px rgba(0,0,0,.45);text-shadow:1px 1px 0 #000}
+.sx h3{font-size:20px}.sx button{font-family:${F};font-size:17px;border-radius:0;border:2px solid #6a54b8;background:#2a1f54;color:#ffe9a0;box-shadow:inset -2px -2px 0 #120d2a;padding:5px 8px}
+.sx button.p{background:#e0a52a;color:#1a1030;border-color:#0c0818;box-shadow:inset 2px 2px 0 #ffe08a,inset -2px -2px 0 #8a5a10;text-shadow:none}.sxN p{font-size:18px}
+#sxT{box-sizing:border-box;width:min(96vw,720px);height:min(94vh,460px);max-height:94vh;display:flex!important;flex-direction:column;gap:5px;overflow:hidden;font-size:17px}
+#sxT[style*="display: none"]{display:none!important}#sxT h3,#sxT p{margin:0}#sxT p{font-size:15px;color:#c8c0f0}#sxT .r{margin:0}
+#sxT .tabs{display:flex;gap:3px}#sxT .tabs button{flex:1;min-width:0;padding:3px 0;font-size:15px}
+#sxT .main{flex:1;min-height:0;display:flex;gap:6px}#sxT .ls{overflow-y:auto;min-height:0;touch-action:pan-y;scrollbar-color:#c9962e #120d2a;scrollbar-width:thin}
+#sxG{flex:1;background:#120d2a;border:2px solid #4a3a80;padding:3px}
+#sxT .offs{flex:1;display:flex;flex-direction:column;gap:5px;min-height:0}#sxT .col{flex:1;min-height:0;display:flex;flex-direction:column;background:#120d2a;border:2px solid #4a3a80;border-radius:0;padding:3px}
+#sxT .col .ls{flex:1}#sxT h4{margin:0;font-size:16px;color:#ffd84a;font-weight:400}
+#sxT .it{display:flex;gap:6px;align-items:center;font-size:17px;padding:3px;border-bottom:2px solid #251c4c;cursor:pointer}
+#sxT .it span{flex:1;min-width:0;line-height:1}#sxT .it b{color:#ffd84a;font-weight:400}#sxT .it.on{background:#3a2c72}
+#sxT .it img,#sxT .it i{width:24px;height:24px;flex:none;image-rendering:pixelated}#sxT .it i{box-sizing:border-box;border:3px solid #0c0818}
+#sxT .qt.on{background:#3a2c72}#sxT .qt .r{gap:2px;margin-bottom:4px}#sxT .qt button{padding:2px 0;font-size:15px;min-width:0}#sxT em{color:#8a80b8;font-style:normal;font-size:15px}`;document.head.appendChild(s)}
 /* ---- mensagens recebidas ---- */
 function onSoc(from,o){if(!o||o.to!=me||from==me)return;const k=o.k,ask=inv[from]||{};
  if(k=='fr'){if(FR.includes(from))return tx(from,{k:'fa'});if(!FQ.includes(from))FQ.push(from);rS();note('❤ <b>'+esc(from)+'</b> quer ser seu amigo.',[['Recusar',()=>{FQ=FQ.filter(x=>x!=from);tx(from,{k:'fd'});rS()}],['Aceitar',()=>acceptFr(from),1]])}
@@ -3445,7 +3488,7 @@ const SONOK=()=>window.SONOI;
 const sd1=storyDie;storyDie=function(){const sono=!!(bo&&bo.k===SONOK());sd1.apply(this,arguments);
 if(sono&&!SS.own.trv){SS.own.trv=1;ssave();if(typeof D!='undefined'&&D&&D.l)D.l=D.l.concat([['Narrador','Item exclusivo obtido: Travesseiro do Sono! Equipe na Loja, aba Montarias.']])}};
 /* quem já derrotou o Sono antes desta atualização também recebe */
-const up1=update;update=function(){up1();if(tm%60==0&&typeof G!='undefined'&&G&&G.sb&&SONOK()!=null&&G.sb['b'+SONOK()]&&!SS.own.trv){SS.own.trv=1;ssave();say('Item exclusivo: Travesseiro do Sono! (Loja > Montarias)')}};
+const up1=update;update=function(){up1();if(tm%60==0&&typeof G!='undefined'&&G&&G.sb&&SONOK()!=null&&G.sb['b'+SONOK()]&&!SS.own.trv&&!(G.nr&&G.nr.trv)){SS.own.trv=1;ssave();say('Item exclusivo: Travesseiro do Sono! (Loja > Montarias)')}};
 /* ao equipar o Travesseiro na Loja, já sobe nele e dorme */
 const lb0=lbuy;lbuy=function(){const was=SS.eq.mt;lb0();if(SS.eq.mt=='trv'&&was!='trv'&&typeof pl!='undefined'&&pl){pl.mo=true}};
 window.MONTARIAS_V1=1})();
@@ -4738,7 +4781,7 @@ if(!(SKS.t>0))return;const f=SKS.t/SKM.ser,p=1-f,cx=pl.x+8,cy=pl.y+10,a=SKS.a;X.
 X.strokeStyle='#ffffff';X.lineWidth=2;X.setLineDash([3,3]);X.beginPath();X.arc(cx,cy,18+p*16,a-1,a+1);X.stroke();X.setLineDash([]);
 X.strokeStyle='#ff8a7a';X.beginPath();X.arc(cx,cy,10+p*16,a-.8,a+.8);X.stroke();X.restore()};
 /* skin Denji tambem vem de graca ao forjar a Motosserra Dupla (quem ja tem tambem recebe) */
-try{SKN.ser.d='Denji, o Homem-Motosserra:|só pela Forja (Motosserra Dupla).';{const SC2=CAT.find(c=>c[2]=='sk');if(SC2)SC2[1]=new Proxy(SKN,{ownKeys:t=>Reflect.ownKeys(t).filter(k=>k!='ser'||SS.own.ser),getOwnPropertyDescriptor:(t,k)=>(k=='ser'&&!SS.own.ser)?undefined:Reflect.getOwnPropertyDescriptor(t,k)})}const _upSD=update;update=function(){_upSD();if(tm%60==0&&typeof G!='undefined'&&G&&G.ow&&window.SRDUAL!=null&&G.ow[window.SRDUAL]&&!SS.own.ser){SS.own.ser=1;ssave();say('Skin Denji Motosserra liberada! (Loja > Skins)')}}}catch(e){console.error('SkinDenjiDupla:',e)}
+try{SKN.ser.d='Denji, o Homem-Motosserra:|só pela Forja (Motosserra Dupla).';{const SC2=CAT.find(c=>c[2]=='sk');if(SC2)SC2[1]=new Proxy(SKN,{ownKeys:t=>Reflect.ownKeys(t).filter(k=>k!='ser'||SS.own.ser),getOwnPropertyDescriptor:(t,k)=>(k=='ser'&&!SS.own.ser)?undefined:Reflect.getOwnPropertyDescriptor(t,k)})}const _upSD=update;update=function(){_upSD();if(tm%60==0&&typeof G!='undefined'&&G&&G.ow&&window.SRDUAL!=null&&G.ow[window.SRDUAL]&&!SS.own.ser&&!(G.nr&&G.nr.ser)){SS.own.ser=1;ssave();say('Skin Denji Motosserra liberada! (Loja > Skins)')}}}catch(e){console.error('SkinDenjiDupla:',e)}
 NOTAS.unshift(['07/12/2026 (Capacete do Denji)',['Capacete da skin Denji redesenhado: domo vermelho com o símbolo de sinal, faixa escura, boca preta com presas e gola vermelha.','A motosserra agora sai na diagonal do topo da cabeça, com a corrente girando e sangue na ponta.']]);
 NOTAS.unshift(['06/12/2026 (Skin Denji pela Dupla)',['A skin Denji Motosserra não é mais vendida na Loja: só se consegue forjando a Motosserra Dupla (Forja de Chefes). Quem já tinha a Dupla recebe a skin sozinho.','A Motosserra Dupla agora custa 2 motosserras + 40 almas + 200 gemas.']]);
 NOTAS.unshift(['06/12/2026 (Skin Denji)',['Skin Denji Motosserra (900 gemas, Loja > Skins): lâmina da motosserra agora em pixel art, com os dentes da corrente girando. As lâminas dos dois braços usam o mesmo desenho da motosserra da cabeça. Homem-motosserra: cabeça vermelha com a motosserra comprida saindo da cabeça na diagonal, boca cheia de dentes afiados, camisa branca com gravata escura e lâminas nos dois braços.','Ataque da skin: arco de serrada vermelho com leque de faíscas. É só efeito visual e sonoro; o dano continua o da arma equipada.']]);
@@ -6845,5 +6888,33 @@ if(n===me){if(G&&G.hp>0)bub(b.m,pl.x+8,pl.y-4,al)}
 else{const o=window.aurM&&aurM.get(n);if(!o||o.a!=cur||!isFinite(o.rx)||Math.abs(o.rx-pl.x)>320||Math.abs(o.ry-pl.y)>200)continue;const mounted=o.mo&&o.q&&MT[o.q[2]]&&!o.sb;bub(b.m,o.rx+8,o.ry-(mounted?12:2)-8,al)}}};
 try{NOTAS.unshift(['07/12/2026 (Balão de chat)',['Agora, ao mandar uma mensagem no chat, aparece um balãozinho em cima do personagem por 3 segundos.','Você também vê o balão dos outros jogadores que estão perto de você.','Mensagens longas são cortadas com reticências no balão (o texto completo continua no chat).']])}catch(e){}
 })()}catch(e){console.error('BalaoChat:',e)}
+/* ===== PONTOS FIXOS: portal na Torre de Malzar, saida do Dominio e resgate de ilha sem barco ===== */
+try{(()=>{const vila=()=>{enter(5);pl.x=HX*T;pl.y=(HY+4)*T;save()};
+AR[3].ptl=(AR[3].ptl||[]).concat([[6,10,5,HX,HY+4,'120,210,255','Voltar à Vila']]);
+if(window.DOMI!=null){const q=AR[window.DOMI].ptl[0];q[2]=5;q[3]=HX;q[4]=HY+4}
+/* terra ligada à vila a pé (pontes contam) */
+let TERRA=null;const terra=()=>{if(TERRA)return TERRA;const a=AR[5],S=new Uint8Array(a.w*a.h),q=[[HX,HY+4]];S[(HY+4)*a.w+HX]=1;
+while(q.length){const[x,y]=q.pop();for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=x+i,v=y+j,k=v*a.w+u;if(u<0||v<0||u>=a.w||v>=a.h||S[k]||(a.m[v][u]==2&&a.b[v][u]!=6))continue;S[k]=1;q.push([u,v])}}return TERRA=S};
+let n=0;const u0=update;update=function(){const r=u0.apply(this,arguments);
+if(mode=='play'&&G&&pl&&++n%30==0&&!(G.v&&G.v.boat)){if(cur==0){vila();say('De volta à vila')}
+else if(cur==5){const a=AR[5],x=(pl.x+8)/T|0,y=(pl.y+8)/T|0;if(!(a.m[y]&&a.m[y][x]==2)&&!terra()[y*a.w+x]){vila();say('De volta à vila')}}}
+return r}})()}catch(e){console.error('PontosFixos:',e)}
+/* ===== JANELAS PIXEL: no lugar das caixas cinzas do navegador ===== */
+(()=>{const F='"VT323","Courier New",monospace',st=document.createElement('style');
+st.textContent=`#pxm{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(8,5,20,.7);font-family:${F};color:#fff}
+#pxm .bx{width:min(92vw,420px);max-height:94vh;overflow:auto;box-sizing:border-box;padding:14px;background:#1e1640;border:3px solid #ffd84a;box-shadow:0 0 0 2px #0c0818,inset 0 0 0 2px #8a6420,6px 6px 0 2px rgba(0,0,0,.45);text-shadow:1px 1px 0 #000}
+#pxm h3{margin:0 0 8px;font-size:24px;font-weight:400;color:#ffd84a}#pxm p{margin:0 0 10px;font-size:20px;line-height:1.1}
+#pxm input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:7px;font:20px ${F};color:#fff;background:#0c0818;border:2px solid #6a54b8;border-radius:0;outline:0;user-select:text;-webkit-user-select:text}#pxm input:focus{border-color:#ffd84a}
+#pxm .r{display:flex;gap:8px}#pxm button{flex:1;padding:8px;font:20px ${F};color:#ffe9a0;background:#2a1f54;border:2px solid #0c0818;border-radius:0;box-shadow:inset 2px 2px 0 #6a54b8,inset -2px -2px 0 #120d2a}
+#pxm button.p{color:#1a1030;background:#e0a52a;box-shadow:inset 2px 2px 0 #ffe08a,inset -2px -2px 0 #8a5a10}
+*{-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#120d2a}::-webkit-scrollbar-thumb{background:#c9962e;border:2px solid #120d2a}`;
+document.head.appendChild(st);
+window.aurAsk=(title,text,value,cb)=>{if(document.getElementById('pxm'))return;const m=document.createElement('div');m.id='pxm';
+m.innerHTML='<div class="bx"><h3></h3><p></p>'+(value!=null?'<input maxlength="30">':'')+'<div class="r"><button>Cancelar</button><button class="p">Confirmar</button></div></div>';
+m.querySelector('h3').textContent=title;m.querySelector('p').textContent=text;const I=m.querySelector('input'),[no,yes]=m.querySelectorAll('button');
+const end=ok=>{m.remove();for(const k in K)K[k]=0;cb(value!=null?(ok?I.value:null):ok)};no.onclick=()=>end(0);yes.onclick=()=>end(1);
+['touchstart','touchmove','touchend','mousedown','mouseup','pointerdown','pointerup','click','keydown','keyup'].forEach(e=>m.addEventListener(e,x=>{x.stopPropagation();if(e=='keydown'){if(x.key=='Escape'){x.preventDefault();end(0)}else if(x.key=='Enter'&&I){x.preventDefault();end(1)}}}));
+document.body.appendChild(m);if(I){I.value=value;I.focus()}else no.focus()}})();
 </script>
 </body></html>
