@@ -1275,7 +1275,7 @@ if(eq)tx('EQUIPADO',x+54,y+46,'#9f9',11);else if(ow)tx('COMPRADO',x+54,y+46,'#cf
 const sid=L[ls][0],sit=L[ls][1],pv={...SS.eq};pv[k]=sid;box2(364,52,260,258);bnArt(372,92,244,114,k,sid,sit,1,1);
 const pcx=494,gy=196;X.fillStyle='rgba(255,255,255,.1)';X.beginPath();X.ellipse(pcx,gy,52,10,0,0,6.3);X.fill();auraFx(AU[pv.au],pcx,gy-36,2.4);
 const f=(k=='cl'?CSP[pv.cl]:SKP[pv.sk]||(window.APF&&window.APF())||CSP[pv.cl]||SP.pl)[(tm/25|0)&1],bob=Math.sin(tm/20)*1.5;
-if(MT[pv.mt]){X.save();X.translate(pcx-32,gy-64+bob);X.scale(4,4);mountDraw(0,0,1,f,pv.mt);X.restore()}else X.drawImage(hd4(f),pcx-36,gy-70+bob,72,72);
+if(MT[pv.mt]){X.save();X.translate(pcx-32,gy-64+bob);X.scale(4,4);mountDraw(0,0,1,f,pv.mt);X.restore()}else{X.drawImage(hd4(f),pcx-36,gy-70+bob,72,72);if(k=='sk'&&sid=='ser'&&window.djbDraw)djbDraw(pcx-36,gy-70+bob,4.5,(tm>>3)&1)}
 tx(sit.n,pcx,222,'#ffd84a',15,'center');if(k=='cl'){const q=CA[sid];tx(q?q.map((v,n)=>'RFC'[n]+' '+v[0]).join('  '):'Poderes pela árvore (K)',pcx,70,'#ffd84a',10,'center');if(q)tx('Poderes nos níveis 1, 3 e 6',pcx,83,'#aaa',9,'center')}sit.d.split('|').forEach((s,i)=>tx(s,pcx,238+i*13,'#ddd',11,'center'));tx(stt(k,sit)||'Sem bônus',pcx,266,'#9f9',11,'center');
 const ow=SS.own[sid],eq=SS.eq[k]==sid;btn(380,274,228,28,ow?(eq?(k=='cl'?'EQUIPADA':'REMOVER'):'EQUIPAR'):'COMPRAR  '+sit.c+' gemas',!(k=='cl'&&eq));
 tx(lm,W/2,330,'#9f9',12,'center');tx(TOUCH?'Toque 2x no item para comprar/equipar':'Q/E categoria | Setas escolhem | Enter compra/equipa | Esc volta',W/2,350,'#8a86b0',10,'center')}
@@ -1471,7 +1471,7 @@ else if(mode=='dlg')PR.KeyE=1;
 else if(mode=='mkt'){if(y<26||y>334||x<60||x>580)PR.Escape=1;else if(y>=68&&y<90&&x>=84&&x<294)mst={t:Math.floor((x-84)/110)%2,s:0};else if(mst.t&&y>=96&&y<120&&x>80&&x<560)PR.KeyF=1;else{const top=mst.t?128:98,nv=mst.t?5:6,i=Math.floor((y-top)/34)+Math.max(0,mst.s-nv+1);if(y>=top&&y<top+nv*34&&x>80&&x<560&&i>=0){if(i==mst.s)PR.KeyE=1;else mst.s=i}}}
 else if(mode=='merc'){const i=Math.floor((y-100)/38);if(y<26||y>334||x<60||x>580)PR.Escape=1;else if(x>80&&x<560&&y>=100&&i>=0&&i<5){if(i==ms2)PR.KeyE=1;else ms2=i}}
 else if(mode=='shop'){const i=Math.floor((y-42)/32);if(x>200&&x<490&&y>=42&&y<298&&i>=0&&i<8)PR['Digit'+(i+1)]=1;else if(x>=326&&x<=476&&y>=302&&y<=324)PR.KeyG=1;else PR.KeyE=1}
-else if(mode=='forge'){if(window.FGPG==1){if(x>=170&&x<=470&&y>=258&&y<=294)PR.Digit1=1;else PR.KeyE=1}else if(x>392&&y>=30&&y<64)PR.KeyR=1;else{const i=Math.floor((y-70)/36);if(x>200&&x<490&&y>=70&&i>=0&&i<6)PR['Digit'+(i+1)]=1;else PR.KeyE=1}}
+else if(mode=='forge'){if(window.FGPG>=1){if(x>=170&&x<=470&&y>=258&&y<=294)PR.Digit1=1;else if(window.FGPG==1&&x>392&&y>=30&&y<64)PR.KeyR=1;else PR.KeyE=1}else if(x>392&&y>=30&&y<64)PR.KeyR=1;else{const i=Math.floor((y-70)/36);if(x>200&&x<490&&y>=70&&i>=0&&i<6)PR['Digit'+(i+1)]=1;else PR.KeyE=1}}
 else if(mode=='anvil')anvilClick(x,y);
 else if(mode=='menu'){if(x>440&&y>290)PR.KeyK=1;else PR.Tab=1}
 else if(mode=='tree'){if(x>500&&y>315)PR.KeyK=1;else{const j=Math.round((x-90)/115),tt=Math.floor((y+tsc-80)/62);if(y>74&&y<288&&j>=0&&j<5&&tt>=0&&tt<6&&(y+tsc-80)%62<44&&Math.abs(x-90-j*115)<24){if(tsel[0]==j&&tsel[1]==tt)PR.Enter=1;else tsel=[j,tt]}}}
@@ -3469,13 +3469,15 @@ const orW=i=>{
  if(window.AXI!=null&&i==window.AXI)return 'Forja de Chefes (ferraria): Lâmina do Machado + Cabo do Machado + Ampulheta Solar, peças que o Denji dropa, + 5.000 ouro.';
  if(window.EXCI!=null&&i==window.EXCI)return 'Altar do Domínio, nas ruínas do castelo. É a arma mais forte do jogo.';
  if(i>=DRG.bw&&i<DRG.bw+3)return i==DRG.bw?'Baú do Ignarok na Câmara Magmática (Vulcão, Parte 3). Garantida no primeiro baú.':'Baú do Ignarok na Câmara Magmática (Vulcão, Parte 3).';
+ if(window.SRDUAL!=null&&i==window.SRDUAL)return 'Forja de Chefes (ferraria, aperte R duas vezes): Motosserra da Mão Esquerda + Motosserra da Mão Direita + 40 almas + 200 gemas. Arma única. Também libera a skin Denji Motosserra (só sai por aqui).';
+ if(window.SRG&&window.SRG.w.includes(i))return 'Boss Serrador (Terras Sombrias): cerca de 15% por vitória. Invoque pelo Invocador (60 almas).';
  if([1,3,4,5,8].includes(i))return 'Loja de Alvorada ou Mercador viajante (estoque muda a cada hora).';
  return 'Mercador viajante (estoque muda a cada hora) ou baú raro.'};
 const orS=i=>{
  if(i==DRG.bs)return 'Baú do Ignarok na Câmara Magmática (Vulcão, Parte 3).';
  if(i==1||i==2)return 'Loja de Alvorada ou Mercador viajante (estoque muda a cada hora).';
  return 'Mercador viajante (estoque muda a cada hora) ou baú raro.'};
-const orE=id=>/^(a2|a3|r1)$/.test(id)?'Baú do Ignarok na Câmara Magmática (cerca de 15% de chance por baú).':/^(a4|r2)$/.test(id)?'Baú do Ignarok na Câmara Magmática (cerca de 6% de chance por baú).':/^(a5|r3)$/.test(id)?'Baú do Ignarok na Câmara Magmática (cerca de 2% de chance por baú). Mítico.':id=='a0'?'Baú do Ignarok: garantida no primeiro baú da Câmara Magmática.':'Baú do Ignarok na Câmara Magmática (cerca de 30% de chance por baú).';
+const orE=id=>window.SRG&&window.SRG.o[id]?window.SRG.o[id]:/^(a2|a3|r1)$/.test(id)?'Baú do Ignarok na Câmara Magmática (cerca de 15% de chance por baú).':/^(a4|r2)$/.test(id)?'Baú do Ignarok na Câmara Magmática (cerca de 6% de chance por baú).':/^(a5|r3)$/.test(id)?'Baú do Ignarok na Câmara Magmática (cerca de 2% de chance por baú). Mítico.':id=='a0'?'Baú do Ignarok: garantida no primeiro baú da Câmara Magmática.':'Baú do Ignarok na Câmara Magmática (cerca de 30% de chance por baú).';
 const orC=(k,it)=>{const d=nm(it.d);if(/EXCLUSIV/i.test(d))return d.split('|').join(' ').split('.')[0]+'.';return it.c>0?'Loja de Alvorada: '+it.c+' gemas.':'Item inicial.'};
 
 /* ---- monta a lista de cada aba ---- */
@@ -3502,6 +3504,7 @@ const bossDrop=(k,b)=>{if(k<3)return 'Fragmento Solar '+['I','II','III'][k]+' (p
  if(k>=3&&k<9){const m=k-3,f=FG.find(a=>a[1]==m);return DMT[m][0]+(f?' (Forja de Alvorada: '+WP[f[0]][0]+').':'.')+' Além de 3 poções.'}
  if(k==9)return 'Foice do Ceifador Eterno na primeira vez, mais pontos de habilidade e gemas.';
  if(/Ignarok/.test(b.n))return 'Baú na Câmara Magmática: Lâmina do Dragão, Armadura de Obsidiana, Escudo de Obsidiana, Garra, Canhão, Manto e Coração.';
+ if(/Serrador/.test(b.n))return 'Capacete de Motosserra (garantido na 1ª vitória, depois ~30%), Correntes do Serrador (~25%) e as 2 Motosserras das Mãos (~15% cada).';
  if(/Sono/.test(b.n))return 'Travesseiro do Sono, montaria exclusiva (Loja, aba Montarias).';
  return 'Libera o caminho. Dá ouro, XP, gemas e 3 poções.'};
 const buildB=()=>BS.map((b,k)=>{const r=bossRar(b.hp),ok=bossDone(k);return{id:'b'+k,n:b.n,r,pw:b.hp,ow:ok,eq:0,kind:'b',main:null,sub:'Vida '+b.hp+' · '+b.g+' ouro · '+b.xp+' XP',
@@ -4201,6 +4204,160 @@ NOTAS.unshift(['05/12/2026 (Denji visual)',['Denji redesenhado: agora tem rosto 
 }catch(e){console.error('Denji:',e)}})();
 </script>
 <script>
+/* ===== SERRADOR: boss pixelado (motosserra na cabeca e nos bracos). Invocado no Invocador por 60 almas ===== */
+(function(){try{
+const SRK=BS.push({n:'Serrador',hp:110000,d:90,xp:3200,g:1300,sz:34,sp:.9,c:'#e0283a',dl:'Brrrrrr... mais um pra serrar!',seq:['walk'],s2:['walk'],_rw:1})-1;
+window.SRKI=SRK;
+/* ---------- DROPS DO SERRADOR: capacete (equipamento), correntes (reliquia) e 2 motosserras (espadas) ---------- */
+let SRW=[];
+try{
+SRW=[WP.push(['Motosserra da Mão Esquerda',52,'sw'])-1,WP.push(['Motosserra da Mão Direita',55,'sw'])-1];
+WF[SRW[0]]=Object.assign({bl:'#aeb4be',hl:'#1a1a1f',hc:'#ff4a5a',rc:1.3,sp:.8},{st:'drain',ds:'serra e rouba vida'});
+WF[SRW[1]]=Object.assign({bl:'#c8c0b8',hl:'#1a1a1f',hc:'#ff8a3a',rc:1.3,sp:.7},{st:'burn',ds:'motor em brasa (queima)'});
+WSS[SRW[0]]={s:'serrated',a:'slash'};WSS[SRW[1]]={s:'serrated',a:'double'};
+try{[1800,1900].forEach((v,k)=>{PW[SRW[k]]=v;MPR['w'+SRW[k]]=v-100})}catch(e){}
+DRG.e.a6={n:'Capacete de Motosserra',r:4,df:18,hp:80,at:6,d:'Def +18 · PV +80 · Atq +6. O capacete do Serrador: a lâmina na cabeça ainda gira.'};
+DRG.e.r4={n:'Correntes do Serrador',r:4,at:12,cr:.07,hp:30,d:'Atq +12 · Crítico +7% · PV +30. Relíquia: correntes manchadas de sangue que ainda rangem.'};
+window.SRG={w:SRW,e:['a6','r4'],o:{a6:'Boss Serrador (Terras Sombrias): garantido na 1ª vitória, depois cerca de 30% por vitória. Invoque pelo Invocador (60 almas).',r4:'Boss Serrador (Terras Sombrias): cerca de 25% por vitória. Invoque pelo Invocador (60 almas).'}};
+/* sprite das motosserras (52x22), usado na mao e no inventario */
+const _wsS=wSpr;wSpr=function(i){if(i!==SRW[0]&&i!==SRW[1])return _wsS(i);if(WSC[i])return WSC[i];
+const R2=i===SRW[1],c=document.createElement('canvas');c.width=52;c.height=22;const q=c.getContext('2d'),r=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x+5,y+11,w,h)};
+const B1=R2?'#ff7a1e':'#e0283a',B2=R2?'#7a2a08':'#6a0c1a',BL=R2?'#c8c0b8':'#aeb4be';
+r(-5,-1,2,5,'#111');r(-5,-1,2,1,B1);r(-4,0,7,2,'#1a1a1f');r(-4,0,7,1,'#4a4a56');r(-3,-4,1,4,'#222');r(-3,-4,6,1,'#222');
+r(3,-4,11,8,B1);r(3,-4,11,1,ltC(B1));r(3,3,11,1,B2);r(5,-2,4,1,'#111');r(5,0,4,1,'#111');r(10,-1,2,2,'#ffd84a');
+r(14,-2,24,5,BL);r(14,-2,24,1,'#f2f4f8');r(14,2,24,1,'#6a707c');r(38,-1,2,3,BL);r(40,0,1,1,BL);
+for(let x=14;x<40;x+=2){r(x,-3,1,1,'#222');r(x+1,3,1,1,'#222')}
+for(let x=15;x<38;x+=3)r(x,0,1,1,'#3a3e48');
+r(20,4,1,3,'#a01020');r(31,4,1,2,'#a01020');
+return WSC[i]=c};
+const _wlS=wLen;wLen=function(i){return i===SRW[0]||i===SRW[1]?32:_wlS(i)};
+/* icones PNG (24x24) do capacete, correntes e motosserras: inventario, Indice e perfil */
+const SRPNG={"a6": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACDUlEQVR4nJ2WMW/TQBTH/+c4FioSMhK4VSWkKCkMUSYLde5khi506cJX4muwMLEw4KkTA0KeUAZIUSSkChIJrIqhBDvHkHund+c798ST3uD43u//7uXePQMBJvNCXP++kdxlXoiQ2LgPCiACMJjUiz8vL94b78+AROaFBNAC2IqqlC5O5IEPAAwBJACGl+nRPXvNpF7c8DUq5nYBmRexCiRPJvXi2l53mR49IDi5ijXMqKNaoP3h10+/XFnZth7P7gNoyEVVNp0dqC0SnLIKNVofA4h5uYSCC7ZoSJkfT08Myof5RchO/pKLqpRUswjAgDmyNMPyam4AsjTzwlf1Cip2q7wF0FKJBpYIRofT3mw9RvHEQqTKQ2ee/H+NM4TMCxErOPfo48EI+LkE7uyFow9GJGDwXALi6fcljqcnnf+gz1b1CuvxrMPyXhXLqzm+fPscBH/86In3XQxAOlzb5tlz4O0r4PSFE5C8e8MfOyyXwLYDiO8G7UTFGjxqNLpTEuwa7QeP8p1/dfa1rcezfeyabINdo23oSLZgzRGarsMonlh6HtAPzj6gTM/VFfbaezS0AInsYGpY0IvGjsrSzCiT/cysIQ4NIJ2LqMrWNwbtWtvPlkAjqlKXuQNkM4FffrxDAfPE8bIYs8ApoERseJ+AFuGZ9wooET30YbY/F7h16Ad9erAb1xDwQbn9A9X94w4jKGEtAAAAAElFTkSuQmCC", "r4": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACgUlEQVR4nJ1WTWvbQBB9O5JdCAuBknshh1BC6cHXPfRmSk/9B73lF5T8iNBf0Fv/QdGhBJNDKrCPPoRSjCiBQiGEhqYg0VBZHz14RhqvJeJUsAdrZ97Tzns7Y4Mtnno0NgBkAUANoDbzSX1frunbYFACECjwNQJeJYCqj6yToB6NAwYOmIR6CCpeJYDSzCflvQT1aBwCCBWBkBhn6afETbNqT4PzKsx8Umg86gEPAQy8NQSA008fJdzfDwGEjLFJwGUJAYTOUprG0W0aRzfO0rWzdCUEZ+czSRk6S9dpHN2kcXTrLKXO0h2TBGsELKiUIxSgs/MZ3h4f6y/Wz6AnLgAQMOZKA2YcynGdpRsPDNOseuYsfVG/D52lrx1xuwCWAHIzn5RCMGTgTAXuo9VCRNcuKgEUDFYAyJ2lHyr/kZlPclKXiIA1EQmt4EI0VCfVe3JfdL6pR2MTwrtESkRSiUIg4onf5SQSq/MNgE0C9ejLRQCC73+yzwDwZMe+YGC97+cbAIa8l3h3cuK/etDj55t6NCasPH0n9Xv56jWAlXOg3IX1Ei155VgJnHTkB4S2r3R5WlpBocHQOqdE24+68uvGps7SX/+406w6wJY2dZYu/fxZfGqkb5TTrNpRpRg4S1fOUsJEh2hFFYKKgRP1QXu6dI33sdkVS2DN07o0ulSFxB1dLODlVxACHhZNy5VE5emls5SkcbRI42jhLCXO0jcm0XGiSykDqLEpDwsBX3rlbIA8EZu498+fCkGhB0/vwOHWC2BVW2mARxcLAcM0qx47S79U3MAfOA8emR8uk99v9g92seXI3LjJQFMuEVOLmnNI7u0tu8B7T9Bxov/+2/IPzptaeUDdKzUAAAAASUVORK5CYII=", "w0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAC2UlEQVR4nJ2WP2gTURzHP3f5U1uXlg52EBIuCOmm4BAqWHEqNdAimbq4O5eMTp1Chw5tJym4ZChSaoeQIZSKECKKLQoahIQKdRDR01T6J5fkHPp+l5frRa0HP97x8u7z/X7fu/cuBv9wudNzJmAChnQBHaOQ7/jHWpbl7r19T2mnzGIu5z0QBDWACBBSZfgEXKCtyjEKeReg8evELe2UPY7ZBx4BBoFLqh0Ehnw1qI9xp+ciOnwxlwPNkQ6PAlIRIKwSnJsi5b4FOIfra9905wCl0nZvAgUfUK6k/ppAh4vzUmmb1aUFw9DgEQ0+0CeFnqANtA7X194FOV9dWjC8KVILKvMpAlIRuostiTuJauWFvC1++MrH+mXg2Cjk3bDqF5cCi2oCksQTSFQrRf1VBJjPZgU+prGaIhBSnbqIXygMhBLVyobufD6b1Z1f0zghAFNtopCvwn6BRib9zA/XF7S4lcfPcafnTH2Hyv05sUYmvWHnltmOjgVOS3Erz6PvHRHoYRraphoKahuZdNHOLfcs5JvFhR7ntWRqEjh6Ui6/ejAxYQHHwBFw/EeBRib9XOCxzWE+zf7wRHJTdwU+pQP9rUn3XOkpgd/48sGDxjaHuzEer1FLpmY429Gdfpyw9qMMbDcy6dcC370yftbOjnfdH+yzcvvOfc6OibavdMGOqY5cb0Ajk67KtAhcvxR8BjhV1QScIDGjkO/IPmgDrUS1clB7StyGfR26e2Vch0/RPeiamoCjCYmYt/WdRLXys5ZMjQJOzIpbfeCTagGlTgKSiIgD6iyyLMutJVPeSXqP1leA1fqBDr9JwGGnQJLkVESNQt7xEtTrdSNRrTSBpsD39l4Ss+JxBU/6nOsJ9BSnQFPgXgKA/eSE+9C6isA/X781ygU+OJLCKOSb+vqZApe3RcGjylmQ635JTv3wngQjIyOu3Nu2bfzvR7+vgC5i23ZP/0X+tviv39N2u+26qf/jAAAAAElFTkSuQmCC", "w1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAC1klEQVR4nJ2WP0wTURzHP+/aimBIQJYGiSHXmDgwGONgWdgMCQOJkxN2LLgQhg6YMJDqQAzpIjZOysBIkMTQOBCMpJHI0KghLiUOahqNNIoB+vcceL/r63FV8ZJf3uX13ef7/b53710V/3A5c4MWYAFKuoC6SmTr3rG2bTu5tzvsbG8wNZNyH/CDKiAEBHQpj4AD1HRVVCLrAPz8deTsbG+4HKsFPAS0A2d12w50eKrdHOPMDYZM+NRMCgxHJvwMIBUCgjrBiSnS7qtAZX9i/bvpHGBxZbM5gYa3aVdSf01gwsX54somC6mkUgY8ZMDbWqQwE9SA6v7E+js/5wuppHKnSC+ozKcISIVoLLYkrkfShVfytnjhD3vXzwGHKpF1grpfXApMpspM4gpE0oWM+SoCzM9OCjxssMoiENCdpohXKAgEIunCsul8fnbSdH7J4AQALL2JAp4KnhCIxp554eaCZlaX8HKcuUHL3KFyf1IsGltmLUn+VtV3WjKrS8zs1UWgiamMTdXh20ZjGdaSTQu5deNxk/N8PDwEHDy9/+XN7eleGzgEDoDDPwtEYy9d+NgALL53Re4cjAl82AR6W4vGudJcGn7+0X7D+tiAe9v14gH5eHiU4x1db8UJGj/KwBrR2LbA98Y7j1sa7u+ufOVe7OpNjo+JmqdMwbqlj9zGgGjsg0yLwM1Lw0eBkq4yUPETU4lsXfZBDahG0oVPeZ70Ax9N6N54pwkfpnHQlQ0Bqaoh5m79SiRd+JGPh3uACl19dgv4kF5AqSOfJCJSAX0W2bbt5ONh9yQd2ej7BvD8ymsTfg2fw06DJElJRFUiW3ET7O7uqki6UAbKAs/ltqCrr1/DL3ucmwnMFCWgLHA3AYAzfdEZyV1H4J8nL/Rwig+OpFCJbNlcP0vg8rZo+BntzM91qyQlL7wpQXd3tyP3xWJR/e9Hv6WAKVIsFpv6T/O3xXv9BhPDq/CWADRZAAAAAElFTkSuQmCC"};
+const srPng=k=>{const c=document.createElement('canvas');c.width=c.height=24;const im=new Image();const dr=()=>{const q=c.getContext('2d');q.clearRect(0,0,24,24);q.imageSmoothingEnabled=false;q.drawImage(im,0,0,24,24)};im.onload=dr;im.src=SRPNG[k];if(im.complete&&im.naturalWidth)dr();return c};
+const _diS=dgIcon;dgIcon=function(id){if(id!=='a6'&&id!=='r4')return _diS(id);if(DIC[id])return DIC[id];return DIC[id]=srPng(id)};
+const _w0S=WIC0;WIC0=function(i){if(i!==SRW[0]&&i!==SRW[1])return _w0S(i);if(WIC_[i])return WIC_[i];return WIC_[i]=srPng(i===SRW[0]?'w0':'w1')};
+}catch(e){console.error('Serrador drops:',e)}
+function srDrops(first){const got=[];if(!SRW.length)return got;
+const hit=(id,p)=>{if(dgHas(id))return;if(rnd()<p){dgAdd(id);got.push(id)}};
+if(first&&!dgHas('a6')){dgAdd('a6');got.push('a6')}else hit('a6',.30);
+hit('r4',.25);if(!(window.SRDUAL!=null&&G.ow[window.SRDUAL])){hit('w'+SRW[0],.15);hit('w'+SRW[1],.15)}return got}
+const CX=44,CY=198,RD='#e0283a',RL='#ff8a7a',DK='#0c0b10';
+const IMG=new Image();IMG.src='data:image/png;base64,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';
+const DD={intro:90,walk:70,slash:36,sparks:72,spin:84,rev:64,dt:30,dash:26,jt:34,jump:30,rest:44};
+const SQ=[['walk','sparks','walk','slash','dt','dash','rest'],
+['walk','slash','spin','rev','dt','dash','jt','jump','sparks','rest'],
+['rev','dt','dash','slash','spin','rev','jt','jump','sparks','spin','rest']];
+const free=(x,y)=>!box(x-8,y-12);
+const place=()=>{for(let r=0;r<14;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=(CX+dx)*T,y=(CY+dy)*T;if(free(x+8,y+8))return[x+8,y+8]}return[CX*T+8,CY*T+8]};
+function summon(by){
+if(!G||mode==='title')return 'Não foi possível invocar agora. Nenhuma alma foi gasta.';
+if(cur!==5)return 'O Serrador só pode ser invocado nas Terras Sombrias. Nenhuma alma foi gasta.';
+if(window.aurCli&&aurCli())return 'Só o anfitrião da sala pode criar o chefe. Nenhuma alma foi gasta.';
+if(bo)return 'Já existe um chefe em combate nesta área. Nenhuma alma foi gasta.';
+const d=BS[SRK],p=place();
+bo={k:SRK,x:p[0],y:p[1],hp:d.hp,mh:d.hp,on:1,cs:'intro',i:0,t:0,z:0,fl:0,tx:0,tz:0,sx:0,sy:0,vx:0,vy:0,la:0,sm:0,sw2:1,hb:0,ph:0};
+pj=[];shake=14;bp(60,.6,'sawtooth');spark(p[0],p[1],RD,30);spark(p[0],p[1],'#fff',12);
+say(by?by+' invocou o Serrador no centro das Terras Sombrias!':'Serrador foi invocado no centro das Terras Sombrias!');
+return true}
+window.serradorSummon=()=>summon(null);
+function phaseUp(n){const b=bo;b.ph=n;b.i=-1;b.t=999;shake=18;ring(b,20,1.3,0,RD);bp(55,.6,'sawtooth');spark(b.x,b.y,RL,20);
+say(n==1?'Serrador: "O motor esquentou!"':'Serrador entrou em frenesi sangrento!');
+try{if(ET.hound){sp('hound',b.x-34,b.y);sp('hound',b.x+34,b.y)}}catch(e){}}
+function ai(){
+const b=bo,d=BS[SRK];if(b.fl>0)b.fl--;
+const dx=pl.x+8-b.x,dy=pl.y+10-b.y,ds=hyp(dx,dy)||1,ang=Math.atan2(dy,dx);b.fc=dx<0?-1:1;
+const mv=(vx,vy)=>{const nx=b.x+vx,ny=b.y+vy;let m=0;if(free(nx,b.y)){b.x=nx;m=1}if(free(b.x,ny)){b.y=ny;m=1}return m};
+if(b.cs==='intro'){if(b.t%6==0)spark(b.x,b.y+10,b.t%12?RD:'#333',3);if(b.t==60){shake=10;bp(80,.4,'sawtooth')}b.t++;if(b.t>=DD.intro){b.cs='walk';b.t=0;b.i=0;say(d.n)}return}
+if(b.ph<1&&b.hp<b.mh*.6)phaseUp(1);
+if(b.ph<2&&b.hp<b.mh*.3)phaseUp(2);
+const f=b.ph|0,q=SQ[f];
+if(b.t>=DD[b.cs]||!q.includes(b.cs)){b.i=(b.i+1)%q.length;b.cs=q[b.i];b.t=0}
+const t=b.t,c=b.cs,dm=d.d*.7,sp_=d.sp*(1+.25*f);
+if(f>1&&tm%150===0)ring(b,12,1,.3,RL);
+if(c==='walk'){mv(dx/ds*sp_,dy/ds*sp_);if(ds<40)b.t=DD.walk}
+else if(c==='slash'){if(t<12)b.la=ang;if(t<14)mv(Math.cos(b.la)*.7,Math.sin(b.la)*.7);
+ if(t===16||(f&&t===24)){shake=8;bp(120,.25,'sawtooth');spark(b.x+Math.cos(b.la)*34,b.y+Math.sin(b.la)*34,RD,14);
+  let da=Math.abs(ang-b.la);if(da>Math.PI)da=6.283-da;if(ds<70&&da<1.25)hurt(d.d*1.15)}}
+else if(c==='sparks'){mv(dx/ds*.25,dy/ds*.25);if(t%[12,9,7][f]===4){const n=[2,3,4][f];for(let k=-n;k<=n;k++)sa(b.x,b.y,ang+k*.26,1.5+f*.15,dm,RD)}}
+else if(c==='spin'){mv(dx/ds*.35,dy/ds*.35);if(t%5===0){const a=t*.33,n=2+f;for(let j=0;j<n;j++)sa(b.x,b.y,a+j*6.283/n,1.35,dm,RL)}if(f&&t===40)ring(b,18,1.2,.1,RD)}
+else if(c==='rev'){if(t%4===0)spark(b.x,b.y+6,'#999',1);if(t===36){shake=10;bp(70,.3,'sawtooth');ring(b,22,1.45,0,RD);if(f)ring(b,22,1.1,.14,RL)}}
+else if(c==='dt'){if(t<DD.dt-1)b.la=ang;else{const v=3.6+f*.5;b.vx=Math.cos(b.la)*v;b.vy=Math.sin(b.la)*v}}
+else if(c==='dash'){if(t%3===0)spark(b.x,b.y+8,RD,2);if(!mv(b.vx,b.vy)){b.t=DD.dash;shake=6;spark(b.x,b.y,RL,10)}}
+else if(c==='jt'){if(t===0){b.tx=pl.x+8;b.tz=pl.y+10;b.sx=b.x;b.sy=b.y}}
+else if(c==='jump'){const p=t/DD.jump;b.x=b.sx+(b.tx-b.sx)*p;b.y=b.sy+(b.tz-b.sy)*p;b.z=Math.sin(p*Math.PI)*26;
+ if(t===DD.jump-1){b.z=0;shake=14;ring(b,12+f*4,1.1,.2,RD);spark(b.x,b.y+8,RL,16);if(!free(b.x,b.y)){b.x=b.sx;b.y=b.sy}if(hyp(pl.x+8-b.x,pl.y+10-b.y)<40)hurt(d.d*1.2)}}
+if(c!=='jump'&&c!=='intro'&&ds<d.sz/2+4)hurt(c==='dash'?d.d*1.3:d.d*.7);
+b.t++}
+window.BOSSAI=window.BOSSAI||{};window.BOSSAI[SRK]=ai;
+function die(){const b=bo,d=BS[SRK],x=b.x,y=b.y;bo=null;pj=[];en=[];const first=!G.sr;G.sr=(G.sr|0)+1;gain(d.xp);G.gold+=d.g;let got=[];try{got=srDrops(first)}catch(e){console.error(e)}
+for(let i=0;i<8;i++)spark(x+(rnd()-.5)*34,y+(rnd()-.5)*34,i%2?RD:'#fff',16);
+shake=22;bp(55,.8,'sawtooth');ft(pl.x,pl.y-16,'+'+d.g+' ouro',RD);ft(pl.x,pl.y-28,'+'+d.xp+' XP','#8cf');
+const L=[['Serrador','O motor... parou... finalmente...'],['Narrador','Serrador foi derrotado. Você recebeu '+d.g.toLocaleString('pt-BR')+' de ouro e '+d.xp.toLocaleString('pt-BR')+' de XP.']];got.forEach((id,k)=>{L.push(['Narrador','Você obteve: '+dgName(id)+'  ['+dgRarN(id)+']']);ft(pl.x,pl.y-40-k*12,dgName(id),'#ffd84a')});dlg(L,()=>say('Fale com o Invocador para chamá-lo de novo'));save()}
+const sd0=storyDie;storyDie=function(){if(bo&&bo.k===SRK)return die();return sd0.apply(this,arguments)};
+const bd1=bossDie;bossDie=function(){const b=bo;bd1.apply(this,arguments);if(b&&b.k===SRK){if(G.rsp)delete G.rsp[SRK];delete BT[SRK]}};
+/* ---------- visual: sprite pixel art 64x64 ---------- */
+function body(b,z){const cs=b.on?b.cs:'idle',t=b.t,ph=b.ph|0,I=cs==='intro',rise=I?1-t/DD.intro:0;
+const atk=cs==='slash'||cs==='sparks'||cs==='spin'||cs==='dash'||cs==='dt'||cs==='jump'||cs==='rev'||cs==='jt';
+/* escolhe o quadro do sprite e o movimento do corpo */
+let fr=0,rot=0,sx=1,sy=1,ox=0,oy=0;
+const wk=(tm>>(ph?2:3))&1;
+if(cs==='walk'||cs==='rest'&&0)fr=1+wk;
+else if(cs==='intro'){fr=0}
+else if(cs==='slash'){if(t<14){fr=3;rot=-.08*(t/14)}else if(t<28){fr=8;rot=.14;ox=3;sx=1.06}else fr=0}
+else if(cs==='sparks'){fr=(t%[12,9,7][ph]<4)?8:3;oy=(t%[12,9,7][ph]<4)?1:0}
+else if(cs==='spin'){fr=(tm>>1)&1?6:9;rot=Math.sin(tm/2)*.12;sy=1+Math.sin(tm)*.03}
+else if(cs==='rev'){fr=4;ox=Math.round(Math.sin(tm*1.7)*1.5);if(t>=36){fr=6;sx=1.12;sy=.92}}
+else if(cs==='dt'){fr=4;oy=1+(t>DD.dt-6?1:0);sx=1+t/DD.dt*.06;sy=1-t/DD.dt*.06}
+else if(cs==='dash'){fr=7;rot=.18;sx=1.1;sy=.94}
+else if(cs==='jt'){fr=4;sy=1-t/DD.jt*.1;sx=1+t/DD.jt*.08}
+else if(cs==='jump'){fr=5;sy=1.12;sx=.92;if(t>DD.jump-4){fr=4;sy=.86;sx=1.12}}
+else if(cs==='rest'){fr=0;oy=1+Math.round(Math.sin(tm/6));rot=Math.sin(tm/9)*.03}
+const bob=cs==='walk'||cs==='idle'||cs==='rest'?Math.round(Math.sin(tm/(cs==='walk'?4:8))*1.2):0;
+X.save();X.beginPath();X.rect(-70,-130,140,130+(I?0:30));X.clip();X.translate(0,Math.round(rise*50));
+X.fillStyle='rgba(0,0,0,.4)';X.fillRect(-16,-2,32,4);X.fillRect(-12,-3,24,1);
+if(ph||atk){X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(0,-34,4,0,-34,ph>1?60:44);g.addColorStop(0,'rgba(255,40,60,'+(.28+.1*Math.sin(tm/4))+')');g.addColorStop(1,'rgba(255,40,60,0)');X.fillStyle=g;X.fillRect(-64,-96,128,110);X.restore()}
+X.imageSmoothingEnabled=false;X.scale(b.fc||1,1);
+if(IMG.complete&&IMG.naturalWidth){
+ /* rastro da investida */
+ if(cs==='dash'){for(let k=3;k>=1;k--){X.save();X.globalAlpha=.16*(4-k);X.translate(-k*7,0);X.drawImage(IMG,7*64,0,64,80,-32,-75,64,80);X.restore()}}
+ X.save();X.translate(ox,bob+oy);X.translate(0,0);X.rotate(rot);X.scale(sx,sy);
+ if(b.fl>0&&tm%2)X.globalAlpha=.55;
+ X.drawImage(IMG,fr*64,0,64,80,-32,-75,64,80);X.globalAlpha=1;X.restore()}
+else{X.fillStyle=RD;X.fillRect(-10,-50,20,48)}
+X.restore()}
+const bb0=BB;BB=function(b,z){if(b&&b.k===SRK){if(b.x===-9999){X.save();X.scale(.8,.8);body(b,z);X.restore()}else body(b,z);return}return bb0.apply(this,arguments)};
+function tele(b,z){if(!b.on||mode!=='play')return;const c=b.cs,t=b.t;
+if(c==='dt'){const p=t/DD.dt;X.save();X.strokeStyle='rgba(255,60,80,'+(.25+.5*p)+')';X.lineWidth=2+p*6;X.setLineDash([6,5]);X.beginPath();X.moveTo(b.x,b.y);X.lineTo(b.x+Math.cos(b.la)*150,b.y+Math.sin(b.la)*150);X.stroke();X.restore()}
+else if(c==='slash'&&t<18){X.save();X.fillStyle='rgba(255,60,80,'+(.12+.25*t/18)+')';X.beginPath();X.moveTo(b.x,b.y);X.arc(b.x,b.y,70,b.la-1.25,b.la+1.25);X.closePath();X.fill();X.restore()}
+else if(c==='rev'&&t<36){const p=t/36;X.save();X.strokeStyle='rgba(255,60,80,'+(.3+.5*p)+')';X.lineWidth=2;X.beginPath();X.arc(b.x,b.y+4,10+p*26,0,6.3);X.stroke();X.restore()}
+else if(c==='jt'||c==='jump'){const p=c==='jt'?t/DD.jt:1;X.save();X.strokeStyle='rgba(255,60,80,'+(.3+.5*p)+')';X.lineWidth=2;X.beginPath();X.ellipse(b.tx,b.tz+8,40*(.4+.6*p),20*(.4+.6*p),0,0,6.3);X.stroke();X.fillStyle='rgba(255,60,80,'+(.08+.12*p)+')';X.fill();X.restore()}}
+const bdw0=bossDraw;bossDraw=function(b,z){if(b.k!==SRK)return bdw0.apply(this,arguments);X.save();X.translate(b.x,b.y+z/2-(b.z||0));body(b,z);X.restore();tele(b,z)};
+/* ---------- painel do Invocador ---------- */
+const ic={saw:'<path d="M3 15l4-5 2 3 3-5 2 3 3-4 4 7z"/><path d="M3 15h18v3H3z"/>',
+spark:'<path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"/>',
+spin:'<path d="M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-4 6 6 0 1 1 6 6"/>',
+dash:'<path d="M3 12h15"/><path d="M13 6l6 6-6 6"/>',
+slam:'<path d="M12 3v10"/><path d="M8 9l4 4 4-4"/><path d="M3 19h18"/><path d="M6 16l-3 3M18 16l3 3"/>',
+rev:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>'};
+window.INVOC=window.INVOC||[];
+window.INVOC.push({id:'serrador',name:'Serrador',sub:'Demônio da Motosserra',loc:'Centro das Terras Sombrias',
+ hp:BS[SRK].hp.toLocaleString('pt-BR'),dmg:BS[SRK].d,cost:60,reward:BS[SRK].g.toLocaleString('pt-BR')+' ouro · '+BS[SRK].xp.toLocaleString('pt-BR')+' XP',color:RD,
+ icon:ic.saw,
+ lore:'Um demônio de terno manchado de sangue, com uma motosserra no lugar da cabeça e lâminas nos dois braços. Quanto mais o motor esquenta, mais rápido ele serra.',
+ abilities:[
+ {n:'Serrada Frontal',tag:'Cone frontal',icon:ic.saw,d:'Gira a lâmina da cabeça num arco largo à frente. Um cone vermelho avisa antes. Na fase 2 ele serra duas vezes.'},
+ {n:'Faíscas',tag:'Leque de projéteis',icon:ic.spark,d:'Dispara um leque de faíscas vermelhas na sua direção. Cada fase aumenta a quantidade e a cadência.'},
+ {n:'Giro Serrado',tag:'Espiral',icon:ic.spin,d:'Gira as lâminas soltando projéteis em espiral, e a partir da fase 2 solta um anel de faíscas no meio do giro.'},
+ {n:'Motor Aceso',tag:'Explosão em anel',icon:ic.rev,d:'Para e acelera o motor, com um círculo vermelho crescendo no chão. Depois solta um anel de projéteis rápidos. Fique entre os espaços.'},
+ {n:'Investida Serrada',tag:'Linha',icon:ic.dash,d:'Mira, mostra uma linha vermelha no chão e avança em alta velocidade. Desvie para o lado.'},
+ {n:'Queda do Demônio',tag:'Área',icon:ic.slam,d:'Salta no ponto marcado no chão e cria uma onda de choque. Saia do círculo antes de ele cair.'}],
+ phases:'Aos 60% de vida: "O motor esquentou!", ataques mais rápidos e 2 cães de sombra. Aos 30%: frenesi sangrento com aura vermelha, anéis extras e mais 2 cães.',
+ summon});
+NOTAS.unshift(['06/12/2026 (Serrador)',['Novo boss: Serrador, um demônio com motosserra na cabeça e nos braços. Invoque pelo NPC Invocador (60 almas) nas Terras Sombrias.','Ataques: Serrada Frontal, Faíscas, Giro Serrado, Motor Aceso, Investida e Queda. Duas fases de fúria aos 60% e 30% de vida.']]);
+NOTAS.unshift(['06/12/2026 (Serrador drops)',['Drops do Serrador: Capacete de Motosserra (equipamento, garantido na 1ª vitória e depois ~30%), Correntes do Serrador (relíquia, ~25%) e as Motosserras da Mão Esquerda e da Direita (espadas, ~15% cada).','Todos aparecem na Mochila (Armas e Especiais) com imagem própria, no Índice e na barra de drops do boss. Só caem itens que você ainda não tem.']]);
+}catch(e){console.error('Serrador:',e)}})();
+</script>
+<script>
 /* ===== contagem de renascimento dos chefes: agora fica no mapa, no lugar onde o chefe nasce, meio transparente ===== */
 (function(){try{
 window.bsTimerL=function(L){const a=A();if(a.bs==null||bo)return;const k=a.bs,t=BT[k];if(!(t>Date.now()))return;
@@ -4222,7 +4379,7 @@ const TH=[[/Gosma/,['#d9ff9a','#5fd84e','#1f7a2a'],'#7be06a','#06200a','#d6ffb0'
 [/Aranha/,['#d0a0ff','#7a3aa8','#2a0f40'],'#8a5ac0','#0d0612','#cfe88a','web'],[/Far/,['#fff0a0','#e0b030','#7a5a10'],'#ffd84a','#1a1406','#ffe9a0','pyr'],[/Gelo/,['#e8fbff','#7fd4ff','#2a78b8'],'#bfeaff','#061624','#d8f4ff','ice'],
 [/Lodo/,['#c8d870','#8a9a3a','#3e4a14'],'#a8b84a','#12150a','#dfe8a0','bub'],[/Colosso/,['#e0e4ee','#9aa0b0','#4a4e5c'],'#c0c4d0','#101218','#e8ecf6','rivet'],[/Chamas|Ignarok/,['#fff09a','#ff7a14','#8a1404'],'#ff9a3a','#1f0804','#ffd08a','flame'],
 [/Ceifador/,['#c8fff0','#3ec0a8','#0f4a52'],'#6fe0d0','#050c12','#bdf5ea','scythe'],[/Sono/,['#e8f0ff','#8fa4ff','#3a3f9a'],'#b4c4ff','#0a0c20','#dfe6ff','star'],[/Negras|Negros/,['#f4ecd0','#4a8ac0','#142a48'],'#d8cfa8','#08121e','#f4ecd0','anchor'],
-[/Sombras/,['#d0b0ff','#6a3ae0','#1c0c4a'],'#8a5aff','#0a0614','#d0b8ff','eye'],[/Denji/,['#fff2b0','#ffc83a','#8a5a0a'],'#ffc83a','#0a0908','#ffe58a','sun']];
+[/Sombras/,['#d0b0ff','#6a3ae0','#1c0c4a'],'#8a5aff','#0a0614','#d0b8ff','eye'],[/Serrador/,['#ffb0b0','#e0283a','#6a0c1a'],'#ff4a5a','#0a0608','#ffd0d0','scythe'],[/Denji/,['#fff2b0','#ffc83a','#8a5a0a'],'#ffc83a','#0a0908','#ffe58a','sun']];
 const thf=n=>{const t=TH.find(a=>a[0].test(n))||[0,['#ffb0b0','#e03a4a','#7a1020'],'#c9b26b','#14080a','#fff','x'];return{c:t[1],fr:t[2],bg:t[3],tc:t[4],o:t[5]}};
 const orn=(o,x,y,c)=>{X.save();X.translate(x,y);X.fillStyle=c;X.strokeStyle=c;X.lineWidth=1.3;X.beginPath();
 switch(o){
@@ -4248,6 +4405,7 @@ else if(k<9){const m=k-3;mk(DMT[m][0],'15%',DMT[m][1]);mk('3 Poções','100%','#
 else if(k==9){mk('Foice do Ceifador','100%','#6fe0d0');mk(d.g+' ouro','100%','#ffd84a')}
 else if(/Ignarok/.test(n)){mk('Lâmina Dragão','100%','#ff9a3a');mk('Armadura Obs.','100%','#ff9a3a');mk('Escudo Obs.','30%','#ff9a3a');mk('Canhão Magm.','30%','#ff9a3a');mk('Garra','8%','#ffb070');mk('Manto','8%','#ffb070');mk('Coração','8%','#ffb070')}
 else if(/Sono/.test(n)){mk('Travesseiro do Sono','100%','#b4c4ff');mk(d.g+' ouro','100%','#ffd84a')}
+else if(/Serrador/.test(n)){mk('Capacete','30%','#ff4a5a');mk('Correntes','25%','#aeb4be');mk('Motosserras (2)','15%','#ff8a3a');mk(d.g.toLocaleString('pt-BR')+' ouro','100%','#ffd84a');mk(d.xp.toLocaleString('pt-BR')+' XP','100%','#8cf')}
 else if(/Denji/.test(n)){mk('Lâmina do Machado','30%','#ffc83a');mk('Cabo do Machado','30%','#b0702e');mk('Ampulheta Solar','30%','#ffe58a');mk(d.g.toLocaleString('pt-BR')+' ouro','100%','#ffd84a');mk(d.xp.toLocaleString('pt-BR')+' XP','100%','#8cf')}
 else{mk('3 Poções','100%','#f7a');mk('30 Gemas','100%','#7ad0ff');mk(d.g+' ouro','100%','#ffd84a')}
 return L};
@@ -4322,6 +4480,102 @@ tx('Seu ouro: '+G.gold,168,306,'#ffe9a0',11);tx(shopMsg,168,320,'#9f9',10);tx(TO
 const fg1=forge;forge=function(){if(window.FGT!=null&&tm-window.FGT>3)window.FGPG=0;window.FGT=tm;if(window.FGPG==1)return fgP2();fg1();tx('R: Machado do Denji >',478,52,'#ffc83a',9,'right')};
 NOTAS.unshift(['05/12/2026 (Machado Rhitta)',['O Denji agora pode dropar 3 peças do machado: Lâmina do Machado, Cabo do Machado e Ampulheta Solar (30% de chance cada, a cada vez que ele morre).','Para criar o Machado Rhitta, vá à Forja de Chefes na ferraria e aperte R (ou toque no canto) para abrir a página do machado. Precisa das 3 peças e de 5.000 de ouro.','Machado Rhitta: ataque 55, golpe por cima da cabeça e onda solar. É a segunda arma mais forte do jogo.']]);
 }catch(e){console.error('MachadoRhitta:',e)}})();
+
+/* ===== MOTOSSERRA DUPLA: Forja de Chefes (pagina 3). 2 motosserras + 40 almas. As 2 lâminas flutuam ao lado do herói ===== */
+try{(()=>{const SW=window.SRG&&window.SRG.w;if(!SW||SW.length<2)return;
+const SOUL=40,GEMS=200,A=SW[0],B=SW[1];
+const DUAL=WP.push(['Motosserra Dupla',62,'sw'])-1;window.SRDUAL=DUAL;
+WF[DUAL]=Object.assign({bl:'#c8c0b8',hl:'#1a1a1f',hc:'#ff5a3a',rc:1.4,sp:.65},{st:'burn',ds:'2 lâminas: queima e rouba vida'});
+WSS[DUAL]={s:'serrated',a:'spin'};
+try{PW[DUAL]=2600;MPR['w'+DUAL]=2500}catch(e){}
+const IMG=new Image();const IC=document.createElement('canvas');IC.width=IC.height=24;
+const dr=()=>{const q=IC.getContext('2d');q.clearRect(0,0,24,24);q.imageSmoothingEnabled=false;q.drawImage(IMG,0,0,24,24)};IMG.onload=dr;IMG.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAADx0lEQVR4nJ2WX0hbVxzHP/capdbaRbvi6MSW5FKm2KJh2JFBKSWE0r5se+rT+lZsfSmjyGirD1v2IjJ8mHbsTR9kTyLSVrmI+NCFWkoMbdFRktCOdqt1S4J/U4337CHn3J7ETLYd+JJwcs/n+/v9zrm/E4Knz4mxOzNiZS0nfD6foMwQ4YApwgGPCAcqpTwiHDDLPevz+cTKWk48mJ0SwdPnhDF2Z8aFhs4EOXhgn6GggEeqAjABQ3kCDrAD5IG8YcccgJW1nFh4NOsamgD9fX0ATM9GWVnLCREOVALVwP5/qWoRDlTq8K96BwAwrl67JUKhs0Vphs4Eqf0ieBiolKqQ0jPYkdoGtlfHost65AAj4/cxhwYixvT0DKWZrI5Fl7UIa7TPmpK5/TpcRT4yfp+hgYihImKPTAJaFqUZbK+ORWPlIh8aiBioBXJDq7tazq+VM2k72ULS8oaQewY4/kR2Ov54gXLwwYV7B4BNw445HjnvASoHF+4d6YLfQ6Gzbrmgm/jjBfwnW6aTlvczAH8iO67gqiTff3NNwY/IjLeBLZVB0anoajm/+E+ZAOwReTOwoWTYsQ1TlqdCk2dqYpTSja+dH9kF1zd0amJUVcJliXDANGVdlSoAszftoEyud3fz+XsJmIyQvJgvW5apiVF60w46Q8mQL5V79IYfpp9d6qj/FKjxJ7J2cvhrmIwUlWMu/FNR5EnLGwbWhx+mf7nUUX8cWJdlWt/VTy511Ler70XwL1vdZ07Zl134/K1I2bVqmBTOtC4HEPR02kxGqL+9+u5pzcRr95PJZMj0/cDKxet20VpNppxU2gEcejqjCp6+UlswGXlaEHBz/A23/6hmvqGZ9qVFZRItYkiZsgvuuOrpfKLK4sK1cXP8DZedAADtS4vMNzQDKJMnOsuwY47agzyQ9yeyL/j2R6u0jukrtS48+1s9gAvWx8Gf+y1/IvtC8UBrFf5EdidpeQ9TaNP7+PjPZ6WRf9fYEgboir62uxuPFcGPNuWOAzlg05/ILictb4VhxxwDCrdQ0vJWKfgFj7UEcLftgQ4PojW7rujrqDK56msE4G4+0aCZbKVSKcMESKVShj+R3QLeKng8PgeP3rck/ATvzvYGsD4Y/OBE38vnHG3KWfH4HABy7VsFR4sIcaNJXIh/goK/aj30ny6cD5/+tdzWdgqAodRLjv0aNUC2X3GjSajTIuFVwKaUG3WJ1PwmsPmq9VCVyqR9aZHnHwVFUQZ1dXXu5Z/JZIz/c+mXMooMdBP1o1u+gtkuA/VPYq/1fwP3hB/S1lygAwAAAABJRU5ErkJggg==';if(IMG.complete&&IMG.naturalWidth)dr();
+const _w0D=WIC0;WIC0=function(i){return i===DUAL?IC:_w0D(i)};
+const _wsD=wSpr;wSpr=function(i){return i===DUAL?_wsD(A):_wsD(i)};
+const _wlD=wLen;wLen=function(i){return i===DUAL?32:_wlD(i)};
+/* as 2 lâminas flutuando, uma de cada lado */
+const _fwD=floatW;floatW=function(mo){if(!G||G.wp!==DUAL)return _fwD(mo);pl.hb=pl.sw>0?Math.min(1,(pl.hb||0)+.34):Math.max(0,(pl.hb||0)-.07);if(pl.sw>0)return;
+[[-1,A],[1,B]].forEach(([sd,id])=>{const bx=pl.x+8+sd*15,by=pl.y+10-(mo?9:0)-4+Math.sin(tm/14+sd*1.7)*2.2;
+X.save();X.translate(bx,by);X.rotate(-Math.PI/2+sd*.32+Math.sin(tm/20+sd)*.07);X.drawImage(wSpr(id),-2,-11);X.restore();
+if(tm%10==(sd<0?0:5)){pt.push({x:bx+(rnd()-.5)*6,y:by-8-rnd()*10,vx:(rnd()-.5)*.3,vy:-.4,l:14,c:sd<0?'#ff4a5a':'#ff8a3a'})}})};
+/* no golpe: as 2 lâminas giram juntas em volta do herói */
+const _dhD=drawHeld;drawHeld=function(){if(G.wp!==DUAL)return _dhD();X.rotate(wAng());X.translate(wOff(),0);
+[[-1,A],[1,B]].forEach(([sd,id])=>{X.save();X.translate(0,sd*6);X.drawImage(wSpr(id),-2,-11);X.restore()});
+if(tm%2==0){const e=wLen(DUAL),a=wAng();pt.push({x:pl.x+8+Math.cos(a)*e,y:pl.y+10+Math.sin(a)*e,vx:(rnd()-.5)*.8,vy:(rnd()-.5)*.8,l:10,c:tm%4?'#ff4a5a':'#ff8a3a'})}};
+/* rouba vida em todo golpe (a queimadura vem da propria arma) */
+const _fxD=fxHit;fxHit=function(t,d,bs,w){_fxD.apply(this,arguments);if((w==null?G.wp:w)===DUAL){try{drainHp(d)}catch(e){}}};
+/* icone da alma (so desenho) */
+const SC=document.createElement('canvas');SC.width=SC.height=24;{const q=SC.getContext('2d'),R=(k,x,y,w,h)=>{q.fillStyle=k;q.fillRect(x,y,w,h)};
+R('rgba(150,120,255,.25)',3,3,18,19);R('rgba(190,160,255,.35)',5,4,14,17);R('#8f78ff',8,3,8,2);R('#8f78ff',6,5,12,3);R('#b8a6ff',6,8,12,7);R('#b8a6ff',7,15,10,2);R('#8f78ff',8,17,3,3);R('#8f78ff',13,17,3,3);R('#e8e0ff',8,6,3,3);R('#0c0818',8,9,3,3);R('#0c0818',13,9,3,3);R('#ffffff',9,9,1,1);R('#ffffff',14,9,1,1);R('#6a54d8',10,13,4,1)}
+/* forja */
+const craft=()=>{const al=G.al|0;if(G.ow[DUAL]){shopMsg='Você já forjou a Motosserra Dupla.';bp(120)}else if(!G.ow[A]||!G.ow[B]){shopMsg='Falta: '+(!G.ow[A]?WP[A][0]:WP[B][0]);bp(120)}else if(al<SOUL){shopMsg='Almas insuficientes.';bp(120)}else if((SS.gems|0)<GEMS){shopMsg='Gemas insuficientes ('+GEMS+').';bp(120)}
+else{SS.gems-=GEMS;G.ow[A]=0;G.ow[B]=0;G.hb=G.hb.map(id=>id==='w'+A||id==='w'+B?null:id);G.al=al-SOUL;G.ow[DUAL]=1;hbAdd('w'+DUAL);G.wp=DUAL;bp(520,.1);shake=10;shopMsg='Forjado: '+WP[DUAL][0]+'! Skin Denji liberada!';try{SS.own=SS.own||{};SS.own.ser=1;ssave();say('Skin Denji Motosserra liberada! (Loja > Skins)')}catch(e){}save()}};
+const fk0=window.fgKey;window.fgKey=function(){if(window.FGPG==2){if(pr('Escape','KeyE','Tab','KeyR')){window.FGPG=0;shopMsg='';return true}if(pr('Digit1'))craft();return true}
+if(window.FGPG==1&&pr('KeyR')){window.FGPG=2;shopMsg='';bp(200);return true}return fk0?fk0():false};
+const pg3=()=>{const al=G.al|0,ow=G.ow[DUAL],ready=!ow&&G.ow[A]&&G.ow[B]&&al>=SOUL&&(SS.gems|0)>=GEMS;box2(150,28,340,300);tx('Forja de Chefes',168,52,'#ffd84a',16);tx('Motosserra Dupla: 2 motosserras + almas + gemas',168,64,'#9ab',10);
+X.drawImage(WIC(DUAL),164,74,32,32);tx('Motosserra Dupla  (Atq '+WP[DUAL][1]+')',204,88,ow?'#8f8':'#fff',12);tx(ow?'JÁ FORJADA':'Queima e rouba vida · libera a skin Denji',204,101,ow?'#8f8':'#ffd08a',9);
+X.fillStyle='rgba(255,255,255,.12)';X.fillRect(164,112,312,1);
+[[A,0],[B,0],[null,1],[null,2]].forEach(([id,soul],i)=>{const y=116+i*34,has=soul==2?(SS.gems|0)>=GEMS:soul?al>=SOUL:!!G.ow[id];if(soul==2)gem(180,y+14,8);else{X.save();X.imageSmoothingEnabled=false;X.drawImage(soul?SC:WIC(id),166,y+2,28,28);X.restore()}
+tx(soul==2?GEMS+' Gemas':soul?SOUL+' Almas':WP[id][0],204,y+12,has?'#fff':'#999',11);tx(soul==2?'Você tem '+(SS.gems|0)+' · ganhe em bosses e baús':soul?'Você tem x'+al+' · mobs do Cemitério soltam':(has?'Você tem':'Falta')+' · cai do Serrador (15%)',204,y+25,has?'#bfb':'#e88',9)});
+X.fillStyle=ready?'rgba(255,90,60,.28)':'rgba(255,255,255,.08)';rrp(170,262,300,28,6);X.fill();X.strokeStyle=ready?'#ff5a3a':'#667';X.lineWidth=1.2;rrp(170,262,300,28,6);X.stroke();
+tx('1  FORJAR  ·  '+SOUL+' almas + '+GEMS+' gemas',320,281,ready?'#ffd0c0':'#999',12,'center');tx('Consome as 2 motosserras, as almas e as gemas.',168,306,'#ffe9a0',10);tx(shopMsg,168,320,'#9f9',10);tx(TOUCH?'Toque fora: voltar':'R: voltar',472,320,'#aaa',10,'right')};
+const fg2=forge;forge=function(){if(window.FGPG==2&&window.FGT!=null&&tm-window.FGT>3)window.FGPG=0;if(window.FGPG==2){window.FGT=tm;return pg3()}const r=fg2.apply(this,arguments);if(window.FGPG==1)tx('R: Motosserra Dupla >',478,52,'#ff7a5a',9,'right');return r};
+NOTAS.unshift(['06/12/2026 (Motosserra Dupla)',['Nova arma na Forja de Chefes (ferraria): Motosserra Dupla, ataque 62. Na forja aperte R duas vezes (ou toque no canto superior direito na página do machado) para abrir a página dela.','Receita: Motosserra da Mão Esquerda + Motosserra da Mão Direita + 40 almas. As 2 motosserras são consumidas.','As 2 lâminas ficam flutuando uma de cada lado do herói e giram juntas no golpe. Queima e rouba vida.']]);
+})()}catch(e){console.error('MotosserraDupla:',e)}
+
+/* ===== SKIN SERRADOR: terno manchado de sangue, lâminas nos braços e motosserra no lugar da cabeça ===== */
+try{(()=>{
+SKN.ser={n:'Denji Motosserra',d:'Denji, o Homem-Motosserra:|lâminas na cabeça e nos braços.',c:900,col:'#e0283a',a:'Ataque: serrada e faíscas'};
+skn('ser',["..rRRr..",".rRRRRr.",".RykkyR.","..kwwk..",".WWttWW.","sWWWWWWs",".dd..dd.",".kk..kk."],["..dddd..","..kkkk.."],{r:'#9a1626',R:'#ee3b4f',k:'#14101a',y:'#ffe9a0',w:'#ffffff',W:'#ece4e0',t:'#8a1426',s:'#f2dcb4',d:'#2a2838'});
+SKM.ser=14;
+const _sfS=skFx;skFx=function(){_sfS();if(SS.eq.sk!=='ser')return;const cx=pl.x+8,cy=pl.y+10,a=pl.face;
+for(let i=0;i<12;i++){const g=a+(i/11-.5)*1.6,v=1.4+Math.random()*1.2;pt.push({x:cx+Math.cos(g)*10,y:cy+Math.sin(g)*10,vx:Math.cos(g)*v,vy:Math.sin(g)*v,l:18,c:i%3?'#ff4a5a':'#ffffff'})}
+shake=Math.max(shake,4);bp(90,.12,'sawtooth')};
+window.djbInit=()=>{if(window.DJB7)return window.DJB7;
+const PAL={O:'#1e1c24',c:'#5e5c68',T:'#2a2830',h:'#f0f0f8',g:'#8c8c96',s:'#585666',b:'#ffffff',r:'#a8182a',R:'#e03040',B:'#7a0f1c',P:'#ff7a86',K:'#14101a',w:'#f4f0ea',W:'#b8b0a8'},
+PB=rows=>{const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const q=c.getContext('2d');
+rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const k=PAL[r[x]];if(k){q.fillStyle=k;q.fillRect(x,y,1,1)}}});return c},
+HB=fr=>{const o=['.OO.','OhsO'];for(let i=2;i<6;i++){const p=(i+fr)&1,l=p?'T':'c',r=p?'c':'T';let bar='hs';if(i==3)bar='bs';else if(i==4)bar='Rr';o.push(l+bar+r)}o.push('OssO','.OO.');
+[[2,2],[5,1]].forEach(([y,x])=>{const r=o[y].split('');if(r[x]!='.'&&r[x]!='O')r[x]='B';o[y]=r.join('')});return o},
+RT=g=>{const R=g.length,Wd=g[0].length,o=[];for(let i=0;i<Wd;i++){let r='';for(let j=0;j<R;j++)r+=g[R-1-j][i];o.push(r)}return o};
+/* cabeça do Homem-Motosserra 14x11: domo vermelho com o simbolo de sinal, faixa escura, boca preta de dentes de serra e gola vermelha */
+const HEAD=['..OOPPRRRROO..','.OPPRRRRRRRRO.','ORRRBBBBBBRRrO','ORRRRBBBBRRRrO','ORRRRRBBRRRRrO','ORRPRRRRRRRRrO','OBBBBBBBBBBBBO','OKKKKKKKKKKKKO','OwwKwwKwwKwwKO','OKwKKwKKwKKwKO','.ORRRRRRRRRRO.'],
+/* lâmina diagonal (20x16), sai do topo da cabeça pra cima e pra direita; corrente anima com k, ponta com sangue */
+BLD=k=>{const W=28,H=22,ax=3,ay=19,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d'),M={},L=17,dx=.76,dy=-.65,nx=.65,ny=.76;
+const put=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)M[x+','+y]=col};
+for(let t=0;t<=L;t+=.25){const wd=t>L-1.2?(L-t)*1.3+.4:2.1;for(let s=-wd;s<=wd;s+=.25)put(ax+dx*t+nx*s,ay+dy*t+ny*s,'#1e1c24')}
+for(let t=0;t<=L-.4;t+=.25){const wd=t>L-1.2?(L-t)*1.1:1.3;for(let s=-wd;s<=wd;s+=.25){const cl=t>L-4?(s<-.4?'#d02a3c':'#8a1020'):((Math.round(t/1.5)+k)&1?(s<-.5?'#e8ecf2':'#aab0bc'):(s<-.5?'#c4c8d2':'#8c909c'));put(ax+dx*t+nx*s,ay+dy*t+ny*s,cl)}}
+for(let t=1;t<L;t++){if((t+k)&1){const sd=(t&2)?1:-1,cl=t>L-4?'#a8182a':'#f4f0ea';put(ax+dx*t+nx*2.3*sd,ay+dy*t+ny*2.3*sd,cl);put(ax+dx*t+nx*3.1*sd,ay+dy*t+ny*3.1*sd,'#1e1c24')}}
+put(ax+dx*(L-6)+nx*1.6,ay+dy*(L-6)+ny*1.6+1,'#a8182a');put(ax+dx*(L-8)+nx*1.8,ay+dy*(L-8)+ny*1.8+2,'#7a0f1c');put(ax+dx*(L-10)-nx*1.2,ay+dy*(L-10)-ny*1.2,'#a8182a');
+for(const kk in M){const [x,y]=kk.split(',');q.fillStyle=M[kk];q.fillRect(+x,+y,1,1)}return c};
+return window.DJB7={h:[PB(HB(0)),PB(HB(1))],a:[PB(RT(HB(0))),PB(RT(HB(1)))],hd:PB(HEAD),b:[BLD(0),BLD(1)]}};
+window.djbDraw=(px,py,z,k)=>{const D=djbInit();X.drawImage(D.b[k],px+5*z,py-22*z,28*z,22*z);X.drawImage(D.hd,px+1*z,py-4*z,14*z,11*z);X.drawImage(D.a[k],px+13*z,py+9*z,8*z,4*z);X.save();X.translate(px+3*z,py+9*z);X.scale(-1,1);X.drawImage(D.a[k],0,0,8*z,4*z);X.restore();
+/* sangue na camisa e no corpo */
+const bl=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(px+x*z,py+y*z,w*z,h*z)};
+bl(2,10,3,1,'#a8182a');bl(3,11,1,2,'#a8182a');bl(4,10,1,1,'#e03040');bl(5,12,2,1,'#7a0f1c');
+bl(10,9,3,2,'#a8182a');bl(11,9,1,1,'#e03040');bl(12,11,1,2,'#7a0f1c');bl(13,12,2,1,'#a8182a');
+bl(7,13,2,1,'#7a0f1c');bl(9,12,1,2,'#a8182a');bl(7,2,1,1,'#a8182a');bl(11,3,1,1,'#7a0f1c')};
+const _dfS=drawFX;drawFX=function(){_dfS();if(SS.eq.sk!=='ser'||mode!='play')return;
+if(tm%14==0)pt.push({x:pl.x+8+(Math.random()-.5)*4,y:pl.y-2,vx:(Math.random()-.5)*.3,vy:-.5,l:16,c:'#6a0c1a'});
+/* motosserras do Denji: sprites pixel art pequenos (1 pixel = 2px, igual ao herói), 2 quadros com dentes alternando */
+{const D=djbInit(),k=(tm>>2)&1;
+
+/* detalhes extras: brilho correndo na lâmina, sangue na camisa, fumaça do motor */
+{const bx=Math.round(pl.x+8),by=Math.round(pl.y),f=(tm>>1)%6;
+X.fillStyle='#ffffff';X.fillRect(bx+1,by-1-(f>>1)*2,1,1);
+if(tm%19==0){const sx=Math.random()<.5?pl.x+18:pl.x-2;pt.push({x:sx+Math.random()*6,y:pl.y+14,vx:0,vy:.7,l:14,c:Math.random()<.5?'#a8182a':'#7a0f1c'})}
+if(tm%11==0)pt.push({x:bx-3+Math.random()*6,y:by-9,vx:(Math.random()-.5)*.3,vy:-.45,l:20,c:'#7a7882'});
+if(tm%37==0)pt.push({x:bx,y:by-8,vx:(Math.random()-.5)*1.2,vy:-1,l:10,c:'#ffd84a'})}
+djbDraw(Math.round(pl.x),Math.round(pl.y),1,k)}
+if(!(SKS.t>0))return;const f=SKS.t/SKM.ser,p=1-f,cx=pl.x+8,cy=pl.y+10,a=SKS.a;X.save();X.globalAlpha=f;X.lineWidth=5;X.strokeStyle='#e0283a';X.beginPath();X.arc(cx,cy,18+p*16,a-1,a+1);X.stroke();
+X.strokeStyle='#ffffff';X.lineWidth=2;X.setLineDash([3,3]);X.beginPath();X.arc(cx,cy,18+p*16,a-1,a+1);X.stroke();X.setLineDash([]);
+X.strokeStyle='#ff8a7a';X.beginPath();X.arc(cx,cy,10+p*16,a-.8,a+.8);X.stroke();X.restore()};
+/* skin Denji tambem vem de graca ao forjar a Motosserra Dupla (quem ja tem tambem recebe) */
+try{SKN.ser.d='Denji, o Homem-Motosserra:|só pela Forja (Motosserra Dupla).';{const SC2=CAT.find(c=>c[2]=='sk');if(SC2)SC2[1]=new Proxy(SKN,{ownKeys:t=>Reflect.ownKeys(t).filter(k=>k!='ser'||SS.own.ser),getOwnPropertyDescriptor:(t,k)=>(k=='ser'&&!SS.own.ser)?undefined:Reflect.getOwnPropertyDescriptor(t,k)})}const _upSD=update;update=function(){_upSD();if(tm%60==0&&typeof G!='undefined'&&G&&G.ow&&window.SRDUAL!=null&&G.ow[window.SRDUAL]&&!SS.own.ser){SS.own.ser=1;ssave();say('Skin Denji Motosserra liberada! (Loja > Skins)')}}}catch(e){console.error('SkinDenjiDupla:',e)}
+NOTAS.unshift(['07/12/2026 (Capacete do Denji)',['Capacete da skin Denji redesenhado: domo vermelho com o símbolo de sinal, faixa escura, boca preta com presas e gola vermelha.','A motosserra agora sai na diagonal do topo da cabeça, com a corrente girando e sangue na ponta.']]);
+NOTAS.unshift(['06/12/2026 (Skin Denji pela Dupla)',['A skin Denji Motosserra não é mais vendida na Loja: só se consegue forjando a Motosserra Dupla (Forja de Chefes). Quem já tinha a Dupla recebe a skin sozinho.','A Motosserra Dupla agora custa 2 motosserras + 40 almas + 200 gemas.']]);
+NOTAS.unshift(['06/12/2026 (Skin Denji)',['Skin Denji Motosserra (900 gemas, Loja > Skins): lâmina da motosserra agora em pixel art, com os dentes da corrente girando. As lâminas dos dois braços usam o mesmo desenho da motosserra da cabeça. Homem-motosserra: cabeça vermelha com a motosserra comprida saindo da cabeça na diagonal, boca cheia de dentes afiados, camisa branca com gravata escura e lâminas nos dois braços.','Ataque da skin: arco de serrada vermelho com leque de faíscas. É só efeito visual e sonoro; o dano continua o da arma equipada.']]);
+})()}catch(e){console.error('SkinSerrador:',e)}
 
 /* ===== CEMITERIO: muitos mobs, respawn de 4s depois de morrer ===== */
 try{(()=>{const C=window.CEM;if(!C)return;
@@ -5896,7 +6150,7 @@ function drawChar(){
  if(au)auraFx(au,cx,gy-36,2.4);
  const f=psp()[(tm/25|0)&1];
  if(MT[SS.eq.mt]){X.save();X.translate(cx-20,gy-40+bob);X.scale(2.5,2.5);mountDraw(0,0,1,f,SS.eq.mt);X.restore()}
- else X.drawImage(hd4(f),cx-36,gy-70+bob,72,72)}
+ else{X.drawImage(hd4(f),cx-36,gy-70+bob,72,72);if(SS.eq.sk=='ser'&&window.djbDraw)djbDraw(cx-32,gy-66+bob,4,(tm>>3)&1)}}
 function statsBox(){
  X.fillStyle='#2e2364';X.fillRect(18,242,284,98);X.strokeStyle='#1c1444';X.lineWidth=2;X.strokeRect(19,243,282,96);
  const mt=MT[SS.eq.mt],crit=Math.round((.06+.04*rk('f3')+.03*rk('c2')+.05*rk('c5')+cls().cr+dgb('cr'))*100),
@@ -6214,4 +6468,13 @@ html body #tc #bK{display:none!important}
 html body #tc #bB{margin-left:-25px!important}
 html body #sxB{margin-left:29px!important}
 </style>
+<script>
+/* ===== DANO DOS BOSSES DO TOP: minimo 60, maximo 300 (aplicado no fim, depois de todos os ajustes de balanceamento) ===== */
+(function(){try{
+const DM={'Ignarok':300,'Serrador':280,'Denji':260,'Soberano das Chamas':180,'Sono':140,'Colosso de Pedra':110,'Senhor do Lodo':85,'Titã de Gelo':60};
+BS.forEach(d=>{for(const k in DM)if((d.n||'').indexOf(k)===0){d.d=DM[k];d._dmf=1}});
+(window.INVOC||[]).forEach(e=>{const d=BS.find(b=>b.n===e.name);if(d)e.dmg=d.d});
+NOTAS.unshift(['06/12/2026 (Dano dos bosses)',['Bosses do top com muito mais dano: Ignarok 300, Serrador 280, Denji 260, Soberano das Chamas 180, Sono 140, Colosso de Pedra 110, Senhor do Lodo 85 e Titã de Gelo 60.']]);
+}catch(e){console.error('DanoBoss:',e)}})();
+</script>
 </body></html>
