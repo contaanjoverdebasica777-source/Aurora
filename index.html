@@ -1092,7 +1092,7 @@ b.x=Math.max(3*T,Math.min((MW-3)*T,b.x));b.y=Math.max(3*T,Math.min((MH-3)*T,b.y)
 if(c!='tp'&&ds<d.sz/2+4)hurt(c=='dash'?d.d*1.4:d.d);b.t++}
 function respawn(){G.hp=mh();G.mp=mmp();G.gold=G.gold*.75|0;pl=newP();mode='play';enter(5);pl.x=HX*T;pl.y=(HY+4)*T}
 function start(){G=newG();G.hp=mh();G.mp=mmp();pl=newP();mode='play';enter(5);pl.x=HX*T;pl.y=(HY+4)*T;dlg(PRO)}
-function load(){try{const sd=JSON.parse(localStorage.getItem(SK));G=Object.assign(newG(),sd);['gold','xp','pot','sp'].forEach(k=>{if(!isFinite(G[k])||G[k]==null)G[k]=0});if(G.lv>100){G.lv=100;G.xp=0}if(!sd.ow){G.ow=WP.map((_,i)=>+(i<=G.wp));G.os=SH.map((_,i)=>+(i<=G.sh))}if(!sd.hb){G.hb=[null,'pot',null,null,null];G.hb[0]='w'+G.wp;if(G.sh>=0)G.hb[2]='s'+G.sh}}catch(e){G=newG()}if(G.hp<=0)G.hp=mh();G.mp=Math.min(G.mp,mmp());G.hp=Math.min(G.hp,mh());for(let i=0;i<QS.length;i++){G.qs[i]=G.qs[i]|0;G.qc[i]=G.qc[i]|0}G.sb=G.sb||{};G.seen=G.seen||{};pl=newP();pl.x=G.x;pl.y=G.y;mode='play';if(!G.ar){pl.x=HX*T;pl.y=(HY+4)*T}enter(G.ar||5);if(G.bd[0]&&G.bd[1]&&G.bd[2]&&!G.sty)dlg(STORY,()=>{G.sty=1;G.op=1;save();mode='end'})}
+function load(){try{const sd=JSON.parse(localStorage.getItem(SK));G=Object.assign(newG(),sd);['gold','xp','pot','sp'].forEach(k=>{if(!isFinite(G[k])||G[k]==null)G[k]=0});if(G.lv>100){G.lv=100;G.xp=0}if(!sd.ow){G.ow=WP.map((_,i)=>+(i<=G.wp));G.os=SH.map((_,i)=>+(i<=G.sh))}if(!sd.hb){G.hb=[null,'pot',null,null,null];G.hb[0]='w'+G.wp;if(G.sh>=0)G.hb[2]='s'+G.sh}}catch(e){G=newG()}if(G.hp<=0)G.hp=mh();G.mp=Math.min(G.mp,mmp());G.hp=Math.min(G.hp,mh());for(let i=0;i<QS.length;i++){G.qs[i]=G.qs[i]|0;G.qc[i]=G.qc[i]|0}G.sb=G.sb||{};G.seen=G.seen||{};pl=newP();pl.x=G.x;pl.y=G.y;mode='play';if(!G.ar){pl.x=HX*T;pl.y=(HY+4)*T}if(G.ar&&!AR[G.ar]){G.ar=5;pl.x=HX*T;pl.y=(HY+4)*T}enter(G.ar||5);if(G.bd[0]&&G.bd[1]&&G.bd[2]&&!G.sty)dlg(STORY,()=>{G.sty=1;G.op=1;save();mode='end'})}
 function update(){tm++;if(msg.l>0)msg.l--;if(sv>0)sv--;if(mode=='play'&&(hold.Space||(AIM.on&&AIM.drag))){if(AIM.on){pl.face=AIM.a;pl.al=2}PR.Space=1};if(mode=='play'&&AIM.q>0){AIM.q--;pl.face=AIM.qa;pl.al=2;PR.Space=1}if(mode!='play'){AIM.drag=0;AIM.q=0}const vs=mode=='play'?'visible':'hidden';if(tc.style.visibility!=vs)tc.style.visibility=vs;
 if(mode=='title'){const n=hs?2:1;if(pr('ArrowDown','KeyS'))sel=(sel+1)%n;if(pr('ArrowUp','KeyW'))sel=(sel+n-1)%n;if(pr('KeyN'))mode='notas';else if(pr('KeyL')){goShopVila()}else if(pr('Enter','Space','KeyE')){if(sel==0){if(hs)aurAsk('NOVO JOGO','Já existe um jogo salvo. Começar um novo jogo apaga o seu personagem (nível, itens e ouro). Tem certeza?',null,ok=>{if(ok&&mode=='title')start()});else start()}else load()}}
 else if(mode=='notas'){if(pr('ArrowLeft','KeyA'))npg=Math.max(0,npg-1);if(pr('ArrowRight','KeyD'))npg=Math.min(NOTAS.length-1,npg+1);if(pr('Escape','KeyN','Backspace','Enter'))mode='title'}
@@ -7232,7 +7232,7 @@ const view=(s,o,t)=>{ps=s;clearInterval(sI);clearTimeout(sT);const b=ov.querySel
   else if(s==='find'){b.innerHTML='<h2>1v1</h2><small>Procurando oponente<span id="pvpD">.</span></small><div style="font-size:34px;margin:10px 0">⚔️</div><div id="pvpM"></div><button class="bt" data-a="c">Cancelar</button>';
     let n=0;sI=setInterval(()=>{const d=document.getElementById('pvpD');if(d)d.textContent='.'.repeat(1+(++n%3))},500)}
   else if(s==='ok'){b.innerHTML='<h2>OPONENTE ENCONTRADO!</h2><small>Duelo 1v1</small><div style="font-size:18px;margin:12px 0;color:#fff"><b style="color:#8cf">'+cl(o.o)+'</b><br>Nv '+(o.lv|0)+'</div><div id="pvpM">Conectando à arena...</div><button class="bt" data-a="c">Sair</button>'}};
-const leave=()=>{if(window.aurSnd)aurSnd({t:'pvq',a:'leave'})};
+const leave=()=>{window.pvpCancel&&pvpCancel();if(window.aurSnd)aurSnd({t:'pvq',a:'leave'})};
 const close=()=>{if(ps!=='menu')leave();ps='menu';clearInterval(sI);clearTimeout(sT);window.PVPO=0;if(ov)ov.style.display='none';mode='play'};
 function open(){OT=Date.now();if(!ov){ov=document.createElement('div');ov.id='pvpOv';document.body.appendChild(ov);
   ov.innerHTML='<div class="pb"></div>';
@@ -7252,6 +7252,8 @@ const t0=talk;talk=function(n){if(!n||n.id!=='pvp')return t0.apply(this,argument
   return dlg([[n.n,'Bem-vindo à Arena PvP, guerreiro.'],[n.n,'Aqui você prova sua força contra outros jogadores. Escolha seu modo de combate.']],open)};
 const u0=update;update=function(){if(window.PVPO)return;u0()};
 window.openPvp=open;
+/* fecha o menu ao entrar na arena SEM sair da fila (sair contava como desistencia) */
+window.pvpHide=()=>{ps='menu';clearInterval(sI);clearTimeout(sT);window.PVPO=0;if(ov)ov.style.display='none';mode='play'};
 })();
 </script>
 <script>
@@ -7290,7 +7292,7 @@ window.openPvp=open;
    if(!returnTo)returnTo={area:cur,x:pl.x,y:pl.y};
    const ix=makeArena(),nick=window.aurNick?aurNick():'';
    const foe=String(m.o||'Oponente');
-   window.PVPO=0;
+   window.pvpHide&&pvpHide();
    if(typeof enter==='function')enter(ix);
    const left=String(nick).localeCompare(foe,'pt-BR')<0;
    pl.x=(left?12:26)*T;pl.y=11*T;
@@ -7314,6 +7316,14 @@ window.openPvp=open;
   }
  };
  window.aurLeavePvp=returnFromArena;
+ /* cancelar durante o 'preparando' nao pode puxar o jogador para a arena */
+ window.pvpCancel=()=>{if(returnTo)return;clearTimeout(timer);duel=null;if(ui)ui.style.display='none'};
+ /* salvar durante o duelo grava o lugar de onde o jogador veio, nunca a arena */
+ const sv0=save;save=function(){
+  if(!returnTo||cur!==arena)return sv0.apply(this,arguments);
+  const a=G.ar,x=pl.x,y=pl.y;G.ar=returnTo.area;pl.x=returnTo.x;pl.y=returnTo.y;
+  try{return sv0.apply(this,arguments)}finally{G.ar=a;pl.x=x;pl.y=y}
+ };
 })();
 </script>
 <script>
@@ -7393,13 +7403,29 @@ window.openPvp=open;
  const uw=useWeapon;useWeapon=function(){if(window.PVPD&&(st>0||over))return;return uw.apply(this,arguments)};
  const ca=cast;cast=function(){if(window.PVPD&&(st>0||over))return;return ca.apply(this,arguments)};
  /* ---------- fim do duelo ---------- */
- function done(m){if(!window.PVPD||(res&&res.dataset.on==='1'))return;mkHud();clearTimeout(fin);over=1;st=999;
-  const me=window.aurNick?aurNick():'',won=m.w===me;
-  res.dataset.on='1';res.innerHTML='<h1 style="color:'+(won?'#ffd84a':'#ff6a5a')+'">'+(won?'VITÓRIA':'DERROTA')+'</h1><small>'+(won?'Você venceu '+esc(m.l||foe()):esc(m.w||foe())+' venceu o duelo')+'<br>Voltando para a vila...</small>';
+ let rt=0;
+ const leaveRes=()=>{clearTimeout(rt);res.style.display='none';res.dataset.on='0';
+  if(window.aurLeavePvp)aurLeavePvp();window.pvpStop()};
+ const note=t=>{const e=res&&res.querySelector('#pvpRn');if(e)e.textContent=t};
+ const noRe=t=>{const b=res&&res.querySelector('#pvpRa');if(b){b.disabled=true;b.style.opacity=.4}note(t)};
+ function done(m,gone){if(!window.PVPD||(res&&res.dataset.on==='1'))return;mkHud();clearTimeout(fin);over=1;st=999;
+  const me=window.aurNick?aurNick():'',won=m.w===me,
+   bt='display:block;width:230px;margin:10px auto 0;padding:13px;background:#3a2e44;border:3px solid #ffd84a;color:#fff;font:bold 15px Courier New,monospace';
+  try{if(G){G.hp=mh();G.mp=mmp()}}catch(e){}
+  res.dataset.on='1';res.innerHTML='<h1 style="color:'+(won?'#ffd84a':'#ff6a5a')+'">'+(won?'VITÓRIA':'DERROTA')+'</h1><small>'+(won?'Você venceu '+esc(m.l||foe()):esc(m.w||foe())+' venceu o duelo')+'</small>'
+   +'<div id="pvpRn" style="min-height:18px;margin-top:10px;color:#ffe9a0"></div><button id="pvpRa" style="'+bt+'">Revanche</button><button id="pvpRv" style="'+bt+'">Voltar para a vila</button>';
   res.style.display='flex';
-  setTimeout(()=>{try{if(G){G.hp=mh();G.mp=mmp()}}catch(e){}res.style.display='none';res.dataset.on='0';
-   if(window.aurLeavePvp)aurLeavePvp();window.pvpStop()},2800)}
- window.pvpStop=()=>{clearTimeout(fin);window.PVPD=null;reset();if(res){res.style.display='none';res.dataset.on='0'}if(hud)hud.style.display='none'};
+  const t0=Date.now(),a=res.querySelector('#pvpRa');
+  /* pequena espera para um toque de ataque nao apertar o botao sem querer */
+  a.onclick=()=>{if(Date.now()-t0<800)return;a.disabled=true;a.style.opacity=.4;note('Esperando o oponente...');snd({t:'pvq',a:'again'})};
+  res.querySelector('#pvpRv').onclick=()=>{if(Date.now()-t0>=800)leaveRes()};
+  if(gone)noRe('O oponente saiu.');
+  clearTimeout(rt);rt=setTimeout(leaveRes,30000)}
+ const rematch=m=>{clearTimeout(rt);const f=String(m.o||foe()),me=window.aurNick?aurNick():'';
+  window.PVPD={foe:f};curD=window.PVPD;reset();res.style.display='none';res.dataset.on='0';
+  pl.x=(String(me).localeCompare(f,'pt-BR')<0?12:26)*T;pl.y=11*T;pl.inv=60;pp=[];G.hp=mh();G.mp=mmp();mode='play';
+  if(typeof say==='function')say('Revanche! Enfrente '+f+'.')};
+ window.pvpStop=()=>{clearTimeout(fin);clearTimeout(rt);window.PVPD=null;reset();if(res){res.style.display='none';res.dataset.on='0'}if(hud)hud.style.display='none'};
  /* ---------- mensagens do servidor ---------- */
  const prev=window.aurPvp;
  window.aurPvp=function(m){
@@ -7407,7 +7433,8 @@ window.openPvp=open;
    if(m.t==='pvh'){takeHit(m);return}
    if(m.t==='pva'){oppHp=m.hp;oppMx=m.mx||1;oppRs=m.rs|0;drawHud();return}
    if(m.t==='pve'){done(m);return}
-   if(m.t==='pvl'&&!over&&m.m){done({w:window.aurNick?aurNick():'',l:foe()});return}}
+   if(m.t==='pvr'){if(m.a==='go')rematch(m);else if(m.a==='ask')note('O oponente quer revanche!');else noRe(m.m||'Revanche indisponível.');return}
+   if(m.t==='pvl'&&!over&&m.m){done({w:window.aurNick?aurNick():'',l:foe()},1);return}}
   return prev&&prev.apply(this,arguments)};
 })();
 </script>
