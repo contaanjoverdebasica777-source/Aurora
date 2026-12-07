@@ -178,6 +178,16 @@ const pvMsg=(c,m)=>{if(!c.user||!c.nick)return J(c,{t:'pvx',m:'Entre na sua cont
     c.pvo=o;o.pvo=c;J(c,{t:'pvm',o:o.nick,lv:o.lv|0});J(o,{t:'pvm',o:c.nick,lv:c.lv|0})}
   else if(m.a==='leave'){pvOut(c);pvFree(c);J(c,{t:'pvl',m:''})}};
 setInterval(()=>{const now=Date.now();for(const c of [...PVQ])if(!clients.has(c)||now-c.pvs>PVT){pvOut(c);if(clients.has(c))J(c,{t:'pvl',m:'Nenhum oponente encontrado. Tente de novo.'})}},5000);
+/* ===== PVP 1v1 (parte 2): golpes, vida do oponente e fim do duelo ===== */
+const pvNum=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;
+const pvCombat=(c,m)=>{const o=c.pvo;if(!c.user||!o||o.pvo!==c||!clients.has(o))return;const now=Date.now();
+  if(m.t==='pvh'){/* golpe: so repassa ao oponente do duelo, com limite de ritmo e de dano */
+    if(now-(+c.pvht||0)<90)return;c.pvht=now;
+    J(o,{t:'pvh',n:c.nick,d:pvNum(m.d,0,0,600)|0,k:/^[a-z]$/.test(String(m.k||''))?m.k:'n',an:pvNum(m.an,0,-7,7),cb:pvNum(m.cb,0,0,9)|0,ch:pvNum(m.ch,1,1,99)|0})}
+  else if(m.t==='pva'){/* vida atual de quem apanhou, para o atacante ver a barra */
+    J(o,{t:'pva',hp:pvNum(m.hp,0,0,999999)|0,mx:pvNum(m.mx,1,1,999999)|0,st:pvNum(m.st,0,0,200)|0,rs:m.rs?1:0})}
+  else if(m.t==='pvd'){/* quem morreu avisa; os dois recebem o resultado e o duelo acaba */
+    c.pvo=null;o.pvo=null;const r={t:'pve',w:o.nick,l:c.nick};J(c,r);J(o,r)}};
 const ADMIN=require('./admin.cjs')({db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf:a=>hostOf(a)});
 function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m=b[1]&128;let len=b[1]&127,o=2;
   if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);o=4}else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));o=10}
@@ -226,6 +236,7 @@ function onMsg(c,m,raw){
   else if(m.t==='sr'){if(!c.host||typeof m.to!=='string')return;for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&o.nick===m.to){send(o,JSON.stringify({t:'sr',ok:m.ok?1:0,b:String(m.b||'').slice(0,16),m:String(m.m||'').slice(0,140)}));break}}
   else if(m.t==='trd'&&c.user){tMsg(c,m)}
   else if(m.t==='pvq'){pvMsg(c,m)}
+  else if(m.t==='pvh'||m.t==='pva'||m.t==='pvd'){pvCombat(c,m)}
   else if(m.t==='adm'){ADMIN.handle(c,m)}
   else if(m.t==='gack'){ADMIN.ack(c.user,m.l)}
   else if(m.t==='look'){if(okLook(m.l)){db.users[c.user].look=m.l;c.look=m.l;c.lkv++;persist()}}
