@@ -7441,10 +7441,10 @@ window.pvpHide=()=>{ps='menu';clearInterval(sI);clearTimeout(sT);window.PVPO=0;i
 (()=>{
  let win=0,gun=0,R=[],P=[],G2=[],seen=new WeakSet();
  const flat=o=>{const r={};for(const k in o){const v=o[k];if(k!=='d'&&k!=='cr'&&(typeof v==='number'&&isFinite(v)||typeof v==='boolean'||typeof v==='string'&&v.length<=32))r[k]=v}return r};
- const mark=()=>{for(const l of [SFX,pp,rg])for(const o of l)seen.add(o)};
- const flush=()=>{const take=(l,f)=>{const r=[];for(const o of l)if(!seen.has(o)){seen.add(o);if(!f||f(o))r.push(flat(o))}return r.slice(0,16)};
-  const s=take(SFX),p=take(pp,o=>!gun||o.vk),r=take(rg);
-  if((s.length||p.length||r.length)&&window.aurSnd)aurSnd({t:'pvv',s,p,r})};
+ const mark=()=>{for(const l of [SFX,pp,rg,pt])for(const o of l)seen.add(o)};
+ const flush=()=>{const take=(l,f)=>{const r=[];for(const o of l)if(!seen.has(o)){seen.add(o);if(!f||f(o))r.push(flat(o))}return r.slice(0,60)};
+  const s=take(SFX),p=take(pp,o=>!gun||o.vk),r=take(rg),q=take(pt);
+  if((s.length||p.length||r.length||q.length)&&window.aurSnd)aurSnd({t:'pvv',s,p,r,q})};
  const hook=(fn,isGun)=>function(){if(!win)mark();const sid=pl.sid,mp=G.mp,r=fn.apply(this,arguments);
   if(pl.sid!==sid||G.mp<mp){win=45;gun=isGun&&WP[G.wp][2]==='gn';flush()}return r};
  useWeapon=hook(useWeapon,1);cast=hook(cast,0);
@@ -7453,7 +7453,8 @@ window.pvpHide=()=>{ps='menu';clearInterval(sI);clearTimeout(sT);window.PVPO=0;i
  const prev=window.aurPvp;
  window.aurPvp=function(m){
   if(m&&m.t==='pvv'){if(m.a!==cur)return;window.aurVfxN=(window.aurVfxN|0)+1;
-   R=R.concat(m.s||[]).slice(-60);P=P.concat(m.p||[]).slice(-60);G2=G2.concat(m.r||[]).slice(-20);return}
+   R=R.concat(m.s||[]).slice(-60);P=P.concat((m.p||[]).map(o=>Object.assign(o,{h:[]}))).slice(-60);G2=G2.concat(m.r||[]).slice(-20);
+   for(const o of m.q||[]){seen.add(o);pt.push(o)}return}
   return prev&&prev.apply(this,arguments)};
  const df=drawFX;drawFX=function(){df.apply(this,arguments);if(mode!=='play')return;
   const safe=f=>{X.save();try{f()}catch(e){}X.restore()};
