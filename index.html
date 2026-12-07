@@ -1094,7 +1094,7 @@ function load(){try{const sd=JSON.parse(localStorage.getItem(SK));G=Object.assig
 function update(){tm++;if(msg.l>0)msg.l--;if(sv>0)sv--;if(mode=='play'&&(hold.Space||(AIM.on&&AIM.drag))){if(AIM.on){pl.face=AIM.a;pl.al=2}PR.Space=1};if(mode=='play'&&AIM.q>0){AIM.q--;pl.face=AIM.qa;pl.al=2;PR.Space=1}if(mode!='play'){AIM.drag=0;AIM.q=0}const vs=mode=='play'?'visible':'hidden';if(tc.style.visibility!=vs)tc.style.visibility=vs;
 if(mode=='title'){const n=hs?2:1;if(pr('ArrowDown','KeyS'))sel=(sel+1)%n;if(pr('ArrowUp','KeyW'))sel=(sel+n-1)%n;if(pr('KeyN'))mode='notas';else if(pr('KeyL')){goShopVila()}else if(pr('Enter','Space','KeyE')){if(sel==0){if(hs&&!confirm('ATENCAO: ja existe um jogo salvo.\nComecar um NOVO jogo apaga o seu personagem (nivel, itens e ouro).\n\nTem certeza?'))return;start()}else load()}}
 else if(mode=='notas'){if(pr('ArrowLeft','KeyA'))npg=Math.max(0,npg-1);if(pr('ArrowRight','KeyD'))npg=Math.min(NOTAS.length-1,npg+1);if(pr('Escape','KeyN','Backspace','Enter'))mode='title'}
-else if(mode=='play'){upP();en.forEach(e=>{if(e.frz>0){e.frz--;return}if(e.slw>0){e.slw--;if(tm&1)return}upE(e)});statusTick();mist();en=en.filter(e=>!e.dead);if(bo&&mode=='play')bo.k==9?upR():upB();
+else if(mode=='play'){upP();en.forEach(e=>{if(e.frz>0){e.frz--;return}if(e.slw>0){e.slw--;if(tm&1)return}upE(e)});statusTick();mist();en=en.filter(e=>!e.dead);if(bo&&mode=='play'){if(bo.frz>0)bo.frz--;else if(bo.slw>0&&(bo.slw--,tm&1)){}else bo.k==9?upR():upB()}
 pj=pj.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.l--;if(p.l<=0||sol(p.x,p.y))return 0;if(hyp(p.x-pl.x-8,p.y-pl.y-10)<7){p.r?rhit():hurt(p.d);return 0}return 1});
 fx=fx.filter(f=>{f.y-=.3;return--f.l>0});upPP();if(tm%20==0)[['bP1','m1'],['bP2','m3'],['bP3','g3']].forEach(([i,k])=>{document.getElementById(i).style.opacity=rk(k)?1:.35});if(shake>0)shake--;const a=A();
 if(++spT>420&&!(bo&&bo.on)&&a.en.length&&en.length<a.en.reduce((s,e)=>s+e[1],0)){spT=0;sp(a.en[rnd()*a.en.length|0][0])}
@@ -3463,6 +3463,7 @@ const BOSS=['Rainha Aranha','Faraó Eterno','Titã de Gelo','Senhor do Lodo','Co
 const orW=i=>{
  if(i==0)return 'Arma inicial do herói.';
  if(i==16)return 'Derrote O Ceifador da Névoa (a primeira vez dá a foice).';
+ if(WP[i]&&WP[i][0]=='Cajado do Leviatã')return 'Derrote o Leviatã no Triângulo das Marés. Cai ao vencê-lo (só uma vez).';
  if(WP[i]&&WP[i][0]=='Aurora')return 'Altar antigo (Templo Antigo): junte as 6 armas dos chefes das dungeons (Forja de Alvorada) e interaja com o altar para forjar. Não vem de baú.';
  if(i>=10&&i<=15){const f=FG.find(a=>a[0]==i);return f?'Forja de Alvorada: '+DMT[f[1]][0]+' + '+f[2]+' ouro.':'Forja de Alvorada.'}
  if(window.AXI!=null&&i==window.AXI)return 'Forja de Chefes (ferraria): Lâmina do Machado + Cabo do Machado + Ampulheta Solar, peças que o Denji dropa, + 5.000 ouro.';
@@ -4805,7 +4806,7 @@ const initL=m=>{
  else if(A()===a&&Math.hypot(pl.x-BX,pl.y-BY)<1500){sndSplash();sndRumble();sndRoar(1);spark(BX,BY-40,'#8fd8ff',40);shake=Math.max(shake,8);bp(70,.4,'sine');say('Algo gigante emerge das águas!')}};
 const onDie=m=>{const was=LS.on;LS.on=0;LS.rs=Date.now()+(m.rs|0);LS.hit={};
  try{if(was&&A()===a&&Math.hypot(pl.x-BX,pl.y-BY)<1600){spark(BX,BY-50,'#8fd8ff',60);shake=Math.max(shake,16);bp(60,.8,'sawtooth');sndDeath();say('O Leviatã afundou nas profundezas!')}
-  if(G&&Array.isArray(m.by)&&m.by.includes(myNick())){gain(G.lv*20+300);G.gold+=300;V().levk=(V().levk|0)+1;say('Leviatã derrotado! +300 de ouro');save()}}catch(e){}};
+  if(G&&Array.isArray(m.by)&&m.by.includes(myNick())){gain(G.lv*20+300);G.gold+=300;V().levk=(V().levk|0)+1;say('Leviatã derrotado! +300 de ouro');window.aurLevStaff&&aurLevStaff();save()}}catch(e){}};
 window.aurLv=m=>{try{
  if(m.t=='lvi'){LS.srv=1;LS.srvT=Date.now();LS.rs=Date.now()+(m.rs|0);
   if(m.on){LB.mh=+m.mh||LB.mh;if(!LS.on||LS.id!==m.id)initL(m);else LB.hp=+m.hp}else if(LS.on)LS.on=0}
@@ -4910,7 +4911,7 @@ const sw0=swing;
 const levHit=(d,cr,hx,hy)=>{if(dead())return;d=Math.max(1,d|0);LB.fl=8;ft(hx,hy-10,d,cr?'#ffd84a':'#fff',cr);spark(hx,hy,'#8fd8ff',8);bp(200,.06);if(rnd()<.15)sndGrunt();
  if(SHD()){LB.hp=Math.max(0,LB.hp-d);sn({t:'lvh',d,cr:cr?1:0,x:hx|0,y:hy|0});return}
  LB.hp-=d;
- if(LB.hp<=0){LB.hp=0;V().lev=1;spark(BX,BY-50,'#8fd8ff',60);shake=Math.max(shake,16);bp(60,.8,'sawtooth');gain(G.lv*20+300);G.gold+=300;sndDeath();say('O Leviatã afundou nas profundezas!');save()}};
+ if(LB.hp<=0){LB.hp=0;V().lev=1;spark(BX,BY-50,'#8fd8ff',60);shake=Math.max(shake,16);bp(60,.8,'sawtooth');gain(G.lv*20+300);G.gold+=300;window.aurLevStaff&&aurLevStaff();sndDeath();say('O Leviatã afundou nas profundezas!');save()}};
 swing=function(){sw0();if(!G||!pl||A()!==a||dead()||WP[G.wp][2]=='gn'||LB.hb==pl.sid||LB.sub>.5)return;
  const sc=WP[G.wp][2]=='sc',R=(sc?30:18)*WF[G.wp].rc+10,hx=pl.x+8+(sc?0:Math.cos(pl.face)*13),hy=pl.y+10+(sc?0:Math.sin(pl.face)*13);
  if(pts(face()).some(([x,y,r])=>Math.hypot(x-hx,y-hy)<R+r)){LB.hb=pl.sid;const[d,cr]=roll(atk()+(rnd()*4|0));levHit(d,cr,hx,hy)}};
@@ -4959,6 +4960,60 @@ drawVila=function(){dv();if(!G||!pl||A()!==a||dead())return;
 NOTAS.unshift(['05/12/2026 (Leviatã)',['Etapa 3: o Leviatã gigante (1.000.000 de vida) vive nas águas ao lado da Ilha dos Perdidos, no Triângulo das Marés.','Ele dispara um jato d\'água em linha reta: a linha vermelha avisa antes. Desvie com o barco!','Ataque a cabeça, o pescoço ou o corpo dele de perto. Abaixo de 50% de vida ele fica furioso e ataca mais rápido.','Sons: ele ruge, canta como baleia, grunhe ao apanhar e faz barulho de água ao mergulhar e atacar; quanto mais perto, mais alto.','Novas habilidades: Onda de choque (anéis de água que se expandem do corpo dele; desvie quando o anel passar), Chuva de bolhas (círculos vermelhos no chão explodem: saia de dentro) e Redemoinho (puxa seu barco; afaste-se do centro). Abaixo de 50% de vida ele solta jato triplo e usa tudo mais rápido.','Ao vencer: bom XP e 300 de ouro.']]);
 NOTAS.unshift(['06/12/2026 (Leviatã compartilhado)',['O Leviatã agora é um só para todos: quem estiver no mar vê o mesmo Leviatã, no mesmo lugar e com a mesma vida.','O dano de todos os jogadores soma na vida dele. Quem causar pelo menos 1% do dano ganha o XP e os 300 de ouro quando ele afundar.','Depois de derrotado ele reaparece para todos em 10 minutos (perto da ilha ou perto de quem estiver navegando).','Ele some sozinho se ficar 5 minutos sem ninguém por perto, e volta com a vida cheia.','Corrigido: ele não fica mais preso/parado longe e não reaparece mais machucado.']]);
 })()}catch(e){console.error('MAR6',e)}
+
+/* ===== CAJADO DO LEVIATÃ: recompensa do Leviatã. 4 tiros em sequência; o 4º é uma grande onda que paralisa por 3 s e deixa lento por mais 3 s ===== */
+try{(()=>{
+const ST=WP.push(['Cajado do Leviatã',54,'gn'])-1;window.LEVST=ST;
+WF[ST]=Object.assign({bl:'#2a8ab0',hl:'#8a3ad8',hc:'#d9b8ff',fc:'#d9b8ff',rc:1,sp:1},{ds:'4º tiro: onda que paralisa 3s e deixa lento 3s'});
+const _ws=wSpr;wSpr=function(i){if(i!==ST)return _ws(i);if(WSC[i])return WSC[i];const c=document.createElement('canvas');c.width=52;c.height=22;const q=c.getContext('2d'),r=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x+5,y+11,w,h)};
+const BD='#3b1d5e',DK='#1a0f2b',DD='#07040d',LT='#9a5ae0';
+/* cabo: pele escamosa do Leviatã, com faixas claras da barriga */
+r(-4,-1,26,3,DK);r(-4,-1,26,1,BD);r(-4,1,26,1,DD);
+[1,8,15].forEach(x=>{r(x,-1,3,3,LT);r(x,-1,3,1,'#d9b8ff')});
+/* cauda: barbatana no pomo */
+r(-6,-2,3,5,BD);r(-9,-5,3,4,DK);r(-9,2,3,4,DK);r(-11,-6,2,2,LT);r(-11,4,2,2,LT);r(-3,-2,1,5,DD);
+/* cabeca do Leviata: mandibulas abertas segurando o olho */
+r(20,-3,5,7,BD);r(20,-3,5,1,LT);r(20,3,5,1,DD);
+r(23,-8,9,4,BD);r(23,-8,9,1,LT);r(30,-5,4,3,BD);r(33,-3,2,2,DK);
+r(23,4,9,4,BD);r(23,7,9,1,DD);r(30,3,4,3,BD);r(33,2,2,2,DK);
+r(26,-4,1,3,'#fff');r(30,-2,1,2,'#fff');r(26,2,1,3,'#fff');r(30,1,1,2,'#fff');
+/* espinhos da cabeca */
+r(21,-6,2,3,DK);r(22,-10,2,4,DK);r(24,-11,2,3,LT);r(26,-10,2,2,DK);r(21,5,2,3,DK);r(22,7,2,3,DK);r(24,8,2,3,LT);
+/* olho do Leviata (orbe) */
+r(26,-3,6,7,'#120a1f');r(27,-4,4,9,'#120a1f');r(27,-2,4,5,'#e8d4ff');r(26,-1,6,3,'#e8d4ff');r(27,-1,4,3,'#f4e8ff');r(28,-2,2,5,'#f4e8ff');r(28,-2,1,5,'#1a0f0f');r(30,-2,1,1,'#fff');
+const hg=q.createRadialGradient(29,11,1,29,11,14);hg.addColorStop(0,'rgba(255,255,255,.6)');hg.addColorStop(1,'rgba(255,255,255,0)');q.globalCompositeOperation='lighter';q.fillStyle=hg;q.fillRect(14,0,34,22);q.globalCompositeOperation='source-over';
+return WSC[i]=c};
+const _wl=wLen;wLen=function(i){return i===ST?32:_wl(i)};
+const _wt=wSt;wSt=function(i){return i===ST?{s:'levi',a:'recoil'}:_wt(i)};
+const _w0=WIC0;WIC0=function(i){if(i!==ST)return _w0(i);if(WIC_[i])return WIC_[i];const c=document.createElement('canvas');c.width=c.height=24;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+const g=q.createRadialGradient(12,12,1,12,12,12);g.addColorStop(0,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(200,160,255,0)');q.fillStyle=g;q.fillRect(0,0,24,24);
+q.translate(12,12);q.rotate(-Math.PI/4);q.scale(.7,.7);q.drawImage(wSpr(i),-23,-11);return WIC_[i]=c};
+let SC=0;
+/* brilho na ponta: cresce a cada tiro e fica branco quando o proximo e o 4º */
+const _dh=drawHeld;drawHeld=function(){_dh();if(G.wp!==ST)return;const e=31,k=SC,pu=.5+.5*Math.sin(tm/5),R=7+k*2.5+(k==3?pu*4:0);
+X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(e,0,1,e,0,R);g.addColorStop(0,k==3?'rgba(255,255,255,.95)':'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(150,70,255,0)');X.fillStyle=g;X.beginPath();X.arc(e,0,R,0,6.3);X.fill();X.restore()};
+/* os 4 tiros */
+const _uw=useWeapon;useWeapon=function(){const n0=pp.length,was=G.wp===ST;_uw();if(!was||G.wp!==ST||pp.length<=n0)return;const q=pp[pp.length-1];SC=(SC+1)%4;
+ if(SC==0){const[d,cr]=roll(atk()*1.8),sp=4.2/5.5;q.d=d;q.cr=cr;q.vx*=sp;q.vy*=sp;q.vk='levf';q.rad=30;q.pi=1;q.stf=1;q.l=85;q.c='#d9b8ff';pl.cd=28;
+  ft(pl.x,pl.y-14,'MARÉ!','#d9b8ff');spark(pl.x+8,pl.y+10,'#d9b8ff',16);shake=Math.max(shake,5);bp(150,.35,'sine');bp(420,.15,'triangle')}
+ else{q.vk='lev';q.rad=9;q.pi=0;q.l=62;q.c='#d9b8ff';bp(520+SC*90,.06,'sine')}};
+const _pw=drawPW;drawPW=function(p){if(p.vk!='lev'&&p.vk!='levf')return _pw(p);const big=p.vk=='levf',R=p.rad,a=Math.atan2(p.vy,p.vx);
+X.save();X.translate(p.x,p.y);X.globalAlpha=Math.min(1,p.l/12);X.globalCompositeOperation='lighter';
+const g=X.createRadialGradient(0,0,1,0,0,R*1.5);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(170,90,255,.5)');g.addColorStop(1,'rgba(90,30,180,0)');X.fillStyle=g;X.beginPath();X.arc(0,0,R*1.5,0,6.3);X.fill();
+X.globalCompositeOperation='source-over';X.rotate(a);
+if(big){X.lineCap='round';for(let k=0;k<3;k++){X.strokeStyle=k?'#9a4aff':'#ffffff';X.lineWidth=3.5-k;X.beginPath();X.arc(-R*.35-k*9,0,R*(1-k*.2),-1.25,1.25);X.stroke()}
+ for(let k=0;k<4;k++){const q=tm*.3+k*1.57;X.fillStyle='#e8d4ff';X.fillRect(Math.cos(q)*R*.6-2,Math.sin(q)*R*.6-2,4,4)}}
+X.fillStyle=big?'#ffffff':'#e8d4ff';X.beginPath();X.arc(0,0,R*.45,0,6.3);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(-R*.1,-R*.1,R*.16,0,6.3);X.fill();X.restore()};
+const _tr=pwTrail;pwTrail=function(p){if(p.vk!='lev'&&p.vk!='levf')return _tr(p);const big=p.vk=='levf';for(let k=0;k<(big?3:1);k++)pt.push({x:p.x+(rnd()-.5)*p.rad,y:p.y+(rnd()-.5)*p.rad,vx:-p.vx*.12+(rnd()-.5),vy:-p.vy*.12+(rnd()-.5),l:16,c:rnd()<.5?'#d9b8ff':'#9a4aff'})};
+/* 4º tiro: quem for atingido fica paralisado 3 s (180 quadros) e depois lento por mais 3 s */
+const _up=upPP;upPP=function(){const h=[];pp.forEach(q=>{if(q.stf&&q.h)h.push([q,q.h.length])});_up.apply(this,arguments);
+ h.forEach(([q,n])=>{for(let i=n;i<q.h.length;i++){const t=q.h[i];if(!t||t.dead||'sub' in t)continue;t.frz=180;t.slw=180;const bs=t===bo;ft(t.x,t.y-14,'PARALISADO','#d9b8ff');spark(bs?t.x:t.x+8,bs?t.y:t.y+8,'#d9b8ff',14);bp(260,.2,'sine')}})};
+/* gelo azul em quem esta paralisado */
+const _df=drawFX;drawFX=function(){_df();try{if(mode!='play')return;(bo?en.concat([bo]):en).forEach(t=>{if(t.dead||!(t.frz>0))return;const bs=t===bo,x=bs?t.x:t.x+8,y=bs?t.y:t.y+8,R=bs?BS[t.k].sz*.6:11;X.save();X.globalAlpha=.3+.1*Math.sin(tm/4);X.fillStyle='#d9b8ff';X.beginPath();X.arc(x,y,R,0,6.3);X.fill();X.globalAlpha=.9;X.strokeStyle='#ffffff';X.lineWidth=2;X.beginPath();X.arc(x,y,R,0,6.3);X.stroke();X.restore()})}catch(e){}};
+/* recompensa */
+window.aurLevStaff=()=>{try{if(!G||G.ow[ST])return;G.ow[ST]=1;typeof hbAdd=='function'&&hbAdd('w'+ST);setTimeout(()=>{say('Cajado do Leviatã obtido!');bp(900,.4,'sine')},1800);save()}catch(e){}};
+try{NOTAS.unshift(['06/12/2026 (Cajado do Leviatã)',['Novo cajado: derrote o Leviatã para ganhar o Cajado do Leviatã.','Ele é preto e roxo com aura branca e dispara orbes. A cada 4 tiros, o 4º é uma grande onda que paralisa o alvo por 3 segundos e o deixa lento por mais 3 segundos (vale também para chefes). A ponta do cajado brilha mais a cada tiro e fica branca antes do 4º.']])}catch(e){}
+})()}catch(e){console.error('Cajado Leviata',e)}
 </script>
 
 
