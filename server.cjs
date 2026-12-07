@@ -166,6 +166,18 @@ const tMsg=(c,m)=>{const now=Date.now();if(now-(c.tt|0)>5000){c.tt=now;c.tn=0}if
   else if(a==='ok'&&T.ph===0){if((m.r|0)!==T.r)return tSnap(T);T.k[s]=1;T.tm=now;
     if(T.k.a&&T.k.b){T.ph=1;T.id=crypto.randomBytes(8).toString('hex');T.rd={a:0,b:0};T.tm=now;for(const q of ['a','b']){const x=tNick(T[q]);if(x)J(x,{t:'trp',id:T.id,give:T.o[q],get:T.o[tOth(q)]})}}else tSnap(T)}
   else if(a==='rdy'&&T.ph===1&&String(m.id)===T.id){if(!m.ok)return tEnd(T,'Troca falhou: itens indisponíveis. Nada foi trocado.');T.rd[s]=1;if(T.rd.a&&T.rd.b)tCommit(T)}};
+/* ===== PVP 1v1 (parte 1): fila de matchmaking ===== */
+const PVQ=[],PVT=120000;
+const pvOut=c=>{const i=PVQ.indexOf(c);if(i>=0)PVQ.splice(i,1)};
+const pvFree=c=>{const o=c.pvo;c.pvo=null;if(o&&o.pvo===c){o.pvo=null;J(o,{t:'pvl',m:(c.nick||'Oponente')+' saiu do duelo.'})}};
+const pvMsg=(c,m)=>{if(!c.user||!c.nick)return J(c,{t:'pvx',m:'Entre na sua conta para jogar PvP.'});
+  const now=Date.now();
+  if(m.a==='join'){if(now-(c.pvt|0)<500)return;c.pvt=now;if(c.pvo)return;if(PVQ.includes(c))return J(c,{t:'pvw'});
+    let o=null;while(PVQ.length){const x=PVQ.shift();if(x!==c&&clients.has(x)&&x.user&&x.user!==c.user&&!x.pvo){o=x;break}}
+    if(!o){PVQ.push(c);c.pvs=now;return J(c,{t:'pvw'})}
+    c.pvo=o;o.pvo=c;J(c,{t:'pvm',o:o.nick,lv:o.lv|0});J(o,{t:'pvm',o:c.nick,lv:c.lv|0})}
+  else if(m.a==='leave'){pvOut(c);pvFree(c);J(c,{t:'pvl',m:''})}};
+setInterval(()=>{const now=Date.now();for(const c of [...PVQ])if(!clients.has(c)||now-c.pvs>PVT){pvOut(c);if(clients.has(c))J(c,{t:'pvl',m:'Nenhum oponente encontrado. Tente de novo.'})}},5000);
 const ADMIN=require('./admin.cjs')({db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf:a=>hostOf(a)});
 function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m=b[1]&128;let len=b[1]&127,o=2;
   if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);o=4}else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));o=10}
@@ -213,6 +225,7 @@ function onMsg(c,m,raw){
     const h=hostOf(c.a);if(!h||h===c)return J(c,{t:'sr',ok:0,b,m:'Ninguém controla esta área agora. Tente de novo.'});send(h,JSON.stringify({t:'sum',n:c.nick,b}))}
   else if(m.t==='sr'){if(!c.host||typeof m.to!=='string')return;for(const o of clients)if(o!==c&&o.user&&o.a===c.a&&o.nick===m.to){send(o,JSON.stringify({t:'sr',ok:m.ok?1:0,b:String(m.b||'').slice(0,16),m:String(m.m||'').slice(0,140)}));break}}
   else if(m.t==='trd'&&c.user){tMsg(c,m)}
+  else if(m.t==='pvq'){pvMsg(c,m)}
   else if(m.t==='adm'){ADMIN.handle(c,m)}
   else if(m.t==='gack'){ADMIN.ack(c.user,m.l)}
   else if(m.t==='look'){if(okLook(m.l)){db.users[c.user].look=m.l;c.look=m.l;c.lkv++;persist()}}
@@ -222,7 +235,7 @@ srv.on('upgrade',(req,sock)=>{const k=req.headers['sec-websocket-key'];if(!k){so
   sock.setNoDelay(true);sock.setKeepAlive(true,20000);
   const c={sock,alive:Date.now(),buf:Buffer.alloc(0),user:null,nick:'',x:0,y:0,a:5,lv:1,seen:0,at:0,an:0,lkv:0,sl:{},last:'',busy:0,pt:0,nb:0,host:false,rl:null,pc:-1,asince:0,ht:0,hn:0};clients.add(c);
   sock.on('data',d=>{c.alive=Date.now();c.buf=Buffer.concat([c.buf,d]);frames(c)});
-  const drop=()=>{if(clients.delete(c)&&c.user){rosterDirty=1;renderPanel()}c.host=false;try{tDrop(c)}catch(e){}};sock.on('close',drop);sock.on('error',drop)});
+  const drop=()=>{if(clients.delete(c)&&c.user){rosterDirty=1;renderPanel()}c.host=false;try{pvOut(c);pvFree(c)}catch(e){}try{tDrop(c)}catch(e){}};sock.on('close',drop);sock.on('error',drop)});
 const hostOf=a=>{for(const o of clients)if(o.user&&o.host&&o.a===a)return o;return null};
 function elect(now){const by=new Map();for(const c of clients)if(c.user&&c.seen){let l=by.get(c.a);if(!l)by.set(c.a,l=[]);l.push(c)}
   for(const [a,list] of by){const ok=c=>now-c.pt<1500;let h=list.find(c=>c.host)||null;
