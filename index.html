@@ -4634,7 +4634,25 @@ const _dhD=drawHeld;drawHeld=function(){if(G.wp!==DUAL)return _dhD();X.rotate(wA
 [[-1,A],[1,B]].forEach(([sd,id])=>{X.save();X.translate(0,sd*6);X.drawImage(wSpr(id),-2,-11);X.restore()});
 if(tm%2==0){const e=wLen(DUAL),a=wAng();pt.push({x:pl.x+8+Math.cos(a)*e,y:pl.y+10+Math.sin(a)*e,vx:(rnd()-.5)*.8,vy:(rnd()-.5)*.8,l:10,c:tm%4?'#ff4a5a':'#ff8a3a'})}};
 /* rouba vida em todo golpe (a queimadura vem da propria arma) */
-const _fxD=fxHit;fxHit=function(t,d,bs,w){_fxD.apply(this,arguments);if((w==null?G.wp:w)===DUAL){try{drainHp(d)}catch(e){}}};
+const _fxD=fxHit;fxHit=function(t,d,bs,w){_fxD.apply(this,arguments);if((w==null?G.wp:w)===DUAL){try{drainHp(d)}catch(e){}try{blood(bs?t.x:t.x+8,bs?t.y:t.y+8,4)}catch(e){}}};
+/* ---- GOLPE FINAL (3o golpe): rajada de cortes no inimigo e sangue leve ---- */
+const BLD=['#b01020','#d41f2c','#7a0a14','#e63946'];
+const blood=(x,y,n,a0)=>{for(let k=0;k<n;k++){const a=a0==null?rnd()*6.28:a0+(rnd()-.5)*1.4,sp=.6+rnd()*1.8;pt.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.5,l:18+(rnd()*16|0),c:BLD[rnd()*4|0]})}};
+const DQ=[];
+const _upQ=update;update=function(){if(mode=='play'&&DQ.length)for(let i=DQ.length-1;i>=0;i--){if(--DQ[i].t<=0){const f=DQ.splice(i,1)[0].f;try{f()}catch(e){}}}return _upQ()};
+const _dsf=drawSFX;drawSFX=function(f){if(f.k!='dslash')return _dsf(f);const t=1-f.l/f.m,g=Math.min(1,t*4),c=Math.cos(f.a),s=Math.sin(f.a),R=f.R,x1=f.x-c*R,y1=f.y-s*R,x2=x1+c*2*R*g,y2=y1+s*2*R*g;
+X.save();X.globalAlpha=1-t;X.lineCap='round';X.strokeStyle=f.c;X.lineWidth=3;X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.stroke();X.strokeStyle='#fff';X.lineWidth=1.2;X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.stroke();X.restore()};
+const _spD=special;special=function(w){if(w!==DUAL)return _spD(w);const face=pl.face,N=5;
+for(let k=0;k<N;k++)DQ.push({t:k*3+1,f:()=>{const x=pl.x+8,y=pl.y+10,m=atk()*.9*(1+.3*rk('f2')),side=k%2?1:-1,last=k==N-1;
+const df=an=>Math.abs(Math.atan2(Math.sin(an-face),Math.cos(an-face)));
+SFX.push({k:'dslash',x:x+Math.cos(face)*(16+k*3),y:y+Math.sin(face)*(16+k*3),l:12,m:12,c:'#ff2a3a',R:20,a:face+Math.PI/2+side*.65+(rnd()-.5)*.3});
+bp(last?160:300+k*20,last?.2:.05,'sawtooth');
+en.forEach(e=>{if(e.dead)return;const an=Math.atan2(e.y+8-y,e.x+8-x);if(hyp(e.x+8-x,e.y+8-y)<52&&df(an)<1){const[d,cr]=roll(m*.42);hitE(e,d,an,3,cr);fxHit(e,d,0,DUAL);
+SFX.push({k:'dslash',x:e.x+8,y:e.y+8,l:14,m:14,c:'#ff2a3a',R:11,a:rnd()*3.14});blood(e.x+8,e.y+8,last?9:5,an)}});
+if(bo){const an=Math.atan2(bo.y-y,bo.x-x);if(hyp(bo.x-x,bo.y-y)<52+BS[bo.k].sz/2&&df(an)<1.1){const[d,cr]=roll(m*.42);hitB(d,cr);if(bo){fxHit(bo,d,1,DUAL);SFX.push({k:'dslash',x:bo.x+(rnd()-.5)*10,y:bo.y+(rnd()-.5)*10,l:14,m:14,c:'#ff2a3a',R:12,a:rnd()*3.14});blood(bo.x,bo.y,5,an)}}}
+if(last)shake=Math.max(shake,7)}});
+};
+try{NOTAS.unshift(['07/12/2026 (Golpe final da Motosserra Dupla)',['O 3º golpe da Motosserra Dupla agora é um golpe final: uma rajada de 5 cortes rápidos na direção do personagem, com marcas de corte no inimigo e sangue saindo.','Todo golpe da Dupla também solta um pouco de sangue.']])}catch(e){}
 /* icone da alma (so desenho) */
 const SC=document.createElement('canvas');SC.width=SC.height=24;{const q=SC.getContext('2d'),R=(k,x,y,w,h)=>{q.fillStyle=k;q.fillRect(x,y,w,h)};
 R('rgba(150,120,255,.25)',3,3,18,19);R('rgba(190,160,255,.35)',5,4,14,17);R('#8f78ff',8,3,8,2);R('#8f78ff',6,5,12,3);R('#b8a6ff',6,8,12,7);R('#b8a6ff',7,15,10,2);R('#8f78ff',8,17,3,3);R('#8f78ff',13,17,3,3);R('#e8e0ff',8,6,3,3);R('#0c0818',8,9,3,3);R('#0c0818',13,9,3,3);R('#ffffff',9,9,1,1);R('#ffffff',14,9,1,1);R('#6a54d8',10,13,4,1)}
@@ -6793,5 +6811,21 @@ rider(S)}
 X.restore()};
 })();
 
+
+/* ===== BALAO DE CHAT: mensagem aparece em cima do jogador por 3 segundos ===== */
+try{(()=>{const BAL=new Map(),DUR=3000,MAXW=44;
+const c0=window.aurChat;window.aurChat=function(m){try{if(m&&m.t=='chat'&&m.n&&typeof m.m=='string'&&m.m.charCodeAt(0)!==0x2063&&m.m.trim())BAL.set(m.n,{m:m.m.replace(/\s+/g,' ').trim(),e:Date.now()+DUR})}catch(e){}return c0&&c0.apply(this,arguments)};
+const cut=t=>{if(X.measureText(t).width<=MAXW)return t;while(t.length>1&&X.measureText(t+'\u2026').width>MAXW)t=t.slice(0,-1);return t+'\u2026'};
+const bub=(t,x,by,al)=>{X.save();X.globalAlpha=al;X.font='bold 5px "Courier New",monospace';X.textAlign='center';const s=cut(t),w=Math.round(X.measureText(s).width)+6,h=9,l=Math.round(x-w/2),top=Math.round(by-h-3);
+X.fillStyle='#fff';X.fillRect(l,top,w,h);X.fillRect(l+1,top-1,w-2,1);X.fillRect(l+1,top+h,w-2,1);
+X.fillStyle='#fff';X.fillRect(Math.round(x)-2,top+h+1,4,1);X.fillRect(Math.round(x)-1,top+h+2,2,1);
+X.strokeStyle='rgba(30,30,60,.85)';X.lineWidth=.6;X.strokeRect(l+.3,top+.3,w-.6,h-.6);
+X.fillStyle='#1a1a2e';X.textBaseline='alphabetic';X.fillText(s,x,top+6.5);X.restore()};
+const dfB=drawFX;drawFX=function(){dfB();if(mode!='play'||!BAL.size)return;const now=Date.now(),me=window.aurNick?aurNick():'';
+for(const[n,b]of[...BAL]){const left=b.e-now;if(left<=0){BAL.delete(n);continue}const al=Math.min(1,left/400);
+if(n===me){if(G&&G.hp>0)bub(b.m,pl.x+8,pl.y-4,al)}
+else{const o=window.aurM&&aurM.get(n);if(!o||o.a!=cur||!isFinite(o.rx)||Math.abs(o.rx-pl.x)>320||Math.abs(o.ry-pl.y)>200)continue;const mounted=o.mo&&o.q&&MT[o.q[2]]&&!o.sb;bub(b.m,o.rx+8,o.ry-(mounted?12:2)-8,al)}}};
+try{NOTAS.unshift(['07/12/2026 (Balão de chat)',['Agora, ao mandar uma mensagem no chat, aparece um balãozinho em cima do personagem por 3 segundos.','Você também vê o balão dos outros jogadores que estão perto de você.','Mensagens longas são cortadas com reticências no balão (o texto completo continua no chat).']])}catch(e){}
+})()}catch(e){console.error('BalaoChat:',e)}
 </script>
 </body></html>
