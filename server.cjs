@@ -107,7 +107,7 @@ function api(q,r,u){
   const k=q.headers['x-tok'],id=k&&db.tokens[k]&&db.users[db.tokens[k]]?db.tokens[k]:'',p=u.slice(5);
   if(q.method==='GET'&&p==='ver'){fs.stat(path.join(DIR,'index.html'),(e,st)=>out({v:e?'':st.size+'-'+(st.mtimeMs|0),r:0,t:Date.now()}));return}
   if(q.method==='GET'&&p==='list')return out({l:db.market.map(o=>{const s=db.users[o.sid];return{...o,sn:s?s.nick:'?',lk:s&&okLook(s.look)?s.look:null}}),me:id,g:id?(db.users[id].pend|0):0});
-  if(q.method==='GET'&&p==='top')return out({l:topList(),t:Date.now()});
+  if(q.method==='GET'&&p==='top')return out({l:topList(),pv:Object.values(db.users).filter(u=>u.pv&&!u.hide).sort((x,y)=>y.pv.p-x.pv.p||y.pv.v-x.pv.v).slice(0,10).map(u=>({n:u.nick,p:u.pv.p,v:u.pv.v})),t:Date.now()});
   if(q.method==='GET'&&p==='admjs'){if(!id||!ADMIN.isAdmin(id)){r.writeHead(403);return r.end('')}
     return fs.readFile(path.join(DIR,'painel.adm'),(e,d)=>{if(e){r.writeHead(404);return r.end('')}r.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});r.end(d)})}
   if(q.method!=='POST')return out({err:'Pedido inválido'},405);
@@ -184,19 +184,23 @@ const PVQ=[],PVT=120000;
 const pvOut=c=>{const i=PVQ.indexOf(c);if(i>=0)PVQ.splice(i,1)};
 /* revanche: lembra o par por 35 s depois do fim do duelo */
 const pvNoRe=c=>{const o=c.pvr;c.pvr=null;c.pvk=0;if(o&&o.pvr===c){o.pvr=null;o.pvk=0;J(o,{t:'pvr',a:'no',m:(c.nick||'Oponente')+' não quer revanche.'})}};
+/* ranking PvP: vitoria +25, derrota -15 (nunca abaixo de 0) */
+const pvStat=id=>{const u=db.users[id];return u?(u.pv||(u.pv={p:0,v:0,d:0})):{p:0,v:0,d:0}};
+const pvScore=(w,l)=>{const a=pvStat(w.user),b=pvStat(l.user),lost=Math.min(15,b.p);a.p+=25;a.v++;b.p-=lost;b.d++;persist();return{[w.nick]:'+25 pontos (total '+a.p+')',[l.nick]:'-'+lost+' pontos (total '+b.p+')'}};
+const pvStart=(c,o,t)=>{c.pvg=o.pvg=0;c.pvrd=o.pvrd=0;c.pvst=o.pvst=t};
 const pvFree=(c,why)=>{pvNoRe(c);const o=c.pvo;c.pvo=null;if(o&&o.pvo===c){o.pvo=null;const n=(c.nick||'Oponente')+(why||' saiu do duelo');
   /* saida nos primeiros 8 s cancela a partida, sem vencedor */
-  if(Date.now()-c.pvst<8000){const x={t:'pvc',m:'Partida cancelada: '+n+'.'};J(o,x);J(c,x)}else J(o,{t:'pvl',m:n+'.'})}};
+  if(Date.now()-c.pvst<8000){const x={t:'pvc',m:'Partida cancelada: '+n+'.'};J(o,x);J(c,x)}else{pvScore(o,c);J(o,{t:'pvl',m:n+'.'})}}};
 const pvMsg=(c,m)=>{if(!c.user||!c.nick)return J(c,{t:'pvx',m:'Entre na sua conta para jogar PvP.'});
   const now=Date.now();
   if(m.a==='join'){if(now-(c.pvt|0)<500)return;c.pvt=now;if(c.pvo)return;pvNoRe(c);if(PVQ.includes(c))return J(c,{t:'pvw'});
     let o=null;while(PVQ.length){const x=PVQ.shift();if(x!==c&&clients.has(x)&&x.user&&x.user!==c.user&&!x.pvo){o=x;break}}
     if(!o){PVQ.push(c);c.pvs=now;return J(c,{t:'pvw'})}
-    c.pvo=o;o.pvo=c;c.pvst=o.pvst=now;J(c,{t:'pvm',o:o.nick,lv:o.lv|0});J(o,{t:'pvm',o:c.nick,lv:c.lv|0})}
+    c.pvo=o;o.pvo=c;pvStart(c,o,now);J(c,{t:'pvm',o:o.nick,lv:o.lv|0});J(o,{t:'pvm',o:c.nick,lv:c.lv|0})}
   else if(m.a==='again'){const o=c.pvr;
     if(!o||o.pvr!==c||!clients.has(o)||!o.user||o.pvo||c.pvo||now-c.pvrt>35000)return J(c,{t:'pvr',a:'no',m:'Revanche indisponível.'});
     if(c.pvk)return;c.pvk=1;if(!o.pvk)return J(o,{t:'pvr',a:'ask'});
-    c.pvr=o.pvr=null;c.pvk=o.pvk=0;pvOut(c);pvOut(o);c.pvo=o;o.pvo=c;c.pvst=o.pvst=now;
+    c.pvr=o.pvr=null;c.pvk=o.pvk=0;pvOut(c);pvOut(o);c.pvo=o;o.pvo=c;pvStart(c,o,now);
     J(c,{t:'pvr',a:'go',o:o.nick});J(o,{t:'pvr',a:'go',o:c.nick})}
   else if(m.a==='leave'){pvOut(c);pvFree(c);J(c,{t:'pvl',m:''})}};
 setInterval(()=>{const now=Date.now();for(const c of [...PVQ])if(!clients.has(c)||now-c.pvs>PVT){pvOut(c);if(clients.has(c))J(c,{t:'pvl',m:'Nenhum oponente encontrado. Tente de novo.'})}},5000);
@@ -209,7 +213,10 @@ const pvCombat=(c,m)=>{const o=c.pvo;if(!c.user||!o||o.pvo!==c||!clients.has(o))
   else if(m.t==='pva'){/* vida atual de quem apanhou, para o atacante ver a barra */
     J(o,{t:'pva',hp:pvNum(m.hp,0,0,999999)|0,mx:pvNum(m.mx,1,1,999999)|0,st:pvNum(m.st,0,0,200)|0,rs:m.rs?1:0})}
   else if(m.t==='pvd'){/* quem morreu avisa; os dois recebem o resultado e o duelo acaba */
-    c.pvo=null;o.pvo=null;c.pvr=o;o.pvr=c;c.pvk=o.pvk=0;c.pvrt=o.pvrt=now;const r={t:'pve',w:o.nick,l:c.nick};J(c,r);J(o,r)}};
+    if(now-(c.pvrd||0)<3000)return;c.pvrd=o.pvrd=now;o.pvg=(o.pvg|0)+1;
+    const s={[o.nick]:o.pvg,[c.nick]:c.pvg|0};
+    if(o.pvg<2){const x={t:'pvn',w:o.nick,s};J(c,x);J(o,x);return}
+    const pts=pvScore(o,c);c.pvo=null;o.pvo=null;c.pvr=o;o.pvr=c;c.pvk=o.pvk=0;c.pvrt=o.pvrt=now;const r={t:'pve',w:o.nick,l:c.nick,s,pts};J(c,r);J(o,r)}};
 const ADMIN=require('./admin.cjs')({db,clients,J,send,persist,getSave,hash,snap,DIR,hostOf:a=>hostOf(a),apagarUma});
 function frames(c){for(;;){const b=c.buf;if(b.length<2)return;const op=b[0]&15,m=b[1]&128;let len=b[1]&127,o=2;
   if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);o=4}else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));o=10}
